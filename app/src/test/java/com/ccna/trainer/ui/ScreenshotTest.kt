@@ -30,10 +30,11 @@ class ScreenshotTest(private val deviceName: String, device: DeviceConfig) {
 
     companion object {
         private val FOLD_INNER = DeviceConfig.PIXEL_5.copy(
-            screenWidth = 1968, screenHeight = 2184, xdpi = 374, ydpi = 374, density = Density.DPI_420,
+            // ~750 x 832 dp, like the Fold inner display (1968 x 2184 px @ 420 dpi)
+            screenWidth = 2250, screenHeight = 2496, xdpi = 480, ydpi = 480, density = Density.XXHIGH,
         )
         private val FOLD_INNER_LAND = FOLD_INNER.copy(
-            screenWidth = 2184, screenHeight = 1968, orientation = ScreenOrientation.LANDSCAPE,
+            screenWidth = 2496, screenHeight = 2250, orientation = ScreenOrientation.LANDSCAPE,
         )
 
         @JvmStatic
