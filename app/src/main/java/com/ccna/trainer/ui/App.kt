@@ -1,21 +1,30 @@
 package com.ccna.trainer.ui
 
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -34,44 +43,124 @@ private val tabs = listOf(
     Tab("labs", "Εργαστήρια", Icons.Filled.Terminal),
 )
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Maps any route to the tab it belongs to. */
+private fun tabOf(route: String?): String? = when {
+    route == null -> null
+    route.startsWith("category") || route.startsWith("topic") -> "theory"
+    route.startsWith("quizrun") -> "quiz"
+    route.startsWith("lab/") -> "labs"
+    else -> route
+}
+
 @Composable
 fun CcnaApp(repo: ContentRepository, progress: ProgressStore) {
-    val nav = rememberNavController()
-    val entry by nav.currentBackStackEntryAsState()
-    val route = entry?.destination?.route
-    val showBar = route in tabs.map { it.route }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val widthClass = widthClassFor(maxWidth.value.toInt())
+        CompositionLocalProvider(LocalWidthClass provides widthClass) {
+            val nav = rememberNavController()
+            val entry by nav.currentBackStackEntryAsState()
+            val route = entry?.destination?.route
+            val currentTab = tabOf(route)
 
-    Scaffold(
-        bottomBar = {
-            if (showBar) NavigationBar {
-                tabs.forEach { tab ->
-                    NavigationBarItem(
-                        selected = route == tab.route,
-                        onClick = { nav.switchTab(tab.route) },
-                        icon = { Icon(tab.icon, contentDescription = null) },
-                        label = { Text(tab.label) },
-                    )
+            if (widthClass.isWide) {
+                Row(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                    SideRail(currentTab) { nav.switchTab(it) }
+                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) {
+                        AppNavHost(nav, repo, progress, Modifier.fillMaxSize())
+                    }
+                }
+            } else {
+                val showBar = route in tabs.map { it.route }
+                Scaffold(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    bottomBar = {
+                        if (showBar) NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 6.dp) {
+                            tabs.forEach { tab ->
+                                NavigationBarItem(
+                                    selected = currentTab == tab.route,
+                                    onClick = { nav.switchTab(tab.route) },
+                                    icon = { Icon(tab.icon, contentDescription = null) },
+                                    label = { Text(tab.label) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    ),
+                                )
+                            }
+                        }
+                    },
+                    contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                ) { padding ->
+                    Box(Modifier.padding(padding).then(if (showBar) Modifier else Modifier.navigationBarsPadding())) {
+                        AppNavHost(nav, repo, progress, Modifier.fillMaxSize())
+                    }
                 }
             }
-        },
-    ) { padding ->
-        NavHost(nav, startDestination = "home", modifier = Modifier.padding(bottom = padding.calculateBottomPadding()).consumeWindowInsets(padding)) {
-            composable("home") { HomeScreen(repo, progress, nav) }
-            composable("theory") { TheoryScreen(repo, progress, nav) }
-            composable("category/{cat}") { e ->
-                CategoryScreen(repo, progress, nav, e.arguments!!.getString("cat")!!)
-            }
-            composable("topic/{cat}/{topic}") { e ->
-                TopicCardsScreen(repo, progress, nav, e.arguments!!.getString("cat")!!, e.arguments!!.getString("topic")!!)
-            }
-            composable("quiz") { QuizMenuScreen(repo, progress, nav) }
-            composable("quizrun/{mode}/{arg}") { e ->
-                QuizRunScreen(repo, progress, nav, e.arguments!!.getString("mode")!!, e.arguments!!.getString("arg")!!)
-            }
-            composable("labs") { LabsScreen(repo, progress, nav) }
-            composable("lab/{id}") { e -> LabScreen(repo, progress, nav, e.arguments!!.getString("id")!!) }
         }
+    }
+}
+
+@Composable
+private fun SideRail(current: String?, onSelect: (String) -> Unit) {
+    Column(
+        Modifier.fillMaxHeight().width(96.dp).background(Brush.verticalGradient(listOf(Navy, DeepBlue)))
+            .statusBarsPadding().navigationBarsPadding().padding(vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        IconBadge(Icons.Filled.Hub, Brush.linearGradient(listOf(Teal, Cyan)), size = 52.dp)
+        Text("CCNA", color = Color.White, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 6.dp))
+        Spacer(Modifier.height(28.dp))
+        tabs.forEach { tab ->
+            val selected = current == tab.route
+            Column(
+                Modifier.padding(vertical = 6.dp).clip(RoundedCornerShape(18.dp))
+                    .background(if (selected) Color.White.copy(alpha = 0.16f) else Color.Transparent)
+                    .railClick { onSelect(tab.route) }
+                    .padding(horizontal = 10.dp, vertical = 10.dp)
+                    .width(64.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(tab.icon, null, tint = if (selected) Cyan else Color.White.copy(alpha = 0.75f))
+                Text(
+                    tab.label,
+                    color = if (selected) Color.White else Color.White.copy(alpha = 0.7f),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                    maxLines = 1,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
+    }
+}
+
+private fun Modifier.railClick(onClick: () -> Unit): Modifier =
+    this.then(Modifier.clickable(onClick = onClick))
+
+@Composable
+private fun AppNavHost(nav: NavHostController, repo: ContentRepository, progress: ProgressStore, modifier: Modifier) {
+    NavHost(
+        nav,
+        startDestination = "home",
+        modifier = modifier,
+        enterTransition = { fadeIn(tween(220)) },
+        exitTransition = { fadeOut(tween(180)) },
+    ) {
+        composable("home") { HomeScreen(repo, progress, nav) }
+        composable("theory") { TheoryScreen(repo, progress, nav) }
+        composable("category/{cat}") { e ->
+            CategoryScreen(repo, progress, nav, e.arguments!!.getString("cat")!!)
+        }
+        composable("topic/{cat}/{topic}") { e ->
+            TopicCardsScreen(repo, progress, nav, e.arguments!!.getString("cat")!!, e.arguments!!.getString("topic")!!)
+        }
+        composable("quiz") { QuizMenuScreen(repo, progress, nav) }
+        composable("quizrun/{mode}/{arg}") { e ->
+            QuizRunScreen(repo, progress, nav, e.arguments!!.getString("mode")!!, e.arguments!!.getString("arg")!!)
+        }
+        composable("labs") { LabsScreen(repo, progress, nav) }
+        composable("lab/{id}") { e -> LabScreen(repo, progress, nav, e.arguments!!.getString("id")!!) }
     }
 }
 
@@ -83,39 +172,20 @@ fun NavHostController.switchTab(route: String) {
     }
 }
 
-/** Shared top bar with optional back arrow. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AppTopBar(title: String, nav: NavHostController? = null, actions: @Composable () -> Unit = {}) {
-    TopAppBar(
-        title = { Text(title, maxLines = 1) },
-        navigationIcon = {
-            if (nav != null) IconButton(onClick = { nav.popBackStack() }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Πίσω")
-            }
-        },
-        actions = { actions() },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            titleContentColor = MaterialTheme.colorScheme.onPrimary,
-            navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-            actionIconContentColor = MaterialTheme.colorScheme.onPrimary,
-        ),
-    )
-}
-
-/** Screen scaffold with the app top bar; insets for the bottom are handled by the outer scaffold. */
+/** Screen with a gradient header. Content receives padding below the header. */
 @Composable
 fun ScreenScaffold(
     title: String,
+    brush: Brush,
     nav: NavHostController? = null,
-    actions: @Composable () -> Unit = {},
-    bottomBar: @Composable () -> Unit = {},
+    subtitle: String? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    headerExtra: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
-        topBar = { AppTopBar(title, nav, actions) },
-        bottomBar = bottomBar,
+        topBar = { GradientHeader(title, brush, nav, subtitle, actions, headerExtra) },
+        containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         content = content,
     )

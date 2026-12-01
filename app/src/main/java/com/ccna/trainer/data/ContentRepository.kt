@@ -5,18 +5,17 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Loads all study content from the JSON files in assets/. */
-class ContentRepository(context: Context) {
+class ContentRepository(theoryJson: String, questionsJson: String, labsJson: String) {
 
-    val categories: List<Category>
-    val questions: List<Question>
-    val labs: List<Lab>
+    val categories: List<Category> = parseTheory(JSONObject(theoryJson))
+    val questions: List<Question> = parseQuestions(JSONObject(questionsJson))
+    val labs: List<Lab> = parseLabs(JSONObject(labsJson))
 
-    init {
-        val assets = context.assets
-        fun read(name: String) = assets.open(name).bufferedReader(Charsets.UTF_8).use { it.readText() }
-        categories = parseTheory(JSONObject(read("theory.json")))
-        questions = parseQuestions(JSONObject(read("questions.json")))
-        labs = parseLabs(JSONObject(read("labs.json")))
+    companion object {
+        fun fromAssets(context: Context): ContentRepository {
+            fun read(name: String) = context.assets.open(name).bufferedReader(Charsets.UTF_8).use { it.readText() }
+            return ContentRepository(read("theory.json"), read("questions.json"), read("labs.json"))
+        }
     }
 
     fun category(id: String) = categories.first { it.id == id }

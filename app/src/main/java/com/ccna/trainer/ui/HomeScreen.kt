@@ -1,134 +1,104 @@
 package com.ccna.trainer.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.ccna.trainer.data.ContentRepository
 import com.ccna.trainer.data.ProgressStore
+
+const val PASS_MARK = 82
 
 @Composable
 fun HomeScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHostController) {
     @Suppress("UNUSED_VARIABLE") val v = progress.version.intValue
     var confirmReset by remember { mutableStateOf(false) }
+    val wide = LocalWidthClass.current.isWide
 
     val totalTopics = repo.categories.sumOf { it.topics.size }
     val learned = progress.learnedTopics().size
     val labsDone = progress.completedLabs().count { id -> repo.labs.any { it.id == id } }
-    val seen = progress.seenQuestions().size
-    val wrong = progress.wrongQuestions().size
-    val history = progress.examHistory()
+    val seen = progress.seenQuestions().count { id -> repo.questions.any { it.id == id } }
+    val overall = listOf(
+        learned.toFloat() / totalTopics.coerceAtLeast(1),
+        labsDone.toFloat() / repo.labs.size.coerceAtLeast(1),
+        seen.toFloat() / repo.questions.size.coerceAtLeast(1),
+    ).average().toFloat()
+    val bestExam = progress.bestScore("exam")
 
-    ScreenScaffold("CCNA Trainer", actions = {
-        IconButton(onClick = { confirmReset = true }) { Icon(Icons.Filled.RestartAlt, "Επαναφορά") }
-    }) { pad ->
-        Column(
-            Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            ElevatedCard(colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                Column(Modifier.padding(18.dp)) {
-                    Text("Cisco CCNA 200-301", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text(
-                        "Θεωρία σε κάρτες, τεστ αξιολόγησης, προσομοίωση εξέτασης και εργαστήρια CLI.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Spacer(Modifier.height(14.dp))
-                    ProgressLine("Θεωρία", learned, totalTopics)
-                    ProgressLine("Εργαστήρια", labsDone, repo.labs.size)
-                    ProgressLine("Ερωτήσεις που απαντήθηκαν", seen, repo.questions.size)
-                }
-            }
-
-            Text("Γρήγορη πρόσβαση", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ActionTile(Icons.AutoMirrored.Filled.MenuBook, "Θεωρία", "${repo.categories.size} ενότητες", Color(0xFF1E88E5), Modifier.weight(1f)) {
-                    nav.switchTab("theory")
-                }
-                ActionTile(Icons.Filled.Quiz, "Τεστ", "${repo.questions.size} ερωτήσεις", Color(0xFF8E24AA), Modifier.weight(1f)) {
-                    nav.switchTab("quiz")
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ActionTile(Icons.Filled.Timer, "Προσομοίωση", "Εξέταση με χρόνο", Color(0xFFF4511E), Modifier.weight(1f)) {
-                    nav.navigate("quizrun/exam/all")
-                }
-                ActionTile(Icons.Filled.Terminal, "Εργαστήρια", "${repo.labs.size} ασκήσεις", Color(0xFF00897B), Modifier.weight(1f)) {
-                    nav.switchTab("labs")
-                }
-            }
-            if (wrong > 0) {
-                OutlinedCard(Modifier.fillMaxWidth().clickable { nav.navigate("quizrun/wrong/all") }) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.ErrorOutline, null, tint = MaterialTheme.colorScheme.error)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("Επανάληψη λαθών", fontWeight = FontWeight.SemiBold)
-                            Text("$wrong ερωτήσεις που απάντησες λάθος", style = MaterialTheme.typography.bodySmall)
-                        }
-                        Icon(Icons.Filled.ChevronRight, null)
+    ScreenScaffold(
+        title = "CCNA Trainer",
+        brush = BrandBrush,
+        subtitle = "Η προετοιμασία σου για το Cisco CCNA 200-301",
+        actions = { IconButton(onClick = { confirmReset = true }) { Icon(Icons.Filled.RestartAlt, "Επαναφορά") } },
+        headerExtra = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ProgressRing(overall, size = if (wide) 112.dp else 92.dp, stroke = 10.dp, brush = Brush.sweepGradient(listOf(Cyan, Success, Cyan))) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("${(overall * 100).toInt()}%", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = if (wide) 26.sp else 22.sp)
+                        Text("συνολικά", color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelSmall)
                     }
                 }
+                Spacer(Modifier.width(16.dp))
+                val chips: @Composable (Modifier) -> Unit = { m ->
+                    GlassChip(Icons.AutoMirrored.Filled.MenuBook, "$learned/$totalTopics", "θέματα", m)
+                    GlassChip(Icons.Filled.Terminal, "$labsDone/${repo.labs.size}", "εργαστήρια", m)
+                    GlassChip(Icons.Filled.EmojiEvents, if (bestExam >= 0) "$bestExam%" else "—", "καλύτερη εξέταση", m)
+                }
+                if (wide) Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) { chips(Modifier.weight(1f)) }
+                else Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) { chips(Modifier.fillMaxWidth()) }
             }
-
-            Text("Βάρος ενοτήτων στην εξέταση", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            repo.categories.forEach { c ->
-                val done = c.topics.count { progress.isLearned(c.id, it.id) }
-                Card(Modifier.fillMaxWidth().clickable { nav.navigate("category/${c.id}") }) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(categoryIcon(c.icon), null, tint = categoryColor(c.id))
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(c.title, fontWeight = FontWeight.Medium)
-                            LinearProgressIndicator(
-                                progress = { if (c.topics.isEmpty()) 0f else done.toFloat() / c.topics.size },
-                                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                                color = categoryColor(c.id),
-                            )
+        },
+    ) { pad ->
+        CenteredContent(modifier = Modifier.padding(pad)) {
+            val p = screenPadding()
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = p, vertical = 18.dp)) {
+                if (wide) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                        Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            QuickActions(repo, nav, columns = 2)
+                            Domains(repo, progress, nav)
                         }
-                        Spacer(Modifier.width(12.dp))
-                        Text("${c.weight}%", fontWeight = FontWeight.Bold, color = categoryColor(c.id))
+                        Column(Modifier.weight(0.85f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            ExamCard(progress, nav)
+                            Mistakes(progress, nav)
+                            History(progress)
+                        }
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        QuickActions(repo, nav, columns = 2)
+                        ExamCard(progress, nav)
+                        Mistakes(progress, nav)
+                        Domains(repo, progress, nav)
+                        History(progress)
                     }
                 }
+                Text(
+                    "Βασισμένο στα θέματα της εξέτασης CCNA 200-301 v1.1. Δεν είναι επίσημο υλικό της Cisco.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 18.dp),
+                )
             }
-
-            if (history.isNotEmpty()) {
-                Text("Ιστορικό προσομοιώσεων", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(14.dp)) {
-                        Row(Modifier.fillMaxWidth().height(90.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            history.forEach { p ->
-                                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("$p", style = MaterialTheme.typography.labelSmall)
-                                    Surface(
-                                        color = if (p >= PASS_MARK) Color(0xFF43A047) else Color(0xFFE53935),
-                                        shape = MaterialTheme.shapes.extraSmall,
-                                        modifier = Modifier.fillMaxWidth().height((p * 0.7f).coerceAtLeast(3f).dp),
-                                    ) {}
-                                }
-                            }
-                        }
-                        Text("Στόχος: ≥ $PASS_MARK% (κατά προσέγγιση όριο επιτυχίας)", style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-            Text(
-                "Το περιεχόμενο ακολουθεί τα θέματα της εξέτασης CCNA 200-301 v1.1. Δεν είναι επίσημο υλικό της Cisco.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 
@@ -141,32 +111,137 @@ fun HomeScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHostCon
     )
 }
 
-const val PASS_MARK = 82
-
 @Composable
-private fun ProgressLine(label: String, done: Int, total: Int) {
-    Column(Modifier.padding(vertical = 4.dp)) {
-        Row {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            Text("$done / $total", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-        }
-        LinearProgressIndicator(
-            progress = { if (total == 0) 0f else done.toFloat() / total },
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-        )
-    }
-}
-
-@Composable
-private fun ActionTile(icon: ImageVector, title: String, subtitle: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    ElevatedCard(modifier.clickable(onClick = onClick)) {
-        Column(Modifier.padding(16.dp)) {
-            Surface(color = color.copy(alpha = 0.15f), shape = MaterialTheme.shapes.medium) {
-                Icon(icon, null, tint = color, modifier = Modifier.padding(10.dp))
+private fun QuickActions(repo: ContentRepository, nav: NavHostController, columns: Int) {
+    val items = listOf(
+        Triple(Icons.AutoMirrored.Filled.MenuBook, "Θεωρία", "${repo.categories.size} ενότητες · ${repo.categories.sumOf { c -> c.topics.sumOf { it.cards.size } }} κάρτες") to (TheoryBrush to { nav.switchTab("theory") }),
+        Triple(Icons.Filled.Quiz, "Τεστ", "${repo.questions.size} ερωτήσεις") to (QuizBrush to { nav.switchTab("quiz") }),
+        Triple(Icons.Filled.Terminal, "Εργαστήρια", "${repo.labs.size} ασκήσεις CLI") to (LabBrush to { nav.switchTab("labs") }),
+        Triple(Icons.Filled.Shuffle, "Γρήγορο τεστ", "20 τυχαίες ερωτήσεις") to (Brush.linearGradient(listOf(Color(0xFF0F172A), Color(0xFF334155))) to { nav.navigate("quizrun/random/all") }),
+    )
+    SectionTitle("Ξεκίνα")
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        items.chunked(columns).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                row.forEach { (t, b) ->
+                    GradientTile(t.first, t.second, t.third, b.first, Modifier.weight(1f), b.second)
+                }
             }
-            Spacer(Modifier.height(10.dp))
-            Text(title, fontWeight = FontWeight.Bold)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
+
+@Composable
+private fun GradientTile(icon: ImageVector, title: String, subtitle: String, brush: Brush, modifier: Modifier, onClick: () -> Unit) {
+    AppCard(modifier.height(132.dp), onClick = onClick) {
+        Box(Modifier.fillMaxSize().background(brush).networkPattern(0.10f).padding(16.dp)) {
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = Color.White)
+            }
+            Column(Modifier.align(Alignment.BottomStart)) {
+                Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(subtitle, color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall, maxLines = 1)
+            }
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.align(Alignment.TopEnd))
+        }
+    }
+}
+
+@Composable
+private fun ExamCard(progress: ProgressStore, nav: NavHostController) {
+    val best = progress.bestScore("exam")
+    AppCard(Modifier.fillMaxWidth(), onClick = { nav.navigate("quizrun/exam/all") }) {
+        Row(Modifier.fillMaxWidth().background(ExamBrush).networkPattern(0.1f).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("ΠΡΟΣΟΜΟΙΩΣΗ ΕΞΕΤΑΣΗΣ", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelMedium, letterSpacing = 1.sp)
+                Text("60 ερωτήσεις · 75′", color = Color.White, style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    if (best >= 0) "Καλύτερο σκορ: $best%" else "Δοκίμασε τις γνώσεις σου σε συνθήκες εξέτασης",
+                    color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(32.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Mistakes(progress: ProgressStore, nav: NavHostController) {
+    val wrong = progress.wrongQuestions().size
+    if (wrong == 0) return
+    AppCard(Modifier.fillMaxWidth(), onClick = { nav.navigate("quizrun/wrong/all") }) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(Icons.Filled.ErrorOutline, Brush.linearGradient(listOf(Danger, Color(0xFFFB7185))), size = 44.dp, iconSize = 24.dp)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Επανάληψη λαθών", style = MaterialTheme.typography.titleMedium)
+                Text("$wrong ερωτήσεις περιμένουν να τις ξαναδείς", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun Domains(repo: ContentRepository, progress: ProgressStore, nav: NavHostController) {
+    SectionTitle("Ενότητες εξέτασης")
+    AppCard(Modifier.fillMaxWidth()) {
+        repo.categories.forEachIndexed { i, c ->
+            val done = c.topics.count { progress.isLearned(c.id, it.id) }
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                    .clickableRow { nav.navigate("category/${c.id}") }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconBadge(categoryIcon(c.icon), categoryBrush(c.id), size = 42.dp, iconSize = 22.dp)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(c.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1)
+                        Text("$done/${c.topics.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    SoftProgressBar(done.toFloat() / c.topics.size.coerceAtLeast(1), categoryColor(c.id), Modifier.fillMaxWidth().padding(top = 8.dp))
+                }
+                Spacer(Modifier.width(14.dp))
+                Text("${c.weight}%", fontWeight = FontWeight.ExtraBold, color = categoryColor(c.id), style = MaterialTheme.typography.titleMedium)
+            }
+            if (i < repo.categories.lastIndex) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        }
+    }
+}
+
+@Composable
+private fun History(progress: ProgressStore) {
+    val history = progress.examHistory()
+    if (history.isEmpty()) return
+    SectionTitle("Ιστορικό προσομοιώσεων")
+    AppCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Box(Modifier.fillMaxWidth().height(130.dp)) {
+                // Pass-mark guide line
+                Box(Modifier.fillMaxWidth().padding(bottom = (PASS_MARK * 1.0f).dp).height(1.dp).align(Alignment.BottomStart).background(Amber.copy(alpha = 0.6f)))
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    history.forEach { p ->
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("$p", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Box(
+                                Modifier.fillMaxWidth().height((p * 1.0f).coerceAtLeast(4f).dp)
+                                    .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
+                                    .background(
+                                        if (p >= PASS_MARK) Brush.verticalGradient(listOf(Color(0xFF4ADE80), Success))
+                                        else Brush.verticalGradient(listOf(Color(0xFFFCA5A5), Danger)),
+                                    ),
+                            )
+                        }
+                    }
+                }
+            }
+            Text("Η κίτρινη γραμμή είναι ο στόχος ≥ $PASS_MARK%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+}
+
+private fun Modifier.clickableRow(onClick: () -> Unit) = this.then(androidx.compose.ui.Modifier.clickable(onClick = onClick))

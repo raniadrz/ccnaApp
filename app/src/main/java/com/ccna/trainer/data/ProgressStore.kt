@@ -1,11 +1,12 @@
 package com.ccna.trainer.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.runtime.mutableIntStateOf
 
 /** Persists study progress in SharedPreferences. */
-class ProgressStore(context: Context) {
-    private val prefs = context.getSharedPreferences("progress", Context.MODE_PRIVATE)
+class ProgressStore(private val prefs: SharedPreferences) {
+    constructor(context: Context) : this(context.getSharedPreferences("progress", Context.MODE_PRIVATE))
 
     /** Bumped on each change so Compose screens re-read progress. */
     val version = mutableIntStateOf(0)

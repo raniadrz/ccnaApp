@@ -22,7 +22,7 @@ jobs:
       - name: Build APKs
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleRelease
+          ./gradlew --no-daemon recordPaparazziDebug assembleDebug assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: ccna-trainer-apk
@@ -31,7 +31,9 @@ jobs:
             app/build/outputs/apk/debug/*.apk
       - name: Rename APK
         if: github.event_name == 'push'
-        run: cp app/build/outputs/apk/release/app-release.apk CCNA-Trainer.apk
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk CCNA-Trainer.apk
+          (cd app/src/test/snapshots/images && zip -q -r ../../../../../screenshots.zip .)
       - name: Publish APK to the "latest-apk" release
         if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
@@ -40,4 +42,6 @@ jobs:
           name: CCNA Trainer (latest build)
           target_commitish: ${{ github.sha }}
           prerelease: true
-          files: CCNA-Trainer.apk
+          files: |
+            CCNA-Trainer.apk
+            screenshots.zip
