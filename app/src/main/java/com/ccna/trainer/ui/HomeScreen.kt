@@ -154,7 +154,7 @@ private fun ExamCard(progress: ProgressStore, nav: NavHostController) {
         Row(Modifier.fillMaxWidth().background(ExamBrush).networkPattern(0.1f).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("ΠΡΟΣΟΜΟΙΩΣΗ ΕΞΕΤΑΣΗΣ", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelMedium, letterSpacing = 1.sp)
-                Text("60 ερωτήσεις · 75′", color = Color.White, style = MaterialTheme.typography.headlineSmall)
+                Text("60 ερωτήσεις · 75′", color = Color.White, style = MaterialTheme.typography.titleLarge, maxLines = 1)
                 Text(
                     if (best >= 0) "Καλύτερο σκορ: $best%" else "Δοκίμασε τις γνώσεις σου σε συνθήκες εξέτασης",
                     color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodySmall,

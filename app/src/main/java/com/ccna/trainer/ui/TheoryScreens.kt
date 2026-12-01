@@ -66,7 +66,7 @@ fun TheoryScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHostC
     ) { pad ->
         val p = screenPadding()
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(if (LocalWidthClass.current.isWide) 260.dp else 165.dp),
+            columns = GridCells.Adaptive(if (LocalWidthClass.current.isWide) 220.dp else 165.dp),
             modifier = Modifier.padding(pad),
             contentPadding = PaddingValues(p),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -320,16 +320,18 @@ private fun StudyCard(card: TheoryCard, catId: String, number: Int) {
             }
         }
         val hasExtras = card.code != null || card.tip != null
-        if (wide && hasExtras) {
-            // Fold inner screen: text and code side by side.
-            Row(Modifier.fillMaxSize().padding(20.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                body(Modifier.weight(1f).verticalScroll(rememberScrollState()))
-                extras(Modifier.weight(1f).verticalScroll(rememberScrollState()))
-            }
-        } else {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                body(Modifier)
-                if (hasExtras) extras(Modifier)
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            if (maxWidth >= 600.dp && hasExtras) {
+                // Wide card (Fold unfolded): text and code side by side.
+                Row(Modifier.fillMaxSize().padding(20.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    body(Modifier.weight(1f).verticalScroll(rememberScrollState()))
+                    extras(Modifier.weight(1f).verticalScroll(rememberScrollState()))
+                }
+            } else {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    body(Modifier)
+                    if (hasExtras) extras(Modifier)
+                }
             }
         }
     }

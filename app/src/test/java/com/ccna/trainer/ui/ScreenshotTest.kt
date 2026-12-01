@@ -86,7 +86,11 @@ class ScreenshotTest(private val deviceName: String, device: DeviceConfig) {
                 override val lifecycle: Lifecycle = lifecycle
             }
         }
-        CompositionLocalProvider(LocalWidthClass provides wc, LocalOnBackPressedDispatcherOwner provides backOwner) { content() }
+        CompositionLocalProvider(
+            LocalWidthClass provides wc,
+            LocalOnBackPressedDispatcherOwner provides backOwner,
+            androidx.compose.ui.platform.LocalInspectionMode provides true,
+        ) { content() }
     }
 
     @Test fun home() { val p = seededProgress(); shot("1_home") { Wrap { HomeScreen(repo, p, rememberNavController()) } } }
