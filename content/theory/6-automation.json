@@ -1,0 +1,144 @@
+{
+  "id": "automation",
+  "title": "Αυτοματοποίηση & Προγραμματισμός",
+  "icon": "code",
+  "weight": 10,
+  "description": "Automation & Programmability: SDN, controllers, Catalyst Center, REST APIs, JSON, Ansible/Terraform και AI/ML στη διαχείριση δικτύων.",
+  "topics": [
+    {
+      "id": "sdn",
+      "title": "SDN & Controllers",
+      "cards": [
+        {
+          "title": "Planes",
+          "points": [
+            "Data (forwarding) plane: προωθεί πακέτα/frames (ASICs, CEF, MAC table).",
+            "Control plane: αποφασίζει πώς θα γίνει η προώθηση (OSPF, STP, ARP, routing table).",
+            "Management plane: διαχείριση της συσκευής (SSH, SNMP, Syslog, NTP).",
+            "Παραδοσιακά δίκτυα: κατανεμημένο control plane σε κάθε συσκευή."
+          ]
+        },
+        {
+          "title": "Controller-based networking (SDN)",
+          "points": [
+            "Ο controller συγκεντρώνει (εν μέρει ή πλήρως) το control plane και έχει εικόνα όλου του δικτύου.",
+            "Northbound Interface (NBI): APIs (συνήθως REST) προς τις εφαρμογές και τα scripts.",
+            "Southbound Interface (SBI): προς τις συσκευές (OpenFlow, NETCONF, RESTCONF, SSH/CLI, SNMP, OpFlex).",
+            "Οφέλη: κεντρική διαχείριση, συνέπεια ρυθμίσεων, αυτοματοποίηση, ταχύτερη ανάπτυξη, analytics."
+          ]
+        },
+        {
+          "title": "Underlay, Overlay, Fabric",
+          "points": [
+            "Underlay: το φυσικό δίκτυο και το routing που δίνουν IP συνδεσιμότητα (π.χ. IS-IS στο SD-Access).",
+            "Overlay: εικονικά tunnels πάνω από το underlay (VXLAN, LISP, GRE, IPsec).",
+            "Fabric: underlay + overlay μαζί, που διαχειρίζονται ως ένα σύνολο.",
+            "Cisco SD-Access: Catalyst Center + ISE. Control plane LISP, data plane VXLAN, policy με SGTs (TrustSec)."
+          ]
+        },
+        {
+          "title": "Παραδοσιακή vs Catalyst Center διαχείριση",
+          "points": [
+            "Παραδοσιακά: ρύθμιση κάθε συσκευής χωριστά μέσω CLI, χειροκίνητα, με κίνδυνο λαθών.",
+            "Catalyst Center (πρώην DNA Center): κεντρικός controller για campus/branch με intent-based networking.",
+            "Δυνατότητες: automation, templates, software image management (SWIM), assurance/analytics, policy, plug-and-play provisioning.",
+            "Παρέχει REST API (Intent API) για εξωτερικά εργαλεία.",
+            "Cloud-managed (Meraki): διαχείριση μέσω dashboard στο cloud."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rest",
+      "title": "REST APIs",
+      "cards": [
+        {
+          "title": "Χαρακτηριστικά REST",
+          "points": [
+            "Client-server, stateless (κάθε request περιέχει όλη την πληροφορία), cacheable, uniform interface.",
+            "Πάνω από HTTP/HTTPS. Οι πόροι προσδιορίζονται με URI.",
+            "Authentication: basic, API keys, bearer tokens (π.χ. ο Catalyst Center επιστρέφει token σε POST /auth/token).",
+            "Μορφή δεδομένων: συνήθως JSON (ή XML)."
+          ]
+        },
+        {
+          "title": "CRUD & HTTP verbs",
+          "points": [
+            "Create → POST",
+            "Read → GET",
+            "Update → PUT (αντικατάσταση) / PATCH (μερική αλλαγή)",
+            "Delete → DELETE",
+            "Status codes: 200 OK, 201 Created, 204 No Content, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 500 Internal Server Error."
+          ],
+          "code": "GET https://dnac/dna/intent/api/v1/network-device\nHeaders:\n  X-Auth-Token: eyJ0eXAi...\n  Accept: application/json\n→ 200 OK"
+        }
+      ]
+    },
+    {
+      "id": "json",
+      "title": "JSON",
+      "cards": [
+        {
+          "title": "Σύνταξη JSON",
+          "points": [
+            "Object: { } με ζεύγη \"key\": value, χωρισμένα με κόμμα.",
+            "Array: [ ] με διατεταγμένες τιμές.",
+            "Τύποι τιμών: string (σε διπλά εισαγωγικά), number, boolean (true/false), null, object, array.",
+            "Τα keys είναι πάντα strings σε διπλά εισαγωγικά. Δεν επιτρέπονται σχόλια ούτε κόμμα μετά το τελευταίο στοιχείο.",
+            "Το whitespace δεν έχει σημασία."
+          ],
+          "code": "{\n  \"hostname\": \"R1\",\n  \"interfaces\": [\n    {\"name\": \"Gi0/0\", \"ip\": \"10.1.1.1\", \"enabled\": true},\n    {\"name\": \"Gi0/1\", \"ip\": null, \"enabled\": false}\n  ],\n  \"ospf_area\": 0\n}"
+        },
+        {
+          "title": "Ανάγνωση JSON (ερωτήσεις εξέτασης)",
+          "points": [
+            "Μέτρα τα objects ({ }) και τα arrays ([ ]).",
+            "Στο παραπάνω παράδειγμα: το root είναι object με 3 keys. Το interfaces είναι array 2 objects.",
+            "Το interfaces[1].enabled έχει τιμή false.",
+            "Σύγκριση με XML (tags) και YAML (indentation, χρησιμοποιείται στο Ansible)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "config-mgmt",
+      "title": "Ansible & Terraform",
+      "cards": [
+        {
+          "title": "Configuration management",
+          "points": [
+            "Στόχος: συνεπείς, επαναλήψιμες ρυθμίσεις χωρίς configuration drift.",
+            "Ansible: agentless, push model, SSH/NETCONF, playbooks σε YAML, γραμμένο σε Python.",
+            "Terraform: infrastructure as code, declarative, γλώσσα HCL, providers για cloud και δικτυακές συσκευές. Κρατά state file.",
+            "Puppet/Chef: agent-based, pull model (Puppet manifests, Chef recipes σε Ruby). Δεν περιλαμβάνονται πλέον στα θέματα v1.1."
+          ],
+          "code": "- name: Configure VLANs\n  hosts: switches\n  gather_facts: no\n  tasks:\n    - name: Add VLAN 10\n      cisco.ios.ios_vlans:\n        config:\n          - vlan_id: 10\n            name: SALES\n        state: merged"
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "title": "AI/ML στα δίκτυα",
+      "cards": [
+        {
+          "title": "Generative AI & Machine Learning",
+          "points": [
+            "Predictive AI/ML: αναλύει δεδομένα telemetry για να προβλέψει προβλήματα (π.χ. αποτυχία link, κορεσμό) και να εντοπίσει ανωμαλίες.",
+            "Generative AI: δημιουργεί νέο περιεχόμενο (κείμενο, κώδικα, configs) από prompts, π.χ. AI assistants που προτείνουν ρυθμίσεις ή εξηγούν logs.",
+            "Εφαρμογές: AIOps, root-cause analysis, έξυπνο RF management, ανίχνευση απειλών.",
+            "Κίνδυνοι: λάθη/«παραισθήσεις», διαρροή ευαίσθητων δεδομένων. Χρειάζεται ανθρώπινος έλεγχος πριν από την εφαρμογή."
+          ]
+        },
+        {
+          "title": "Cloud network management",
+          "points": [
+            "Η διαχείριση γίνεται από πλατφόρμα SaaS (π.χ. Meraki Dashboard, Catalyst Center cloud).",
+            "Zero-touch provisioning: η συσκευή συνδέεται και κατεβάζει μόνη της τις ρυθμίσεις.",
+            "Κεντρική εικόνα πολλών sites, αυτόματες ενημερώσεις, analytics.",
+            "Το management traffic πηγαίνει στο cloud, ενώ τα δεδομένα των χρηστών μένουν στο τοπικό δίκτυο."
+          ]
+        }
+      ]
+    }
+  ]
+}

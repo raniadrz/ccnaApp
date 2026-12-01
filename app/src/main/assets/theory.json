@@ -1,0 +1,1343 @@
+{
+ "categories": [
+  {
+   "id": "fundamentals",
+   "title": "Βασικές αρχές δικτύων",
+   "icon": "hub",
+   "weight": 20,
+   "description": "Network Fundamentals: μοντέλα OSI/TCP-IP, συσκευές, τοπολογίες, καλωδίωση, TCP/UDP, IPv4/IPv6, subnetting, βασικά ασύρματων, virtualization και switching.",
+   "topics": [
+    {
+     "id": "osi",
+     "title": "Μοντέλα OSI & TCP/IP",
+     "cards": [
+      {
+       "title": "Το μοντέλο OSI (7 επίπεδα)",
+       "points": [
+        "7 Application: υπηρεσίες για εφαρμογές (HTTP, DNS, SMTP, FTP).",
+        "6 Presentation: μορφή δεδομένων, κρυπτογράφηση, συμπίεση.",
+        "5 Session: εγκατάσταση, διατήρηση και τερματισμός συνεδριών.",
+        "4 Transport: end-to-end μεταφορά, ports, τμηματοποίηση (TCP/UDP).",
+        "3 Network: λογική διευθυνσιοδότηση (IP) και δρομολόγηση. Συσκευή: router.",
+        "2 Data Link: διευθύνσεις MAC, πλαίσια (frames), έλεγχος λαθών FCS. Συσκευή: switch.",
+        "1 Physical: bits, καλώδια, connectors, σήματα. Συσκευές: hub, repeater."
+       ],
+       "tip": "Μνημονικό (από κάτω προς τα πάνω): Please Do Not Throw Sausage Pizza Away."
+      },
+      {
+       "title": "Το μοντέλο TCP/IP",
+       "points": [
+        "Application: αντιστοιχεί στα OSI 5-7.",
+        "Transport: TCP και UDP.",
+        "Internet (Network): IPv4, IPv6, ICMP.",
+        "Link (Network Access): Ethernet, Wi-Fi, PPP. Στο \"5-layer\" μοντέλο χωρίζεται σε Data Link και Physical.",
+        "Το TCP/IP είναι το μοντέλο που χρησιμοποιείται στην πράξη. Το OSI είναι κυρίως μοντέλο αναφοράς."
+       ]
+      },
+      {
+       "title": "Encapsulation & PDUs",
+       "points": [
+        "Κάθε επίπεδο προσθέτει τη δική του επικεφαλίδα (header) στα δεδομένα του από πάνω.",
+        "Layer 4 PDU: segment (TCP) ή datagram (UDP).",
+        "Layer 3 PDU: packet.",
+        "Layer 2 PDU: frame (header + trailer με FCS).",
+        "Layer 1: bits.",
+        "Στον παραλήπτη γίνεται de-encapsulation με την αντίστροφη σειρά."
+       ],
+       "code": "Data -> [TCP|Data] -> [IP|TCP|Data] -> [Eth|IP|TCP|Data|FCS] -> 0101..."
+      },
+      {
+       "title": "Επικοινωνία ίδιου και γειτονικού επιπέδου",
+       "points": [
+        "Same-layer interaction: το επίπεδο N ενός host «μιλά» με το επίπεδο N του άλλου μέσω των headers.",
+        "Adjacent-layer interaction: κάθε επίπεδο παρέχει υπηρεσία στο επίπεδο ακριβώς από πάνω.",
+        "Ένας router αποκαψουλώνει έως το L3, αποφασίζει τη δρομολόγηση και φτιάχνει νέο L2 frame για τον επόμενο σύνδεσμο.",
+        "Οι διευθύνσεις IP μένουν ίδιες end-to-end (χωρίς NAT). Οι διευθύνσεις MAC αλλάζουν σε κάθε hop."
+       ],
+       "tip": "Ερώτηση εξέτασης: τι αλλάζει όταν ένα πακέτο περνά από router; Απάντηση: οι MAC (source/destination). Το TTL επίσης μειώνεται κατά 1."
+      }
+     ]
+    },
+    {
+     "id": "devices",
+     "title": "Συσκευές δικτύου",
+     "cards": [
+      {
+       "title": "Routers & L2/L3 Switches",
+       "points": [
+        "Router: προωθεί πακέτα μεταξύ διαφορετικών δικτύων με βάση το routing table (L3). Χωρίζει broadcast domains.",
+        "L2 switch: προωθεί frames με βάση τον MAC address table. Κάθε θύρα είναι ξεχωριστό collision domain.",
+        "L3 (multilayer) switch: κάνει switching και routing (SVIs, routed ports) σε hardware.",
+        "Το switch δεν χωρίζει broadcast domains. Αυτό το κάνουν τα VLANs ή οι routers."
+       ]
+      },
+      {
+       "title": "Next-gen Firewalls & IPS",
+       "points": [
+        "Firewall: ελέγχει την κίνηση μεταξύ ζωνών ασφαλείας (inside, outside, DMZ) με πολιτικές. Είναι stateful.",
+        "NGFW (π.χ. Cisco Secure Firewall): έλεγχος εφαρμογών (AVC), URL filtering, ενσωματωμένο IPS, AMP/malware.",
+        "IPS: inline εντοπισμός και αποκλεισμός επιθέσεων με υπογραφές. Το IDS μόνο παρακολουθεί (εκτός ροής, promiscuous).",
+        "NGIPS: IPS με επίγνωση του πλαισίου (context, contextual awareness) του δικτύου."
+       ]
+      },
+      {
+       "title": "Access Points & WLC",
+       "points": [
+        "Access Point (AP): γέφυρα μεταξύ ασύρματων (802.11) και ενσύρματων (802.3) πελατών.",
+        "Autonomous AP: ρυθμίζεται μεμονωμένα.",
+        "Lightweight AP (LAP): ελέγχεται κεντρικά από WLC μέσω CAPWAP (split-MAC).",
+        "WLC: κεντρική διαχείριση RF, ασφάλειας, roaming και QoS για πολλά APs."
+       ]
+      },
+      {
+       "title": "Endpoints, Servers & PoE",
+       "points": [
+        "Endpoints: PCs, κινητά, εκτυπωτές, IP τηλέφωνα, IoT. Είναι η πηγή και ο προορισμός της κίνησης.",
+        "Servers: παρέχουν υπηρεσίες (web, DNS, DHCP, file) σε clients.",
+        "PoE (Power over Ethernet): ρεύμα μέσω καλωδίου Ethernet σε APs, IP phones, κάμερες.",
+        "Πρότυπα: 802.3af (PoE, 15.4W), 802.3at (PoE+, 30W), 802.3bt (UPoE/PoE++, 60-90W).",
+        "PSE = η συσκευή που δίνει ρεύμα (switch). PD = η συσκευή που τροφοδοτείται."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "topologies",
+     "title": "Αρχιτεκτονικές & τοπολογίες",
+     "cards": [
+      {
+       "title": "Three-tier & Two-tier (Collapsed core)",
+       "points": [
+        "Access layer: σύνδεση endpoints, PoE, port security, VLANs.",
+        "Distribution layer: συγκέντρωση των access switches, πολιτικές, όριο L2/L3.",
+        "Core layer: γρήγορη μεταφορά (backbone) μεταξύ των distribution blocks, υψηλή διαθεσιμότητα.",
+        "Two-tier (collapsed core): core και distribution ενώνονται σε ένα επίπεδο. Ιδανικό για μικρότερα sites."
+       ]
+      },
+      {
+       "title": "Spine-Leaf",
+       "points": [
+        "Αρχιτεκτονική data center για πολλή east-west κίνηση (server-to-server).",
+        "Κάθε leaf συνδέεται με κάθε spine. Τα leaves δεν συνδέονται μεταξύ τους, ούτε τα spines.",
+        "Servers και άλλες συσκευές συνδέονται μόνο σε leaf switches.",
+        "Προβλέψιμη καθυστέρηση: κάθε ζεύγος servers απέχει το πολύ leaf-spine-leaf."
+       ]
+      },
+      {
+       "title": "WAN, SOHO, On-prem & Cloud",
+       "points": [
+        "WAN: συνδέει απομακρυσμένα sites (MPLS, Metro Ethernet, Internet VPN, SD-WAN).",
+        "SOHO: μικρό γραφείο/σπίτι. Συχνά μία συσκευή κάνει router, switch, AP και firewall.",
+        "On-premises: ο εξοπλισμός είναι στις εγκαταστάσεις του οργανισμού.",
+        "Cloud: IaaS, PaaS, SaaS. Public, private, hybrid. Χαρακτηριστικά κατά NIST: on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service."
+       ]
+      },
+      {
+       "title": "Φυσικές τοπολογίες",
+       "points": [
+        "Star: όλοι σε κεντρική συσκευή. Είναι η συνηθισμένη στο Ethernet LAN.",
+        "Full mesh: όλοι με όλους. Μέγιστη redundancy, κόστος n(n-1)/2 συνδέσεων.",
+        "Partial mesh: μερικές μόνο εφεδρικές συνδέσεις.",
+        "Point-to-point: δύο συσκευές, π.χ. σειριακή σύνδεση WAN."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cabling",
+     "title": "Καλωδίωση & interfaces",
+     "cards": [
+      {
+       "title": "Χαλκός (UTP)",
+       "points": [
+        "Ethernet χαλκού: μέγιστο μήκος 100 m.",
+        "10BASE-T, 100BASE-T (Fast Ethernet, Cat5), 1000BASE-T (Gigabit, Cat5e/6), 10GBASE-T (Cat6a).",
+        "Straight-through: για διαφορετικές συσκευές (PC-switch, router-switch).",
+        "Crossover: για ίδιου τύπου συσκευές (switch-switch, PC-PC, router-PC). Σήμερα το Auto-MDIX το κάνει αυτόματα.",
+        "10/100 χρησιμοποιεί τα ζεύγη 1,2 και 3,6. Το 1000BASE-T χρησιμοποιεί και τα 4 ζεύγη."
+       ]
+      },
+      {
+       "title": "Οπτική ίνα",
+       "points": [
+        "Single-mode (SMF): μικρός πυρήνας (~9 µm), laser, μεγάλες αποστάσεις (km), πιο ακριβά transceivers.",
+        "Multimode (MMF): μεγαλύτερος πυρήνας (50/62.5 µm), LED/VCSEL, μικρότερες αποστάσεις (έως εκατοντάδες m), φθηνότερα.",
+        "Πλεονεκτήματα: απόσταση, ανοσία σε EMI, ασφάλεια.",
+        "Transceivers: SFP (1G), SFP+ (10G), QSFP (40/100G)."
+       ]
+      },
+      {
+       "title": "Speed, Duplex & Autonegotiation",
+       "points": [
+        "Half duplex: εναλλάξ αποστολή/λήψη, CSMA/CD, πιθανές συγκρούσεις (hubs).",
+        "Full duplex: ταυτόχρονα αποστολή και λήψη, χωρίς συγκρούσεις.",
+        "Αν η μία πλευρά έχει autoneg και η άλλη όχι: η ταχύτητα ανιχνεύεται. Το duplex γίνεται half για 10/100 Mbps και full για 1000 Mbps.",
+        "Duplex mismatch: late collisions στην half πλευρά, CRC/runts στην full, αργό δίκτυο."
+       ],
+       "code": "interface g0/1\n speed 1000\n duplex full\n description Uplink"
+      },
+      {
+       "title": "Προβλήματα interface (show interfaces)",
+       "points": [
+        "Runts: frames < 64 bytes. Giants: frames > 1518 bytes.",
+        "CRC: λάθος checksum. Συνήθως κακό καλώδιο, EMI ή duplex mismatch.",
+        "Collisions / late collisions: σχεδόν πάντα duplex mismatch.",
+        "Input/output errors: συνολικά σφάλματα.",
+        "Κατάσταση: 'up/up' λειτουργεί. 'administratively down' σημαίνει shutdown. 'down/down' σημαίνει πρόβλημα καλωδίου ή L1. 'up/down' σημαίνει πρόβλημα L2 (encapsulation, keepalives)."
+       ],
+       "code": "R1# show interfaces g0/0\nGigabitEthernet0/0 is up, line protocol is up\n  ... 0 runts, 0 giants\n  12 input errors, 12 CRC\n  0 collisions, 0 late collision"
+      }
+     ]
+    },
+    {
+     "id": "tcpudp",
+     "title": "TCP vs UDP",
+     "cards": [
+      {
+       "title": "TCP",
+       "points": [
+        "Connection-oriented: three-way handshake SYN, SYN-ACK, ACK.",
+        "Αξιόπιστο: sequence numbers, acknowledgments, επαναμετάδοση.",
+        "Flow control με windowing (sliding window).",
+        "Τερματισμός με FIN/ACK (4 βήματα) ή RST.",
+        "Header 20-60 bytes. Για web, email, file transfer, SSH."
+       ]
+      },
+      {
+       "title": "UDP",
+       "points": [
+        "Connectionless, χωρίς επιβεβαιώσεις και χωρίς επαναμετάδοση.",
+        "Header μόνο 8 bytes: source port, destination port, length, checksum.",
+        "Μικρή καθυστέρηση. Ιδανικό για voice/video, DNS queries, DHCP, SNMP, TFTP, syslog.",
+        "Η αξιοπιστία, αν χρειαστεί, μένει στην εφαρμογή."
+       ]
+      },
+      {
+       "title": "Γνωστά ports",
+       "points": [
+        "TCP: FTP 20/21, SSH 22, Telnet 23, SMTP 25, HTTP 80, POP3 110, IMAP 143, HTTPS 443, RDP 3389.",
+        "UDP: DHCP 67/68, TFTP 69, NTP 123, SNMP 161/162, Syslog 514.",
+        "DNS: UDP 53 για queries, TCP 53 για zone transfers και μεγάλες απαντήσεις.",
+        "Well-known 0-1023, registered 1024-49151, dynamic/ephemeral 49152-65535."
+       ],
+       "tip": "Τα ports εμφανίζονται συχνά σε ερωτήσεις ACL. Απομνημόνευσε τουλάχιστον 22, 23, 53, 67/68, 69, 80, 123, 161, 443, 514."
+      }
+     ]
+    },
+    {
+     "id": "ipv4",
+     "title": "IPv4 διευθυνσιοδότηση & Subnetting",
+     "cards": [
+      {
+       "title": "Βασικά IPv4",
+       "points": [
+        "32 bits, 4 octets σε dotted decimal (π.χ. 192.168.10.1).",
+        "Network part + host part. Ο διαχωρισμός ορίζεται από τη μάσκα (π.χ. /24 = 255.255.255.0).",
+        "Network address: όλα τα host bits = 0. Broadcast: όλα τα host bits = 1.",
+        "Χρησιμοποιήσιμοι hosts = 2^h - 2 (h = host bits).",
+        "Classful (ιστορικά): A 1-126 (/8), B 128-191 (/16), C 192-223 (/24), D 224-239 multicast, E 240-255. Το 127 είναι loopback."
+       ]
+      },
+      {
+       "title": "Ιδιωτικές & ειδικές διευθύνσεις",
+       "points": [
+        "RFC 1918: 10.0.0.0/8, 172.16.0.0/12 (172.16-172.31), 192.168.0.0/16.",
+        "Δεν δρομολογούνται στο Internet. Χρειάζονται NAT.",
+        "127.0.0.0/8: loopback. 169.254.0.0/16: APIPA (link-local, όταν αποτύχει το DHCP).",
+        "0.0.0.0/0: default route. 255.255.255.255: limited broadcast."
+       ]
+      },
+      {
+       "title": "Πίνακας μασκών",
+       "points": [
+        "/25 = .128 → 126 hosts, block 128",
+        "/26 = .192 → 62 hosts, block 64",
+        "/27 = .224 → 30 hosts, block 32",
+        "/28 = .240 → 14 hosts, block 16",
+        "/29 = .248 → 6 hosts, block 8",
+        "/30 = .252 → 2 hosts, block 4 (point-to-point links)",
+        "/31 → 2 διευθύνσεις χωρίς network/broadcast, για P2P (RFC 3021). /32 → host route."
+       ],
+       "tip": "Block size = 256 - τιμή μάσκας στο «ενδιαφέρον» octet."
+      },
+      {
+       "title": "Μέθοδος subnetting",
+       "points": [
+        "1. Βρες το «ενδιαφέρον» octet (εκεί που η μάσκα δεν είναι 255 ή 0).",
+        "2. Block size = 256 - μάσκα σε εκείνο το octet.",
+        "3. Network = το μεγαλύτερο πολλαπλάσιο του block που είναι ≤ της τιμής του host.",
+        "4. Broadcast = επόμενο network - 1.",
+        "5. Hosts: από network+1 έως broadcast-1."
+       ],
+       "code": "Παράδειγμα: 172.16.45.77/27\nμάσκα .224 → block 32 στο 4ο octet\nπολλαπλάσια: 0,32,64,96 → 77 ανήκει στο 64\nNetwork:   172.16.45.64\nBroadcast: 172.16.45.95\nHosts:     .65 - .94 (30 hosts)"
+      },
+      {
+       "title": "VLSM",
+       "points": [
+        "Variable Length Subnet Masks: διαφορετικό μέγεθος subnet για κάθε ανάγκη.",
+        "Ξεκίνα από το μεγαλύτερο subnet και προχώρα προς το μικρότερο, ώστε να μην υπάρχουν επικαλύψεις.",
+        "Τα point-to-point links παίρνουν /30 ή /31."
+       ],
+       "code": "192.168.1.0/24 για LAN A=100, LAN B=50, LAN C=20, 2 WAN links\nA: 192.168.1.0/25   (.1-.126)\nB: 192.168.1.128/26 (.129-.190)\nC: 192.168.1.192/27 (.193-.222)\nWAN1: 192.168.1.224/30\nWAN2: 192.168.1.228/30"
+      }
+     ]
+    },
+    {
+     "id": "ipv6",
+     "title": "IPv6",
+     "cards": [
+      {
+       "title": "Μορφή & συντόμευση",
+       "points": [
+        "128 bits, 8 hextets των 16 bits σε hex, χωρισμένα με ':'.",
+        "Κανόνας 1: αφαιρούνται τα αρχικά μηδενικά κάθε hextet (0db8 → db8).",
+        "Κανόνας 2: μία φορά μόνο, συνεχόμενα hextets μηδενικών → '::'.",
+        "Συνήθως /64: 64 bits prefix + 64 bits interface ID."
+       ],
+       "code": "2001:0db8:0000:0000:0a00:0000:0000:0001\n= 2001:db8::a00:0:0:1\n(το :: μπαίνει στη μεγαλύτερη σειρά μηδενικών)"
+      },
+      {
+       "title": "Τύποι διευθύνσεων IPv6",
+       "points": [
+        "Global Unicast (GUA): 2000::/3, δρομολογείται στο Internet.",
+        "Unique Local (ULA): FC00::/7 (στην πράξη FD00::/8). Ιδιωτικές, αντίστοιχες του RFC 1918.",
+        "Link-Local: FE80::/10. Υπάρχει πάντα σε κάθε IPv6 interface και δεν δρομολογείται. Χρησιμοποιείται ως next-hop από τα routing protocols.",
+        "Multicast: FF00::/8 (FF02::1 all nodes, FF02::2 all routers, FF02::5 OSPF, FF02::1:FFxx:xxxx solicited-node).",
+        "Anycast: ίδια διεύθυνση σε πολλές συσκευές. Απαντά η πλησιέστερη.",
+        "Loopback ::1/128, unspecified ::/128. Στο IPv6 δεν υπάρχει broadcast."
+       ]
+      },
+      {
+       "title": "EUI-64, SLAAC & ρύθμιση",
+       "points": [
+        "Modified EUI-64: η MAC (48 bits) χωρίζεται στη μέση, μπαίνει FFFE στη μέση και αντιστρέφεται το 7ο bit (U/L).",
+        "SLAAC: ο host παίρνει το prefix από Router Advertisement (RA) και φτιάχνει μόνος του το interface ID.",
+        "NDP (ICMPv6) αντικαθιστά το ARP: Neighbor Solicitation/Advertisement (NS/NA), Router Solicitation/Advertisement (RS/RA).",
+        "DAD: Duplicate Address Detection πριν χρησιμοποιηθεί μια διεύθυνση.",
+        "Stateful DHCPv6: ο server δίνει τη διεύθυνση. Stateless DHCPv6: SLAAC + DNS από DHCPv6."
+       ],
+       "code": "MAC 00:1A:2B:3C:4D:5E\n→ 001A:2BFF:FE3C:4D5E\n→ 7ο bit: 00 → 02\n→ 021A:2BFF:FE3C:4D5E\n\nR1(config)# ipv6 unicast-routing\nR1(config-if)# ipv6 address 2001:db8:1:1::/64 eui-64"
+      }
+     ]
+    },
+    {
+     "id": "hostip",
+     "title": "IP ρυθμίσεις σε λειτουργικά",
+     "cards": [
+      {
+       "title": "Έλεγχος παραμέτρων IP στον client",
+       "points": [
+        "Windows: ipconfig /all (IP, μάσκα, gateway, DNS, MAC, DHCP lease).",
+        "macOS: ifconfig ή System Settings → Network. Linux: ip addr, ip route.",
+        "Ένας host χρειάζεται τέσσερα στοιχεία: IP, μάσκα, default gateway, DNS server.",
+        "169.254.x.x σημαίνει ότι το DHCP απέτυχε (APIPA)."
+       ],
+       "code": "C:\\> ipconfig /all\nC:\\> ipconfig /release\nC:\\> ipconfig /renew\nC:\\> ping 8.8.8.8\nC:\\> tracert 8.8.8.8\nC:\\> nslookup cisco.com\nC:\\> arp -a"
+      },
+      {
+       "title": "Συνήθη λάθη ρύθμισης",
+       "points": [
+        "Λάθος gateway: επικοινωνία μόνο μέσα στο ίδιο subnet.",
+        "Λάθος μάσκα: ο host νομίζει ότι απομακρυσμένοι hosts είναι τοπικοί, ή αντίστροφα.",
+        "Λάθος DNS: λειτουργεί το ping σε IP αλλά όχι σε ονόματα.",
+        "Διπλή IP: προειδοποίηση IP conflict, διακοπτόμενη σύνδεση."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wireless",
+     "title": "Αρχές ασύρματων δικτύων",
+     "cards": [
+      {
+       "title": "Ζώνες & κανάλια",
+       "points": [
+        "2.4 GHz: μεγαλύτερη εμβέλεια, περισσότερες παρεμβολές. Μη επικαλυπτόμενα κανάλια: 1, 6, 11.",
+        "5 GHz: πολλά μη επικαλυπτόμενα κανάλια, μεγαλύτερες ταχύτητες, μικρότερη εμβέλεια.",
+        "6 GHz: Wi-Fi 6E/7, πολύ περισσότερα κανάλια.",
+        "Πρότυπα: 802.11b/g (2.4), a (5), n/Wi-Fi 4 (2.4/5), ac/Wi-Fi 5 (5), ax/Wi-Fi 6 (2.4/5/6), be/Wi-Fi 7."
+       ]
+      },
+      {
+       "title": "SSID, BSS & RF",
+       "points": [
+        "SSID: το όνομα του ασύρματου δικτύου. BSSID: η MAC του radio του AP.",
+        "BSS: ένα AP με τους clients του. ESS: πολλά APs με το ίδιο SSID για roaming.",
+        "IBSS: ad hoc, χωρίς AP.",
+        "Παρεμβολές RF: φούρνοι μικροκυμάτων, Bluetooth, γειτονικά APs στο ίδιο κανάλι. Τα σήματα εξασθενούν σε τοίχους και μέταλλο.",
+        "Το Wi-Fi είναι half duplex και χρησιμοποιεί CSMA/CA."
+       ]
+      },
+      {
+       "title": "Κρυπτογράφηση & πιστοποίηση",
+       "points": [
+        "WEP: σπασμένο, δεν χρησιμοποιείται.",
+        "WPA: TKIP. WPA2: AES-CCMP. WPA3: AES-GCMP και SAE αντί για PSK.",
+        "Personal mode: κοινό pre-shared key (PSK / SAE).",
+        "Enterprise mode: 802.1X με RADIUS server και EAP (ξεχωριστά credentials ανά χρήστη)."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "virtualization",
+     "title": "Virtualization",
+     "cards": [
+      {
+       "title": "Virtual Machines & Containers",
+       "points": [
+        "VM: πλήρες εικονικό μηχάνημα με δικό του OS, πάνω σε hypervisor.",
+        "Type 1 hypervisor (bare-metal): ESXi, Hyper-V, KVM. Type 2 (hosted): VirtualBox, VMware Workstation.",
+        "Virtual switch (vSwitch): συνδέει τις vNICs των VMs με το φυσικό δίκτυο, υποστηρίζει VLANs.",
+        "Containers: μοιράζονται τον kernel του host. Είναι ελαφρύτερα και ξεκινούν γρήγορα (Docker, Kubernetes)."
+       ]
+      },
+      {
+       "title": "VRF",
+       "points": [
+        "Virtual Routing and Forwarding: πολλά ανεξάρτητα routing tables στον ίδιο router.",
+        "Κάθε interface ανήκει σε ένα VRF. Επιτρέπονται επικαλυπτόμενες διευθύνσεις σε διαφορετικά VRFs.",
+        "Χρησιμοποιείται από service providers (MPLS VPN) και για διαχωρισμό κίνησης (π.χ. management)."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "switching",
+     "title": "Λειτουργία switch",
+     "cards": [
+      {
+       "title": "MAC learning & forwarding",
+       "points": [
+        "Learning: το switch καταγράφει τη source MAC κάθε frame και τη θύρα από την οποία ήρθε.",
+        "Forwarding: αν η destination MAC υπάρχει στον πίνακα, το frame στέλνεται μόνο στη θύρα της.",
+        "Flooding: unknown unicast, broadcast και multicast στέλνονται σε όλες τις θύρες του VLAN εκτός από αυτή που ήρθαν.",
+        "Filtering: αν ο προορισμός βρίσκεται στην ίδια θύρα με την πηγή, το frame απορρίπτεται.",
+        "Aging: οι δυναμικές εγγραφές διαγράφονται μετά από 300 s αδράνειας (default)."
+       ],
+       "code": "SW1# show mac address-table\nVlan  Mac Address     Type     Ports\n10    0050.7966.6800  DYNAMIC  Gi0/1\n10    0050.7966.6801  DYNAMIC  Gi0/2"
+      },
+      {
+       "title": "Ethernet frame & ARP",
+       "points": [
+        "Frame: Preamble/SFD, Destination MAC, Source MAC, Type/Length, Data (46-1500), FCS.",
+        "MAC: 48 bits. Τα πρώτα 24 bits είναι το OUI του κατασκευαστή.",
+        "ARP: βρίσκει τη MAC από μια γνωστή IP. Το request είναι broadcast (FFFF.FFFF.FFFF), το reply unicast.",
+        "Για απομακρυσμένο προορισμό, ο host κάνει ARP για τη MAC του default gateway."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "access",
+   "title": "Πρόσβαση στο δίκτυο",
+   "icon": "lan",
+   "weight": 20,
+   "description": "Network Access: VLANs, trunking, CDP/LLDP, EtherChannel, Spanning Tree, ασύρματες αρχιτεκτονικές, WLC και τρόποι διαχείρισης.",
+   "topics": [
+    {
+     "id": "vlans",
+     "title": "VLANs",
+     "cards": [
+      {
+       "title": "Τι είναι το VLAN",
+       "points": [
+        "Λογικός διαχωρισμός ενός switch σε πολλά broadcast domains.",
+        "Οφέλη: ασφάλεια, λιγότερα broadcasts, ευελιξία (ομαδοποίηση ανά τμήμα και όχι ανά θέση).",
+        "VLAN 1: default. Όλες οι θύρες ανήκουν αρχικά σε αυτό.",
+        "Normal range 1-1005, extended range 1006-4094.",
+        "Για επικοινωνία μεταξύ VLANs χρειάζεται L3 (router ή L3 switch)."
+       ]
+      },
+      {
+       "title": "Ρύθμιση access θυρών",
+       "points": [
+        "Access port: ανήκει σε ένα data VLAN. Τα frames δεν φέρουν tag.",
+        "Voice VLAN: ξεχωριστό VLAN για IP phone στην ίδια θύρα (το phone στέλνει tagged, το PC untagged).",
+        "Αν το VLAN δεν υπάρχει, το switch το δημιουργεί με το switchport access vlan."
+       ],
+       "code": "SW1(config)# vlan 10\nSW1(config-vlan)# name SALES\nSW1(config)# interface range g0/1 - 10\nSW1(config-if-range)# switchport mode access\nSW1(config-if-range)# switchport access vlan 10\nSW1(config-if-range)# switchport voice vlan 99\n\nSW1# show vlan brief"
+      },
+      {
+       "title": "Inter-VLAN routing",
+       "points": [
+        "Router-on-a-stick: ένα trunk προς router με subinterfaces, ένα ανά VLAN (encapsulation dot1q).",
+        "L3 switch: SVI (interface vlan X) ανά VLAN και ip routing.",
+        "Η IP του subinterface ή του SVI είναι το default gateway των hosts του VLAN.",
+        "Routed port σε L3 switch: no switchport."
+       ],
+       "code": "R1(config)# interface g0/0.10\nR1(config-subif)# encapsulation dot1Q 10\nR1(config-subif)# ip address 192.168.10.1 255.255.255.0\n\nSW1(config)# ip routing\nSW1(config)# interface vlan 10\nSW1(config-if)# ip address 192.168.10.1 255.255.255.0"
+      }
+     ]
+    },
+    {
+     "id": "trunking",
+     "title": "Trunking (802.1Q) & DTP",
+     "cards": [
+      {
+       "title": "802.1Q",
+       "points": [
+        "Ο trunk μεταφέρει πολλά VLANs σε μία σύνδεση.",
+        "Το 802.1Q προσθέτει tag 4 bytes (TPID 0x8100, PCP 3 bits για CoS, DEI, VLAN ID 12 bits).",
+        "Native VLAN: η κίνησή του περνά χωρίς tag (default VLAN 1). Πρέπει να ταιριάζει και στις δύο άκρες.",
+        "Native VLAN mismatch: διαρροή κίνησης μεταξύ VLANs και μηνύματα CDP.",
+        "Βέλτιστη πρακτική: native VLAN σε αχρησιμοποίητο VLAN, και περιορισμός των allowed VLANs."
+       ],
+       "code": "SW1(config)# interface g0/24\nSW1(config-if)# switchport trunk encapsulation dot1q\nSW1(config-if)# switchport mode trunk\nSW1(config-if)# switchport trunk native vlan 999\nSW1(config-if)# switchport trunk allowed vlan 10,20,30\n\nSW1# show interfaces trunk"
+      },
+      {
+       "title": "DTP",
+       "points": [
+        "Dynamic Trunking Protocol (Cisco): διαπραγματεύεται αυτόματα αν η θύρα θα γίνει trunk.",
+        "dynamic auto + dynamic auto → access.",
+        "dynamic desirable + auto ή desirable → trunk.",
+        "trunk + auto/desirable → trunk. Το access με trunk δίνει πρόβλημα (mismatch).",
+        "Ασφάλεια: απενεργοποίησε το DTP με switchport nonegotiate ή με στατικό mode access."
+       ],
+       "tip": "Τα πιο πρόσφατα Cisco switches έχουν default dynamic auto. Δύο τέτοια switches ΔΕΝ σχηματίζουν trunk."
+      },
+      {
+       "title": "VTP (σύντομα)",
+       "points": [
+        "VLAN Trunking Protocol: διαδίδει τη βάση VLAN μέσω trunks.",
+        "Modes: server, client, transparent (δεν συμμετέχει, προωθεί μόνο), off.",
+        "Κίνδυνος: ένας switch με υψηλότερο revision number μπορεί να σβήσει VLANs σε όλο το domain.",
+        "Πολλοί οργανισμοί το έχουν σε transparent/off."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "discovery",
+     "title": "CDP & LLDP",
+     "cards": [
+      {
+       "title": "CDP",
+       "points": [
+        "Cisco Discovery Protocol (ιδιοταγές, L2). Ενεργό εξ ορισμού.",
+        "Ανακαλύπτει τους άμεσα συνδεδεμένους γείτονες Cisco: hostname, platform, interfaces, IP, IOS.",
+        "Timers: αποστολή κάθε 60 s, holdtime 180 s.",
+        "Συστήνεται να απενεργοποιείται σε θύρες προς μη αξιόπιστα δίκτυα."
+       ],
+       "code": "R1# show cdp neighbors\nR1# show cdp neighbors detail\nR1(config)# no cdp run\nR1(config-if)# no cdp enable"
+      },
+      {
+       "title": "LLDP",
+       "points": [
+        "Link Layer Discovery Protocol: ανοιχτό πρότυπο IEEE 802.1AB, για συσκευές πολλών κατασκευαστών.",
+        "Συνήθως απενεργοποιημένο στις Cisco συσκευές εξ ορισμού.",
+        "Timers: αποστολή κάθε 30 s, holdtime 120 s, reinit 2 s.",
+        "Σε κάθε interface ρυθμίζεται χωριστά η αποστολή και η λήψη (transmit/receive)."
+       ],
+       "code": "R1(config)# lldp run\nR1(config-if)# lldp transmit\nR1(config-if)# lldp receive\nR1# show lldp neighbors detail"
+      }
+     ]
+    },
+    {
+     "id": "etherchannel",
+     "title": "EtherChannel",
+     "cards": [
+      {
+       "title": "Τι είναι το EtherChannel",
+       "points": [
+        "Ενώνει 2-8 φυσικές συνδέσεις σε μία λογική (Port-channel).",
+        "Περισσότερο bandwidth και redundancy. Το STP το βλέπει ως μία σύνδεση και δεν μπλοκάρει τα μέλη.",
+        "Load balancing ανά ροή (MAC, IP ή ports), όχι ανά πακέτο.",
+        "Όλα τα μέλη πρέπει να έχουν ίδια speed, duplex, mode (access/trunk), VLANs και native VLAN."
+       ]
+      },
+      {
+       "title": "LACP, PAgP & static",
+       "points": [
+        "LACP (IEEE 802.3ad/802.1AX): active / passive. active+active και active+passive σχηματίζουν channel.",
+        "PAgP (Cisco): desirable / auto. desirable+desirable και desirable+auto σχηματίζουν channel.",
+        "Static: mode on και στις δύο πλευρές, χωρίς διαπραγμάτευση.",
+        "passive+passive ή auto+auto δεν σχηματίζουν channel."
+       ],
+       "code": "SW1(config)# interface range g0/1 - 2\nSW1(config-if-range)# channel-group 1 mode active\nSW1(config)# interface port-channel 1\nSW1(config-if)# switchport mode trunk\n\nSW1# show etherchannel summary"
+      },
+      {
+       "title": "L3 EtherChannel",
+       "points": [
+        "Σε L3 switches το port-channel μπορεί να είναι routed (no switchport) με διεύθυνση IP.",
+        "Στο show etherchannel summary: (SU) = Layer2 in use, (RU) = Layer3 in use, P = bundled, s = suspended, D = down."
+       ],
+       "code": "SW1(config)# interface range g0/1 - 2\nSW1(config-if-range)# no switchport\nSW1(config-if-range)# channel-group 2 mode active\nSW1(config)# interface port-channel 2\nSW1(config-if)# ip address 10.0.0.1 255.255.255.252"
+      }
+     ]
+    },
+    {
+     "id": "stp",
+     "title": "Spanning Tree (STP/RSTP)",
+     "cards": [
+      {
+       "title": "Γιατί STP",
+       "points": [
+        "Οι εφεδρικές L2 συνδέσεις δημιουργούν loops. Τα Ethernet frames δεν έχουν TTL.",
+        "Χωρίς STP: broadcast storms, αστάθεια MAC table, διπλά frames.",
+        "Το STP (802.1D) μπλοκάρει θύρες ώστε να μείνει μία loop-free τοπολογία δέντρου.",
+        "Οι switches ανταλλάσσουν BPDUs κάθε 2 s (hello)."
+       ]
+      },
+      {
+       "title": "Εκλογή Root Bridge & ρόλοι",
+       "points": [
+        "Bridge ID = priority (default 32768 + VLAN ID, extended system ID) + MAC.",
+        "Root bridge: ο switch με το μικρότερο Bridge ID. Σε ισοπαλία priority κερδίζει η μικρότερη MAC.",
+        "Root port: η θύρα με το μικρότερο κόστος προς το root (μία ανά non-root switch).",
+        "Designated port: μία ανά segment. Όλες οι θύρες του root είναι designated.",
+        "Οι υπόλοιπες θύρες γίνονται non-designated / blocking (STP) ή alternate/backup (RSTP).",
+        "Ισοπαλίες για το root port: χαμηλότερο κόστος → χαμηλότερο neighbor BID → χαμηλότερο neighbor port priority → χαμηλότερο neighbor port number."
+       ]
+      },
+      {
+       "title": "Port cost & states",
+       "points": [
+        "Κόστη (short): 10 Mbps = 100, 100 Mbps = 19, 1 Gbps = 4, 10 Gbps = 2.",
+        "STP states: Blocking (20 s max age) → Listening (15 s) → Learning (15 s) → Forwarding. Disabled όταν η θύρα είναι shutdown.",
+        "RSTP (802.1w) states: Discarding, Learning, Forwarding. Συγκλίνει σε λίγα δευτερόλεπτα.",
+        "RSTP ρόλοι: Root, Designated, Alternate (εφεδρικό root port), Backup.",
+        "Cisco: PVST+ (ένα δέντρο ανά VLAN), Rapid PVST+ (RSTP ανά VLAN)."
+       ]
+      },
+      {
+       "title": "Ρύθμιση & βελτιώσεις",
+       "points": [
+        "PortFast: η access θύρα περνά αμέσως σε forwarding. Μόνο προς endpoints.",
+        "BPDU Guard: αν η PortFast θύρα λάβει BPDU, μπαίνει σε err-disabled.",
+        "Root Guard: εμποδίζει μια θύρα να γίνει root port (προστασία από ξένο root).",
+        "Loop Guard: προστασία από μονόδρομες αποτυχίες συνδέσμων."
+       ],
+       "code": "SW1(config)# spanning-tree mode rapid-pvst\nSW1(config)# spanning-tree vlan 10 root primary\nSW1(config)# spanning-tree vlan 10 priority 4096\nSW1(config-if)# spanning-tree portfast\nSW1(config-if)# spanning-tree bpduguard enable\nSW1(config)# spanning-tree portfast default\n\nSW1# show spanning-tree vlan 10"
+      }
+     ]
+    },
+    {
+     "id": "wlan-arch",
+     "title": "Ασύρματες αρχιτεκτονικές & WLC",
+     "cards": [
+      {
+       "title": "Μοντέλα ανάπτυξης",
+       "points": [
+        "Autonomous APs: κάθε AP ρυθμίζεται χωριστά. Κατάλληλο για λίγα APs.",
+        "Cloud-based (π.χ. Cisco Meraki): διαχείριση από το cloud. Η κίνηση δεδομένων μένει τοπικά.",
+        "Split-MAC με WLC: τα real-time (beacons, ACKs) τα κάνει το LAP, τα υπόλοιπα (auth, roaming, RF) ο WLC.",
+        "CAPWAP: tunnel μεταξύ LAP και WLC. Control UDP 5246 (κρυπτογραφημένο DTLS), data UDP 5247.",
+        "WLC deployments: unified (on-prem appliance), cloud, embedded (σε switch), Mobility Express (σε AP)."
+       ]
+      },
+      {
+       "title": "AP modes",
+       "points": [
+        "Local: default. Εξυπηρετεί clients και τούνελάρει την κίνηση στον WLC.",
+        "FlexConnect: σε απομακρυσμένα sites. Μπορεί να κάνει local switching και συνεχίζει αν χαθεί ο WLC.",
+        "Monitor: μόνο σάρωση για rogues/IDS, δεν εξυπηρετεί clients.",
+        "Sniffer: καταγράφει 802.11 κίνηση για ανάλυση (π.χ. Wireshark).",
+        "Rogue detector, SE-Connect (spectrum analysis), Bridge/Mesh."
+       ]
+      },
+      {
+       "title": "Φυσική σύνδεση WLC & APs",
+       "points": [
+        "Ports WLC: service port (out-of-band management), distribution system ports (κίνηση, συνήθως trunk), console, redundancy port.",
+        "LAG στον WLC: όλες οι distribution ports σε ένα bundle. Στον switch χρειάζεται EtherChannel mode on (ο WLC δεν μιλά LACP/PAgP).",
+        "Interfaces WLC: management, dynamic (ένα ανά VLAN/WLAN), virtual (για DHCP relay/web auth), service-port.",
+        "Lightweight AP: access port στον switch (στο mode local). Autonomous AP ή FlexConnect με πολλά VLANs: trunk."
+       ]
+      },
+      {
+       "title": "Πρόσβαση διαχείρισης",
+       "points": [
+        "Console: τοπική, out-of-band.",
+        "Telnet (TCP 23): μη κρυπτογραφημένο, να αποφεύγεται.",
+        "SSH (TCP 22): κρυπτογραφημένο CLI.",
+        "HTTP/HTTPS: GUI. Προτιμάται HTTPS.",
+        "AAA: TACACS+ (TCP 49, κρυπτογραφεί όλο το payload, κατάλληλο για device admin) και RADIUS (UDP 1812/1813, κρυπτογραφεί μόνο τον κωδικό, κατάλληλο για network access)."
+       ]
+      },
+      {
+       "title": "Δημιουργία WLAN στο GUI του WLC",
+       "points": [
+        "1. Δημιουργία dynamic interface (VLAN, IP, gateway, DHCP server).",
+        "2. WLANs → Create New: profile name, SSID, ID.",
+        "3. General: ενεργοποίηση, σύνδεση με το interface/VLAN.",
+        "4. Security → Layer 2: WPA2/WPA3, AES, Auth Key Mgmt PSK (με passphrase) ή 802.1X (με RADIUS).",
+        "5. QoS: Platinum (voice), Gold (video), Silver (best effort), Bronze (background).",
+        "6. Advanced: π.χ. FlexConnect local switching, session timeout."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "connectivity",
+   "title": "Συνδεσιμότητα IP (Routing)",
+   "icon": "route",
+   "weight": 25,
+   "description": "IP Connectivity: πίνακας δρομολόγησης, απόφαση προώθησης, στατική δρομολόγηση IPv4/IPv6, OSPFv2 single-area και First Hop Redundancy Protocols.",
+   "topics": [
+    {
+     "id": "routing-table",
+     "title": "Πίνακας δρομολόγησης",
+     "cards": [
+      {
+       "title": "Συστατικά μιας διαδρομής",
+       "points": [
+        "Routing protocol code: C connected, L local (/32), S static, O OSPF, D EIGRP, R RIP, B BGP, * candidate default.",
+        "Prefix και network mask (π.χ. 10.1.1.0/24).",
+        "Next hop (π.χ. via 10.0.0.2) και/ή exit interface.",
+        "[AD/Metric] σε αγκύλες, π.χ. [110/2].",
+        "Gateway of last resort: η default route (0.0.0.0/0)."
+       ],
+       "code": "R1# show ip route\nGateway of last resort is 203.0.113.1 to network 0.0.0.0\nS*    0.0.0.0/0 [1/0] via 203.0.113.1\n      10.0.0.0/8 is variably subnetted\nC        10.1.1.0/24 is directly connected, Gi0/0\nL        10.1.1.1/32 is directly connected, Gi0/0\nO        10.2.2.0/24 [110/2] via 10.0.12.2, 00:05:12, Gi0/1"
+      },
+      {
+       "title": "Administrative Distance",
+       "points": [
+        "AD = πόσο αξιόπιστη θεωρείται η πηγή μιας διαδρομής. Μικρότερο = καλύτερο.",
+        "Connected 0, Static 1, eBGP 20, EIGRP (internal) 90, OSPF 110, IS-IS 115, RIP 120, EIGRP external 170, iBGP 200, άγνωστη 255 (δεν μπαίνει στον πίνακα).",
+        "Το AD συγκρίνεται μόνο μεταξύ διαφορετικών πηγών για το ΙΔΙΟ prefix.",
+        "Metric: σύγκριση διαδρομών του ίδιου πρωτοκόλλου (OSPF: cost, RIP: hops, EIGRP: bandwidth + delay)."
+       ]
+      },
+      {
+       "title": "Απόφαση προώθησης",
+       "points": [
+        "1. Longest prefix match: επιλέγεται η πιο συγκεκριμένη διαδρομή (μεγαλύτερο mask) που ταιριάζει στον προορισμό.",
+        "2. Αν υπάρχουν διαδρομές για το ίδιο prefix από διαφορετικές πηγές, μπαίνει στον πίνακα αυτή με το μικρότερο AD.",
+        "3. Μέσα στο ίδιο πρωτόκολλο, κερδίζει το μικρότερο metric. Με ίσο metric γίνεται ECMP load balancing.",
+        "Αν δεν ταιριάζει τίποτα και δεν υπάρχει default route, το πακέτο απορρίπτεται."
+       ],
+       "code": "Προορισμός 10.1.1.50, διαδρομές στον πίνακα:\n10.0.0.0/8      ταιριάζει\n10.1.0.0/16     ταιριάζει\n10.1.1.0/24     ταιριάζει  ← ΚΕΡΔΙΖΕΙ (μεγαλύτερο prefix)\n10.1.1.64/26    δεν ταιριάζει (.64-.127)\n0.0.0.0/0       ταιριάζει (τελευταία επιλογή)"
+      }
+     ]
+    },
+    {
+     "id": "static",
+     "title": "Στατική δρομολόγηση",
+     "cards": [
+      {
+       "title": "Στατικές διαδρομές IPv4",
+       "points": [
+        "Network route: προς ένα subnet.",
+        "Default route: 0.0.0.0 0.0.0.0. Χρησιμοποιείται για ό,τι δεν ταιριάζει αλλού (συνήθως προς τον ISP).",
+        "Host route: /32 (255.255.255.255) προς έναν συγκεκριμένο host.",
+        "Floating static: εφεδρική διαδρομή με AD μεγαλύτερο από τη βασική (π.χ. 130 > OSPF 110). Εμφανίζεται μόνο όταν χαθεί η βασική.",
+        "Next-hop IP, exit interface ή και τα δύο (fully specified)."
+       ],
+       "code": "R1(config)# ip route 192.168.2.0 255.255.255.0 10.0.0.2\nR1(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.1\nR1(config)# ip route 192.168.2.10 255.255.255.255 10.0.0.2\nR1(config)# ip route 0.0.0.0 0.0.0.0 198.51.100.1 130\nR1(config)# ip route 192.168.3.0 255.255.255.0 g0/1 10.0.1.2"
+      },
+      {
+       "title": "Στατικές διαδρομές IPv6",
+       "points": [
+        "Απαιτείται ipv6 unicast-routing.",
+        "Default IPv6: ::/0.",
+        "Αν το next hop είναι link-local (FE80::), πρέπει να δοθεί και το exit interface.",
+        "Το floating static λειτουργεί όπως στο IPv4 (AD στο τέλος της εντολής)."
+       ],
+       "code": "R1(config)# ipv6 unicast-routing\nR1(config)# ipv6 route 2001:db8:2::/64 2001:db8:12::2\nR1(config)# ipv6 route ::/0 g0/0 fe80::1\nR1(config)# ipv6 route ::/0 2001:db8:99::1 200\n\nR1# show ipv6 route static"
+      }
+     ]
+    },
+    {
+     "id": "ospf",
+     "title": "OSPFv2 (single area)",
+     "cards": [
+      {
+       "title": "Βασικά OSPF",
+       "points": [
+        "Link-state πρωτόκολλο, ανοιχτό πρότυπο. AD 110. Metric = cost.",
+        "Cost = reference bandwidth / interface bandwidth. Default reference 100 Mbps, οπότε FastEthernet, Gigabit και 10G έχουν όλα cost 1.",
+        "Χρησιμοποιεί τον αλγόριθμο Dijkstra SPF πάνω στη LSDB.",
+        "Πακέτα: Hello, DBD, LSR, LSU, LSAck. IP protocol 89.",
+        "Multicast: 224.0.0.5 (all OSPF routers), 224.0.0.6 (DR/BDR)."
+       ],
+       "tip": "Ρύθμισε auto-cost reference-bandwidth 100000 (Mbps) σε όλους τους routers, ώστε να ξεχωρίζουν τα γρήγορα links."
+      },
+      {
+       "title": "Router ID",
+       "points": [
+        "Το Router ID επιλέγεται με την εξής σειρά:",
+        "1. Χειροκίνητα: router-id x.x.x.x",
+        "2. Η μεγαλύτερη IP ενεργού loopback interface.",
+        "3. Η μεγαλύτερη IP ενεργού φυσικού interface.",
+        "Για να εφαρμοστεί νέο RID χρειάζεται clear ip ospf process ή reload."
+       ]
+      },
+      {
+       "title": "Γειτνίαση (adjacency)",
+       "points": [
+        "States: Down → Init → 2-Way → ExStart → Exchange → Loading → Full.",
+        "Για να γίνουν γείτονες πρέπει να ταιριάζουν: area, subnet/mask, hello και dead timers, authentication, stub flags και MTU (για να φτάσουν σε Full).",
+        "Το Router ID πρέπει να είναι μοναδικό.",
+        "Default timers: hello 10 s / dead 40 s (broadcast και p2p)."
+       ]
+      },
+      {
+       "title": "Network types: Broadcast & Point-to-point",
+       "points": [
+        "Broadcast (Ethernet default): εκλογή DR και BDR. Οι DROthers φτάνουν σε Full μόνο με DR/BDR και μένουν 2-Way μεταξύ τους.",
+        "Εκλογή DR: μεγαλύτερη interface priority (default 1, το 0 σημαίνει ποτέ DR), μετά μεγαλύτερο Router ID. Η εκλογή είναι non-preemptive.",
+        "Point-to-point: χωρίς DR/BDR και γρηγορότερη σύγκλιση. Ιδανικό για links μεταξύ δύο routers.",
+        "ip ospf network point-to-point αλλάζει τον τύπο σε Ethernet links."
+       ]
+      },
+      {
+       "title": "Ρύθμιση OSPF",
+       "points": [
+        "Με network εντολή και wildcard mask, ή απευθείας στο interface.",
+        "passive-interface: διαφημίζει το δίκτυο αλλά δεν στέλνει hellos (LAN προς hosts).",
+        "default-information originate: διαδίδει τη default route στους άλλους OSPF routers."
+       ],
+       "code": "R1(config)# router ospf 1\nR1(config-router)# router-id 1.1.1.1\nR1(config-router)# network 10.0.12.0 0.0.0.3 area 0\nR1(config-router)# passive-interface g0/1\nR1(config-router)# default-information originate\n! ή ανά interface:\nR1(config-if)# ip ospf 1 area 0\nR1(config-if)# ip ospf priority 100\n\nR1# show ip ospf neighbor\nR1# show ip ospf interface brief\nR1# show ip protocols"
+      }
+     ]
+    },
+    {
+     "id": "fhrp",
+     "title": "First Hop Redundancy (FHRP)",
+     "cards": [
+      {
+       "title": "Σκοπός FHRP",
+       "points": [
+        "Οι hosts έχουν ένα μόνο default gateway. Αν πέσει ο router, χάνουν τη σύνδεση.",
+        "Το FHRP δίνει μια εικονική IP και μια εικονική MAC που μοιράζονται δύο ή περισσότεροι routers.",
+        "Οι hosts έχουν ως gateway την εικονική IP. Στην αποτυχία την αναλαμβάνει άλλος router, χωρίς αλλαγή στους hosts.",
+        "Στο failover ο νέος router στέλνει gratuitous ARP για να ενημερώσει τους switches."
+       ]
+      },
+      {
+       "title": "HSRP, VRRP, GLBP",
+       "points": [
+        "HSRP (Cisco): Active/Standby. v1 multicast 224.0.0.2, v2 224.0.0.102. Virtual MAC 0000.0c07.acXX (v1) ή 0000.0c9f.fXXX (v2). Preempt off εξ ορισμού.",
+        "VRRP (ανοιχτό πρότυπο): Master/Backup, multicast 224.0.0.18, MAC 0000.5e00.01XX. Preempt on εξ ορισμού.",
+        "GLBP (Cisco): AVG + έως 4 AVFs με διαφορετικές virtual MACs. Κάνει load balancing.",
+        "Priority default 100. Κερδίζει η μεγαλύτερη priority (σε ισοπαλία η μεγαλύτερη IP)."
+       ],
+       "code": "R1(config)# interface g0/1\nR1(config-if)# standby version 2\nR1(config-if)# standby 1 ip 192.168.1.254\nR1(config-if)# standby 1 priority 110\nR1(config-if)# standby 1 preempt\n\nR1# show standby brief"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "services",
+   "title": "Υπηρεσίες IP",
+   "icon": "dns",
+   "weight": 10,
+   "description": "IP Services: NAT/PAT, NTP, DHCP, DNS, SNMP, Syslog, QoS, SSH, TFTP/FTP.",
+   "topics": [
+    {
+     "id": "nat",
+     "title": "NAT & PAT",
+     "cards": [
+      {
+       "title": "Ορολογία NAT",
+       "points": [
+        "Inside local: η ιδιωτική IP του host στο εσωτερικό (π.χ. 192.168.1.10).",
+        "Inside global: η δημόσια IP με την οποία φαίνεται ο host έξω (π.χ. 203.0.113.5).",
+        "Outside global: η πραγματική IP του εξωτερικού προορισμού.",
+        "Outside local: η IP του εξωτερικού host όπως φαίνεται από μέσα. Συνήθως ίδια με την outside global.",
+        "ip nat inside / ip nat outside στα αντίστοιχα interfaces."
+       ]
+      },
+      {
+       "title": "Static NAT",
+       "points": [
+        "Αντιστοίχιση ένα-προς-ένα, μόνιμη.",
+        "Επιτρέπει σε εξωτερικούς χρήστες να φτάνουν σε εσωτερικό server."
+       ],
+       "code": "R1(config)# ip nat inside source static 192.168.1.10 203.0.113.10\nR1(config)# interface g0/0\nR1(config-if)# ip nat inside\nR1(config)# interface g0/1\nR1(config-if)# ip nat outside"
+      },
+      {
+       "title": "Dynamic NAT (pool)",
+       "points": [
+        "Οι εσωτερικές διευθύνσεις παίρνουν προσωρινά δημόσιες από ένα pool.",
+        "Ένα ACL ορίζει ποιοι εσωτερικοί hosts μεταφράζονται.",
+        "Αν εξαντληθεί το pool, οι νέες συνδέσεις αποτυγχάνουν."
+       ],
+       "code": "R1(config)# access-list 1 permit 192.168.1.0 0.0.0.255\nR1(config)# ip nat pool PUB 203.0.113.20 203.0.113.30 netmask 255.255.255.0\nR1(config)# ip nat inside source list 1 pool PUB"
+      },
+      {
+       "title": "PAT (NAT Overload)",
+       "points": [
+        "Πολλές εσωτερικές IP χρησιμοποιούν μία δημόσια IP και ξεχωρίζουν από το port.",
+        "Είναι ο πιο συνηθισμένος τύπος (σπίτια, γραφεία).",
+        "Με το interface του router ή με pool + overload."
+       ],
+       "code": "R1(config)# access-list 1 permit 192.168.1.0 0.0.0.255\nR1(config)# ip nat inside source list 1 interface g0/1 overload\n\nR1# show ip nat translations\nR1# show ip nat statistics\nR1# clear ip nat translation *"
+      }
+     ]
+    },
+    {
+     "id": "ntp",
+     "title": "NTP",
+     "cards": [
+      {
+       "title": "Network Time Protocol",
+       "points": [
+        "Συγχρονίζει τα ρολόγια. Είναι κρίσιμο για logs, certificates και authentication. UDP 123.",
+        "Stratum: απόσταση από την πηγή αναφοράς (stratum 0 = ατομικό ρολόι/GPS, 1 = άμεσα συνδεδεμένος server). Μικρότερο = καλύτερο.",
+        "Ένας router μπορεί να είναι client, server (ntp master) ή και τα δύο.",
+        "ntp master [stratum]: ο router χρησιμοποιεί το δικό του ρολόι ως πηγή (default stratum 8)."
+       ],
+       "code": "R1(config)# ntp server 10.0.0.100\nR1(config)# clock timezone EET 2\nR2(config)# ntp master 3\n\nR1# show ntp associations\nR1# show ntp status\nR1# show clock"
+      }
+     ]
+    },
+    {
+     "id": "dhcp-dns",
+     "title": "DHCP & DNS",
+     "cards": [
+      {
+       "title": "DHCP (DORA)",
+       "points": [
+        "Discover (broadcast, από client) → Offer (από server) → Request (broadcast) → Acknowledge.",
+        "Client UDP 68, server UDP 67.",
+        "Δίνει IP, μάσκα, default gateway, DNS, lease time.",
+        "Αν ο server είναι σε άλλο subnet, χρειάζεται DHCP relay (ip helper-address), γιατί τα broadcasts δεν περνούν τους routers."
+       ],
+       "code": "R1(config)# ip dhcp excluded-address 192.168.1.1 192.168.1.10\nR1(config)# ip dhcp pool LAN\nR1(dhcp-config)# network 192.168.1.0 255.255.255.0\nR1(dhcp-config)# default-router 192.168.1.1\nR1(dhcp-config)# dns-server 8.8.8.8\nR1(dhcp-config)# lease 7\n\nR1# show ip dhcp binding"
+      },
+      {
+       "title": "DHCP relay & client",
+       "points": [
+        "Relay agent: μετατρέπει το broadcast του client σε unicast προς τον server και βάζει την IP του interface στο πεδίο giaddr.",
+        "Ο server επιλέγει το σωστό pool με βάση το giaddr.",
+        "Ένας router μπορεί να γίνει και DHCP client (π.χ. προς ISP)."
+       ],
+       "code": "R2(config)# interface g0/0\nR2(config-if)# ip helper-address 10.0.0.5\n\nR3(config-if)# ip address dhcp"
+      },
+      {
+       "title": "DNS",
+       "points": [
+        "Μετατρέπει ονόματα σε IP. UDP 53 για queries, TCP 53 για zone transfers.",
+        "Records: A (IPv4), AAAA (IPv6), CNAME (alias), MX (mail), NS, PTR (reverse).",
+        "Ο client στέλνει recursive query στον resolver, ο οποίος κάνει iterative queries (root → TLD → authoritative).",
+        "Στο IOS: ip domain-lookup (ενεργό εξ ορισμού), ip name-server, ip host για τοπικά ονόματα."
+       ],
+       "code": "R1(config)# ip name-server 8.8.8.8\nR1(config)# ip domain-name lab.local\nR1(config)# no ip domain-lookup   ! για να μη «κολλάει» σε λάθος εντολές"
+      }
+     ]
+    },
+    {
+     "id": "snmp-syslog",
+     "title": "SNMP & Syslog",
+     "cards": [
+      {
+       "title": "SNMP",
+       "points": [
+        "Παρακολούθηση και διαχείριση συσκευών από NMS (manager) προς agent. UDP 161 (agent), 162 (traps).",
+        "MIB: η δομή των μεταβλητών. Κάθε μεταβλητή έχει ένα OID.",
+        "Μηνύματα: Get, GetNext, GetBulk (v2c), Set, Trap (χωρίς επιβεβαίωση), Inform (με επιβεβαίωση, v2c+).",
+        "v1/v2c: community strings σε απλό κείμενο (RO/RW).",
+        "v3: authentication και κρυπτογράφηση (noAuthNoPriv, authNoPriv, authPriv)."
+       ],
+       "code": "R1(config)# snmp-server community MyRO ro\nR1(config)# snmp-server host 10.0.0.50 version 2c MyRO\nR1(config)# snmp-server enable traps"
+      },
+      {
+       "title": "Syslog",
+       "points": [
+        "Μηνύματα καταγραφής σε console, buffer, terminal lines (terminal monitor) ή syslog server (UDP 514).",
+        "Επίπεδα: 0 Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notification, 6 Informational, 7 Debugging.",
+        "Ορίζοντας level N καταγράφονται τα N και όλα τα σοβαρότερα (μικρότερα νούμερα).",
+        "Μορφή: seq: timestamp: %FACILITY-SEVERITY-MNEMONIC: description."
+       ],
+       "code": "R1(config)# logging host 10.0.0.60\nR1(config)# logging trap warnings\nR1(config)# logging buffered 16384 informational\nR1(config)# service timestamps log datetime msec\n\n*Mar 1 10:00:01: %LINK-3-UPDOWN: Interface Gi0/1, changed state to up",
+       "tip": "Μνημονικό: Every Awesome Cisco Engineer Will Need Ice-cream Daily (0-7)."
+      }
+     ]
+    },
+    {
+     "id": "qos",
+     "title": "QoS",
+     "cards": [
+      {
+       "title": "Γιατί QoS",
+       "points": [
+        "Διαχείριση bandwidth, delay, jitter και loss όταν υπάρχει συμφόρηση.",
+        "Voice: ≤150 ms one-way delay, ≤30 ms jitter, ≤1% loss.",
+        "Το QoS δεν δημιουργεί bandwidth. Απλώς αποφασίζει ποια κίνηση εξυπηρετείται πρώτη."
+       ]
+      },
+      {
+       "title": "Classification & Marking",
+       "points": [
+        "Classification: αναγνώριση της κίνησης (ACL, NBAR, υπάρχοντα markings).",
+        "Marking L2: CoS (3 bits PCP στο 802.1Q).",
+        "Marking L3: DSCP (6 bits στο ToS byte). EF (46) για voice, AF41 για video, CS6 για network control, DF/BE (0) για default.",
+        "AFxy: x = κλάση (1-4), y = drop precedence (1 χαμηλή - 3 υψηλή).",
+        "Trust boundary: το σημείο από το οποίο εμπιστευόμαστε τα markings (συνήθως το IP phone ή το access switch)."
+       ]
+      },
+      {
+       "title": "Queuing, Policing & Shaping",
+       "points": [
+        "Queuing: CBWFQ (εγγυημένο bandwidth ανά κλάση) + LLQ (priority queue για voice).",
+        "Congestion avoidance: τα tail drop και TCP global synchronization αντιμετωπίζονται με WRED (τυχαίο drop πριν γεμίσει η ουρά).",
+        "Policing: απορρίπτει ή επανασημαίνει την κίνηση πάνω από το όριο. Χωρίς buffer, συνήθως inbound (ISP).",
+        "Shaping: καθυστερεί την επιπλέον κίνηση σε buffer. Ομαλότερη ροή, outbound."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ssh-ftp",
+     "title": "SSH, TFTP & FTP",
+     "cards": [
+      {
+       "title": "Ρύθμιση SSH",
+       "points": [
+        "Απαιτούνται hostname (όχι default) και domain-name για τη δημιουργία κλειδιών RSA.",
+        "Κλειδί ≥ 768 bits για SSHv2 (συστήνονται 2048).",
+        "Τοπικός χρήστης και login local στις VTY lines.",
+        "transport input ssh: επιτρέπει μόνο SSH (όχι Telnet)."
+       ],
+       "code": "R1(config)# hostname R1\nR1(config)# ip domain-name lab.local\nR1(config)# crypto key generate rsa modulus 2048\nR1(config)# ip ssh version 2\nR1(config)# username admin secret Cisco123\nR1(config)# line vty 0 4\nR1(config-line)# login local\nR1(config-line)# transport input ssh"
+      },
+      {
+       "title": "TFTP & FTP",
+       "points": [
+        "TFTP: UDP 69, χωρίς authentication, απλό. Για IOS images και configs.",
+        "FTP: TCP 20 (data) / 21 (control), με username/password.",
+        "Active FTP: ο server ανοίγει τη data σύνδεση. Passive: την ανοίγει ο client (περνά ευκολότερα από firewalls).",
+        "Αναβάθμιση IOS: copy tftp flash, μετά boot system flash:image.bin και reload."
+       ],
+       "code": "R1# copy running-config tftp:\nR1# copy tftp: flash:\nR1(config)# ip ftp username cisco\nR1(config)# ip ftp password cisco\nR1# copy ftp: flash:\nR1# show flash"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "title": "Βασικές αρχές ασφάλειας",
+   "icon": "security",
+   "weight": 15,
+   "description": "Security Fundamentals: απειλές και αντίμετρα, κωδικοί, AAA, VPN, ACLs, Layer 2 security (port security, DHCP snooping, DAI) και ασύρματη ασφάλεια.",
+   "topics": [
+    {
+     "id": "concepts",
+     "title": "Έννοιες ασφάλειας",
+     "cards": [
+      {
+       "title": "Threats, Vulnerabilities, Exploits",
+       "points": [
+        "Vulnerability: αδυναμία σε σύστημα ή διαδικασία.",
+        "Exploit: τρόπος ή κώδικας που εκμεταλλεύεται μια ευπάθεια.",
+        "Threat: πιθανός κίνδυνος, δηλαδή κάποιος που μπορεί να εκμεταλλευτεί την ευπάθεια.",
+        "Mitigation: αντίμετρο που μειώνει τον κίνδυνο.",
+        "Τριάδα CIA: Confidentiality, Integrity, Availability."
+       ]
+      },
+      {
+       "title": "Συνήθεις επιθέσεις",
+       "points": [
+        "DoS/DDoS: εξάντληση πόρων (π.χ. TCP SYN flood).",
+        "Spoofing: πλαστή IP/MAC. Reflection/amplification: πλαστή source IP ώστε οι απαντήσεις να πλημμυρίσουν το θύμα.",
+        "Man-in-the-middle: π.χ. ARP spoofing, rogue DHCP server.",
+        "Reconnaissance: συλλογή πληροφοριών (ping sweeps, port scans).",
+        "Malware: virus (χρειάζεται host), worm (αυτοδιαδιδόμενο), trojan (μεταμφιεσμένο).",
+        "Social engineering: phishing, spear phishing, whaling, vishing, smishing, pretexting, tailgating."
+       ]
+      },
+      {
+       "title": "Πρόγραμμα ασφάλειας",
+       "points": [
+        "User awareness: ενημέρωση των χρηστών (π.χ. ψεύτικα phishing emails για εκπαίδευση).",
+        "Training: εκπαίδευση των εργαζομένων με ρόλους ασφάλειας.",
+        "Physical access control: badges, κλειδαριές, κάμερες, mantraps.",
+        "Password policies, MFA, βιομετρικά, certificates (PKI)."
+       ]
+      },
+      {
+       "title": "Κωδικοί & MFA",
+       "points": [
+        "Ισχυροί κωδικοί: μήκος, πολυπλοκότητα, χωρίς επαναχρησιμοποίηση, αλλαγή όταν διαρρεύσουν.",
+        "MFA: συνδυασμός από τουλάχιστον δύο κατηγορίες: κάτι που ξέρεις (κωδικός), κάτι που έχεις (token, κινητό), κάτι που είσαι (βιομετρικά).",
+        "Εναλλακτικές: certificates, biometrics, one-time passwords (OTP)."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "device-access",
+     "title": "Ασφαλής πρόσβαση σε συσκευές",
+     "cards": [
+      {
+       "title": "Κωδικοί στο IOS",
+       "points": [
+        "enable secret: hash (type 5 MD5, 8 PBKDF2, 9 scrypt). Υπερισχύει του enable password.",
+        "enable password: απλό κείμενο. Να αποφεύγεται.",
+        "service password-encryption: type 7, αδύναμη και εύκολα αναστρέψιμη κρυπτογράφηση.",
+        "Line passwords: console, VTY, aux. Με login (κωδικός γραμμής) ή login local (χρήστες).",
+        "exec-timeout: αποσύνδεση μετά από αδράνεια."
+       ],
+       "code": "R1(config)# enable secret Str0ngPass!\nR1(config)# service password-encryption\nR1(config)# security passwords min-length 10\nR1(config)# line console 0\nR1(config-line)# password ConPass1\nR1(config-line)# login\nR1(config-line)# exec-timeout 5 0\nR1(config)# login block-for 120 attempts 3 within 60\nR1(config)# banner motd #Authorized access only#"
+      },
+      {
+       "title": "AAA",
+       "points": [
+        "Authentication: ποιος είσαι. Authorization: τι επιτρέπεται να κάνεις. Accounting: τι έκανες (καταγραφή).",
+        "Τοπικά (local database) ή κεντρικά (server).",
+        "TACACS+: Cisco, TCP 49, κρυπτογραφεί όλο το payload, χωριστά A/A/A. Ιδανικό για διαχείριση συσκευών (ανά εντολή).",
+        "RADIUS: ανοιχτό πρότυπο, UDP 1812/1813, κρυπτογραφεί μόνο τον κωδικό. Ιδανικό για network access (802.1X, VPN).",
+        "Cisco ISE: server πολιτικών που υποστηρίζει και τα δύο."
+       ],
+       "code": "R1(config)# aaa new-model\nR1(config)# radius server RAD1\nR1(config-radius-server)# address ipv4 10.0.0.20 auth-port 1812 acct-port 1813\nR1(config-radius-server)# key RadKey\nR1(config)# aaa authentication login default group radius local"
+      }
+     ]
+    },
+    {
+     "id": "vpn",
+     "title": "VPN",
+     "cards": [
+      {
+       "title": "Site-to-site & Remote access VPN",
+       "points": [
+        "Site-to-site: μόνιμο tunnel μεταξύ δύο sites (π.χ. router με router ή firewall). Οι hosts δεν χρειάζονται software.",
+        "Remote access: ο χρήστης συνδέεται από οπουδήποτε με client (π.χ. Cisco Secure Client/AnyConnect) με TLS ή IPsec.",
+        "IPsec: confidentiality (AES), integrity (SHA), authentication (PSK/certificates), anti-replay.",
+        "Χρησιμοποιεί IKE για τη διαπραγμάτευση. ESP (protocol 50) κρυπτογραφεί, AH (51) δίνει μόνο authentication.",
+        "GRE: tunnel χωρίς κρυπτογράφηση. Το GRE over IPsec επιτρέπει multicast/routing protocols μέσα από VPN."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "acl",
+     "title": "Access Control Lists",
+     "cards": [
+      {
+       "title": "Τύποι ACL",
+       "points": [
+        "Standard (1-99, 1300-1999): φιλτράρει μόνο με source IP. Τοποθετείται κοντά στον ΠΡΟΟΡΙΣΜΟ.",
+        "Extended (100-199, 2000-2699): source/destination IP, protocol, ports. Τοποθετείται κοντά στην ΠΗΓΗ.",
+        "Named ACLs: με όνομα και δυνατότητα επεξεργασίας με sequence numbers.",
+        "Εφαρμογή: ένα ACL ανά interface, ανά κατεύθυνση (in/out), ανά πρωτόκολλο."
+       ]
+      },
+      {
+       "title": "Λειτουργία & wildcard masks",
+       "points": [
+        "Οι γραμμές ελέγχονται με τη σειρά. Εφαρμόζεται η πρώτη που ταιριάζει.",
+        "Στο τέλος υπάρχει ένα σιωπηρό deny any. Χρειάζεται τουλάχιστον ένα permit.",
+        "Wildcard: 0 = πρέπει να ταιριάζει, 1 = αδιάφορο. Wildcard = 255.255.255.255 - subnet mask.",
+        "host 10.1.1.1 = 10.1.1.1 0.0.0.0. any = 0.0.0.0 255.255.255.255.",
+        "/24 → 0.0.0.255, /26 → 0.0.0.63, /30 → 0.0.0.3."
+       ]
+      },
+      {
+       "title": "Παραδείγματα ACL",
+       "points": [
+        "Standard: δεν επιτρέπει στο 192.168.10.0/24 να φτάσει στο LAN του R2.",
+        "Extended: επιτρέπει μόνο HTTPS από το LAN προς τον server 10.0.0.10.",
+        "VTY: περιορισμός πρόσβασης SSH με access-class."
+       ],
+       "code": "R2(config)# access-list 10 deny 192.168.10.0 0.0.0.255\nR2(config)# access-list 10 permit any\nR2(config)# interface g0/1\nR2(config-if)# ip access-group 10 out\n\nR1(config)# ip access-list extended WEB\nR1(config-ext-nacl)# permit tcp 192.168.1.0 0.0.0.255 host 10.0.0.10 eq 443\nR1(config-ext-nacl)# deny ip any any log\nR1(config)# interface g0/0\nR1(config-if)# ip access-group WEB in\n\nR1(config)# line vty 0 4\nR1(config-line)# access-class 10 in\n\nR1# show access-lists"
+      }
+     ]
+    },
+    {
+     "id": "l2sec",
+     "title": "Ασφάλεια Layer 2",
+     "cards": [
+      {
+       "title": "Port Security",
+       "points": [
+        "Περιορίζει τις MAC addresses που επιτρέπονται σε μια access θύρα (default max 1).",
+        "Sticky: οι μαθημένες MAC αποθηκεύονται στο running-config.",
+        "Violation modes: shutdown (default, err-disabled + log + counter), restrict (drop + log + counter), protect (μόνο σιωπηλό drop).",
+        "Επαναφορά από err-disabled: shutdown / no shutdown ή errdisable recovery."
+       ],
+       "code": "SW1(config-if)# switchport mode access\nSW1(config-if)# switchport port-security\nSW1(config-if)# switchport port-security maximum 2\nSW1(config-if)# switchport port-security mac-address sticky\nSW1(config-if)# switchport port-security violation restrict\n\nSW1# show port-security interface g0/1"
+      },
+      {
+       "title": "DHCP Snooping",
+       "points": [
+        "Προστατεύει από rogue DHCP servers και DHCP starvation.",
+        "Trusted ports (προς τον πραγματικό DHCP server και τα uplinks): επιτρέπονται τα server μηνύματα (OFFER, ACK).",
+        "Untrusted ports (default): απορρίπτονται τα server μηνύματα. Ελέγχεται η source MAC και μπορεί να μπει rate limit.",
+        "Δημιουργεί τη DHCP snooping binding table (MAC, IP, VLAN, port), την οποία χρησιμοποιούν το DAI και το IP Source Guard."
+       ],
+       "code": "SW1(config)# ip dhcp snooping\nSW1(config)# ip dhcp snooping vlan 10\nSW1(config)# no ip dhcp snooping information option\nSW1(config)# interface g0/24\nSW1(config-if)# ip dhcp snooping trust\nSW1(config)# interface g0/1\nSW1(config-if)# ip dhcp snooping limit rate 10\n\nSW1# show ip dhcp snooping binding"
+      },
+      {
+       "title": "Dynamic ARP Inspection",
+       "points": [
+        "Προστατεύει από ARP spoofing/poisoning.",
+        "Ελέγχει τα ARP μηνύματα στα untrusted ports με βάση τη DHCP snooping binding table (ή ARP ACLs για στατικές IP).",
+        "Τα trusted ports (uplinks) δεν ελέγχονται.",
+        "Προαιρετικοί έλεγχοι: validate src-mac, dst-mac, ip. Rate limit 15 pps στα untrusted."
+       ],
+       "code": "SW1(config)# ip arp inspection vlan 10\nSW1(config)# ip arp inspection validate src-mac dst-mac ip\nSW1(config)# interface g0/24\nSW1(config-if)# ip arp inspection trust\n\nSW1# show ip arp inspection"
+      }
+     ]
+    },
+    {
+     "id": "wlan-sec",
+     "title": "Ασφάλεια ασύρματων",
+     "cards": [
+      {
+       "title": "WPA, WPA2, WPA3",
+       "points": [
+        "WPA: TKIP/RC4, προσωρινή λύση μετά το WEP.",
+        "WPA2: AES-CCMP. Personal (PSK) ή Enterprise (802.1X).",
+        "WPA3: SAE (Simultaneous Authentication of Equals) αντί για PSK, προστασία από offline dictionary attacks, forward secrecy, PMF υποχρεωτικό, GCMP-256 στο Enterprise.",
+        "802.1X/EAP: Supplicant (client) ↔ Authenticator (AP/WLC) ↔ Authentication Server (RADIUS).",
+        "EAP μέθοδοι: EAP-TLS (certificates και στις δύο πλευρές), PEAP, EAP-FAST, LEAP (παλιά)."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "automation",
+   "title": "Αυτοματοποίηση & Προγραμματισμός",
+   "icon": "code",
+   "weight": 10,
+   "description": "Automation & Programmability: SDN, controllers, Catalyst Center, REST APIs, JSON, Ansible/Terraform και AI/ML στη διαχείριση δικτύων.",
+   "topics": [
+    {
+     "id": "sdn",
+     "title": "SDN & Controllers",
+     "cards": [
+      {
+       "title": "Planes",
+       "points": [
+        "Data (forwarding) plane: προωθεί πακέτα/frames (ASICs, CEF, MAC table).",
+        "Control plane: αποφασίζει πώς θα γίνει η προώθηση (OSPF, STP, ARP, routing table).",
+        "Management plane: διαχείριση της συσκευής (SSH, SNMP, Syslog, NTP).",
+        "Παραδοσιακά δίκτυα: κατανεμημένο control plane σε κάθε συσκευή."
+       ]
+      },
+      {
+       "title": "Controller-based networking (SDN)",
+       "points": [
+        "Ο controller συγκεντρώνει (εν μέρει ή πλήρως) το control plane και έχει εικόνα όλου του δικτύου.",
+        "Northbound Interface (NBI): APIs (συνήθως REST) προς τις εφαρμογές και τα scripts.",
+        "Southbound Interface (SBI): προς τις συσκευές (OpenFlow, NETCONF, RESTCONF, SSH/CLI, SNMP, OpFlex).",
+        "Οφέλη: κεντρική διαχείριση, συνέπεια ρυθμίσεων, αυτοματοποίηση, ταχύτερη ανάπτυξη, analytics."
+       ]
+      },
+      {
+       "title": "Underlay, Overlay, Fabric",
+       "points": [
+        "Underlay: το φυσικό δίκτυο και το routing που δίνουν IP συνδεσιμότητα (π.χ. IS-IS στο SD-Access).",
+        "Overlay: εικονικά tunnels πάνω από το underlay (VXLAN, LISP, GRE, IPsec).",
+        "Fabric: underlay + overlay μαζί, που διαχειρίζονται ως ένα σύνολο.",
+        "Cisco SD-Access: Catalyst Center + ISE. Control plane LISP, data plane VXLAN, policy με SGTs (TrustSec)."
+       ]
+      },
+      {
+       "title": "Παραδοσιακή vs Catalyst Center διαχείριση",
+       "points": [
+        "Παραδοσιακά: ρύθμιση κάθε συσκευής χωριστά μέσω CLI, χειροκίνητα, με κίνδυνο λαθών.",
+        "Catalyst Center (πρώην DNA Center): κεντρικός controller για campus/branch με intent-based networking.",
+        "Δυνατότητες: automation, templates, software image management (SWIM), assurance/analytics, policy, plug-and-play provisioning.",
+        "Παρέχει REST API (Intent API) για εξωτερικά εργαλεία.",
+        "Cloud-managed (Meraki): διαχείριση μέσω dashboard στο cloud."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "rest",
+     "title": "REST APIs",
+     "cards": [
+      {
+       "title": "Χαρακτηριστικά REST",
+       "points": [
+        "Client-server, stateless (κάθε request περιέχει όλη την πληροφορία), cacheable, uniform interface.",
+        "Πάνω από HTTP/HTTPS. Οι πόροι προσδιορίζονται με URI.",
+        "Authentication: basic, API keys, bearer tokens (π.χ. ο Catalyst Center επιστρέφει token σε POST /auth/token).",
+        "Μορφή δεδομένων: συνήθως JSON (ή XML)."
+       ]
+      },
+      {
+       "title": "CRUD & HTTP verbs",
+       "points": [
+        "Create → POST",
+        "Read → GET",
+        "Update → PUT (αντικατάσταση) / PATCH (μερική αλλαγή)",
+        "Delete → DELETE",
+        "Status codes: 200 OK, 201 Created, 204 No Content, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 500 Internal Server Error."
+       ],
+       "code": "GET https://dnac/dna/intent/api/v1/network-device\nHeaders:\n  X-Auth-Token: eyJ0eXAi...\n  Accept: application/json\n→ 200 OK"
+      }
+     ]
+    },
+    {
+     "id": "json",
+     "title": "JSON",
+     "cards": [
+      {
+       "title": "Σύνταξη JSON",
+       "points": [
+        "Object: { } με ζεύγη \"key\": value, χωρισμένα με κόμμα.",
+        "Array: [ ] με διατεταγμένες τιμές.",
+        "Τύποι τιμών: string (σε διπλά εισαγωγικά), number, boolean (true/false), null, object, array.",
+        "Τα keys είναι πάντα strings σε διπλά εισαγωγικά. Δεν επιτρέπονται σχόλια ούτε κόμμα μετά το τελευταίο στοιχείο.",
+        "Το whitespace δεν έχει σημασία."
+       ],
+       "code": "{\n  \"hostname\": \"R1\",\n  \"interfaces\": [\n    {\"name\": \"Gi0/0\", \"ip\": \"10.1.1.1\", \"enabled\": true},\n    {\"name\": \"Gi0/1\", \"ip\": null, \"enabled\": false}\n  ],\n  \"ospf_area\": 0\n}"
+      },
+      {
+       "title": "Ανάγνωση JSON (ερωτήσεις εξέτασης)",
+       "points": [
+        "Μέτρα τα objects ({ }) και τα arrays ([ ]).",
+        "Στο παραπάνω παράδειγμα: το root είναι object με 3 keys. Το interfaces είναι array 2 objects.",
+        "Το interfaces[1].enabled έχει τιμή false.",
+        "Σύγκριση με XML (tags) και YAML (indentation, χρησιμοποιείται στο Ansible)."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "config-mgmt",
+     "title": "Ansible & Terraform",
+     "cards": [
+      {
+       "title": "Configuration management",
+       "points": [
+        "Στόχος: συνεπείς, επαναλήψιμες ρυθμίσεις χωρίς configuration drift.",
+        "Ansible: agentless, push model, SSH/NETCONF, playbooks σε YAML, γραμμένο σε Python.",
+        "Terraform: infrastructure as code, declarative, γλώσσα HCL, providers για cloud και δικτυακές συσκευές. Κρατά state file.",
+        "Puppet/Chef: agent-based, pull model (Puppet manifests, Chef recipes σε Ruby). Δεν περιλαμβάνονται πλέον στα θέματα v1.1."
+       ],
+       "code": "- name: Configure VLANs\n  hosts: switches\n  gather_facts: no\n  tasks:\n    - name: Add VLAN 10\n      cisco.ios.ios_vlans:\n        config:\n          - vlan_id: 10\n            name: SALES\n        state: merged"
+      }
+     ]
+    },
+    {
+     "id": "ai",
+     "title": "AI/ML στα δίκτυα",
+     "cards": [
+      {
+       "title": "Generative AI & Machine Learning",
+       "points": [
+        "Predictive AI/ML: αναλύει δεδομένα telemetry για να προβλέψει προβλήματα (π.χ. αποτυχία link, κορεσμό) και να εντοπίσει ανωμαλίες.",
+        "Generative AI: δημιουργεί νέο περιεχόμενο (κείμενο, κώδικα, configs) από prompts, π.χ. AI assistants που προτείνουν ρυθμίσεις ή εξηγούν logs.",
+        "Εφαρμογές: AIOps, root-cause analysis, έξυπνο RF management, ανίχνευση απειλών.",
+        "Κίνδυνοι: λάθη/«παραισθήσεις», διαρροή ευαίσθητων δεδομένων. Χρειάζεται ανθρώπινος έλεγχος πριν από την εφαρμογή."
+       ]
+      },
+      {
+       "title": "Cloud network management",
+       "points": [
+        "Η διαχείριση γίνεται από πλατφόρμα SaaS (π.χ. Meraki Dashboard, Catalyst Center cloud).",
+        "Zero-touch provisioning: η συσκευή συνδέεται και κατεβάζει μόνη της τις ρυθμίσεις.",
+        "Κεντρική εικόνα πολλών sites, αυτόματες ενημερώσεις, analytics.",
+        "Το management traffic πηγαίνει στο cloud, ενώ τα δεδομένα των χρηστών μένουν στο τοπικό δίκτυο."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

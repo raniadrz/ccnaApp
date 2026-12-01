@@ -1,0 +1,1054 @@
+{
+ "labs": [
+  {
+   "id": "basic-router",
+   "cat": "fundamentals",
+   "title": "Βασική ρύθμιση router",
+   "difficulty": "Εύκολο",
+   "objective": "Δώσε όνομα στον router, ρύθμισε IP σε δύο interfaces, ενεργοποίησέ τα και αποθήκευσε τη ρύθμιση.",
+   "topology": "PC1 ── G0/0 [R1] G0/1 ── PC2\n192.168.1.0/24         192.168.2.0/24\nR1 G0/0 = 192.168.1.1   R1 G0/1 = 192.168.2.1",
+   "steps": [
+    {
+     "task": "Μπες σε privileged EXEC και μετά σε global configuration mode.",
+     "prompt": "Router>",
+     "commands": [
+      "enable",
+      "configure terminal"
+     ],
+     "hint": "enable → configure terminal (συντομογραφία: en, conf t)"
+    },
+    {
+     "task": "Ονόμασε τη συσκευή R1 και απενεργοποίησε το DNS lookup για λάθος εντολές.",
+     "prompt": "Router(config)#",
+     "commands": [
+      "hostname R1",
+      "no ip domain-lookup"
+     ]
+    },
+    {
+     "task": "Ρύθμισε το G0/0 με 192.168.1.1/24, περιγραφή LAN1 και ενεργοποίησέ το.",
+     "prompt": "R1(config)#",
+     "commands": [
+      "interface GigabitEthernet0/0",
+      "description LAN1",
+      "ip address 192.168.1.1 255.255.255.0",
+      "no shutdown"
+     ],
+     "hint": "Τα router interfaces είναι shutdown εξ ορισμού."
+    },
+    {
+     "task": "Ρύθμισε το G0/1 με 192.168.2.1/24 και ενεργοποίησέ το.",
+     "prompt": "R1(config-if)#",
+     "commands": [
+      "interface GigabitEthernet0/1",
+      "ip address 192.168.2.1 255.255.255.0",
+      "no shutdown"
+     ]
+    },
+    {
+     "task": "Επίστρεψε στο privileged mode, έλεγξε τα interfaces και αποθήκευσε τη ρύθμιση.",
+     "prompt": "R1(config-if)#",
+     "commands": [
+      "end",
+      "show ip interface brief",
+      "copy running-config startup-config"
+     ],
+     "hint": "Το end σε πάει κατευθείαν στο R1#. Το wr (write memory) κάνει επίσης αποθήκευση."
+    }
+   ],
+   "verify": [
+    "show ip interface brief",
+    "show running-config",
+    "ping 192.168.1.10"
+   ]
+  },
+  {
+   "id": "ipv6-addr",
+   "cat": "fundamentals",
+   "title": "Διευθυνσιοδότηση IPv6",
+   "difficulty": "Εύκολο",
+   "objective": "Ενεργοποίησε IPv6 routing και ρύθμισε GUA, EUI-64 και στατική link-local διεύθυνση.",
+   "topology": "LAN-A ── G0/0 [R1] G0/1 ── LAN-B\n2001:db8:a::/64           2001:db8:b::/64",
+   "steps": [
+    {
+     "task": "Μπες σε global config και ενεργοποίησε IPv6 unicast routing.",
+     "prompt": "R1#",
+     "commands": [
+      "configure terminal",
+      "ipv6 unicast-routing"
+     ]
+    },
+    {
+     "task": "Στο G0/0 δώσε 2001:db8:a::1/64 και link-local fe80::1.",
+     "prompt": "R1(config)#",
+     "commands": [
+      "interface GigabitEthernet0/0",
+      "ipv6 address 2001:db8:a::1/64",
+      "ipv6 address fe80::1 link-local",
+      "no shutdown"
+     ]
+    },
+    {
+     "task": "Στο G0/1 φτιάξε τη διεύθυνση με EUI-64 από το prefix 2001:db8:b::/64.",
+     "prompt": "R1(config-if)#",
+     "commands": [
+      "interface GigabitEthernet0/1",
+      "ipv6 address 2001:db8:b::/64 eui-64",
+      "no shutdown"
+     ],
+     "hint": "Η λέξη-κλειδί eui-64 μπαίνει στο τέλος."
+    },
+    {
+     "task": "Έλεγξε τις IPv6 διευθύνσεις.",
+     "prompt": "R1(config-if)#",
+     "commands": [
+      "end",
+      "show ipv6 interface brief"
+     ]
+    }
+   ],
+   "verify": [
+    "show ipv6 interface brief",
+    "show ipv6 route",
+    "ping 2001:db8:a::10"
+   ]
+  },
+  {
+   "id": "vlans",
+   "cat": "access",
+   "title": "Δημιουργία VLANs & access θυρών",
+   "difficulty": "Εύκολο",
+   "objective": "Δημιούργησε τα VLAN 10 (SALES) και 20 (HR) και βάλε τις θύρες των χρηστών στο σωστό VLAN.",
+   "topology": "        [SW1]\n  G0/1-4 │  G0/5-8\n VLAN 10 │  VLAN 20\n  SALES  │    HR",
+   "steps": [
+    {
+     "task": "Δημιούργησε το VLAN 10 με όνομα SALES και το VLAN 20 με όνομα HR.",
+     "prompt": "SW1#",
+     "commands": [
+      "configure terminal",
+      "vlan 10",
+      "name SALES",
+      "vlan 20",
+      "name HR",
+      "exit"
+     ]
+    },
+    {
+     "task": "Ρύθμισε τις θύρες G0/1 - 4 ως access στο VLAN 10.",
+     "prompt": "SW1(config)#",
+     "commands": [
+      "interface range GigabitEthernet0/1 - 4",
+      "switchport mode access",
+      "switchport access vlan 10"
+     ],
+     "hint": "interface range g0/1 - 4 (με κενά γύρω από την παύλα)"
+    },
+    {
+     "task": "Ρύθμισε τις θύρες G0/5 - 8 ως access στο VLAN 20.",
+     "prompt": "SW1(config-if-range)#",
+     "commands": [
+      "interface range GigabitEthernet0/5 - 8",
+      "switchport mode access",
+      "switchport access vlan 20"
+     ]
+    },
+    {
+     "task": "Έλεγξε τα VLANs.",
+     "prompt": "SW1(config-if-range)#",
+     "commands": [
+      "end",
+      "show vlan brief"
+     ]
+    }
+   ],
+   "verify": [
+    "show vlan brief",
+    "show interfaces g0/1 switchport"
+   ]
+  },
+  {
+   "id": "trunk",
+   "cat": "access",
+   "title": "Trunk 802.1Q",
+   "difficulty": "Μέτριο",
+   "objective": "Ρύθμισε trunk μεταξύ SW1 και SW2 με native VLAN 999, μόνο τα VLANs 10, 20 και 999, και χωρίς DTP.",
+   "topology": "[SW1] G0/24 ════ G0/24 [SW2]\n     trunk, native 999",
+   "steps": [
+    {
+     "task": "Στον SW1 δημιούργησε το VLAN 999 (NATIVE).",
+     "prompt": "SW1#",
+     "commands": [
+      "configure terminal",
+      "vlan 999",
+      "name NATIVE",
+      "exit"
+     ]
+    },
+    {
+     "task": "Ρύθμισε το G0/24 του SW1 ως trunk 802.1Q χωρίς DTP.",
+     "prompt": "SW1(config)#",
+     "commands": [
+      "interface GigabitEthernet0/24",
+      "switchport trunk encapsulation dot1q",
+      "switchport mode trunk",
+      "switchport nonegotiate"
+     ],
+     "hint": "Σε switches που υποστηρίζουν και ISL χρειάζεται πρώτα η encapsulation."
+    },
+    {
+     "task": "Όρισε native VLAN 999 και allowed VLANs 10,20,999.",
+     "prompt": "SW1(config-if)#",
+     "commands": [
+      "switchport trunk native vlan 999",
+      "switchport trunk allowed vlan 10,20,999",
+      "end"
+     ]
+    },
+    {
+     "task": "Επανάλαβε στον SW2.",
+     "prompt": "SW2#",
+     "commands": [
+      "configure terminal",
+      "vlan 999",
+      "name NATIVE",
+      "exit",
+      "interface GigabitEthernet0/24",
+      "switchport trunk encapsulation dot1q",
+      "switchport mode trunk",
+      "switchport nonegotiate",
+      "switchport trunk native vlan 999",
+      "switchport trunk allowed vlan 10,20,999",
+      "end"
+     ]
+    },
+    {
+     "task": "Έλεγξε το trunk.",
+     "prompt": "SW2#",
+     "commands": [
+      "show interfaces trunk"
+     ]
+    }
+   ],
+   "verify": [
+    "show interfaces trunk",
+    "show interfaces g0/24 switchport"
+   ]
+  },
+  {
+   "id": "roas",
+   "cat": "access",
+   "title": "Router-on-a-stick",
+   "difficulty": "Μέτριο",
+   "objective": "Ρύθμισε inter-VLAN routing για τα VLAN 10 και 20 με subinterfaces στον R1.",
+   "topology": "[R1] G0/0 ════ G0/1 [SW1]\n VLAN 10: 192.168.10.0/24 (gw .1)\n VLAN 20: 192.168.20.0/24 (gw .1)",
+   "steps": [
+    {
+     "task": "Στον SW1 κάνε trunk τη θύρα G0/1 προς τον router.",
+     "prompt": "SW1#",
+     "commands": [
+      "configure terminal",
+      "interface GigabitEthernet0/1",
+      "switchport mode trunk",
+      "end"
+     ]
+    },
+    {
+     "task": "Στον R1 ενεργοποίησε το φυσικό interface G0/0 (χωρίς IP).",
+     "prompt": "R1#",
+     "commands": [
+      "configure terminal",
+      "interface GigabitEthernet0/0",
+      "no shutdown"
+     ]
+    },
+    {
+     "task": "Δημιούργησε το subinterface G0/0.10 για το VLAN 10 με IP 192.168.10.1/24.",
+     "prompt": "R1(config-if)#",
+     "commands": [
+      "interface GigabitEthernet0/0.10",
+      "encapsulation dot1Q 10",
+      "ip address 192.168.10.1 255.255.255.0"
+     ]
+    },
+    {
+     "task": "Δημιούργησε το subinterface G0/0.20 για το VLAN 20 με IP 192.168.20.1/24.",
+     "prompt": "R1(config-subif)#",
+     "commands": [
+      "interface GigabitEthernet0/0.20",
+      "encapsulation dot1Q 20",
+      "ip address 192.168.20.1 255.255.255.0",
+      "end"
+     ]
+    },
+    {
+     "task": "Έλεγξε τα connected routes.",
+     "prompt": "R1#",
+     "commands": [
+      "show ip route connected"
+     ]
+    }
+   ],
+   "verify": [
+    "show ip interface brief",
+    "show ip route",
+    "ping από PC στο VLAN 10 προς PC στο VLAN 20"
+   ]
+  },
+  {
+   "id": "etherchannel",
+   "cat": "access",
+   "title": "EtherChannel με LACP",
+   "difficulty": "Μέτριο",
+   "objective": "Ένωσε τα G0/1 και G0/2 μεταξύ SW1 και SW2 σε ένα LACP EtherChannel trunk.",
+   "topology": "[SW1] G0/1 ──── G0/1 [SW2]\n      G0/2 ──── G0/2\n      Port-channel 1",
+   "steps": [
+    {
+     "task": "Στον SW1 βάλε τα G0/1 - 2 στο channel-group 1 με LACP active.",
+     "prompt": "SW1#",
+     "commands": [
+      "configure terminal",
+      "interface range GigabitEthernet0/1 - 2",
+      "channel-group 1 mode active"
+     ]
+    },
+    {
+     "task": "Ρύθμισε το Port-channel 1 ως trunk.",
+     "prompt": "SW1(config-if-range)#",
+     "commands": [
+      "interface port-channel 1",
+      "switchport mode trunk",
+      "end"
+     ]
+    },
+    {
+     "task": "Στον SW2 κάνε το ίδιο με LACP passive.",
+     "prompt": "SW2#",
+     "commands": [
+      "configure terminal",
+      "interface range GigabitEthernet0/1 - 2",
+      "channel-group 1 mode passive",
+      "interface port-channel 1",
+      "switchport mode trunk",
+      "end"
+     ]
+    },
+    {
+     "task": "Έλεγξε το EtherChannel.",
+     "prompt": "SW2#",
+     "commands": [
+      "show etherchannel summary"
+     ],
+     "hint": "Πρέπει να δεις Po1(SU) και τις θύρες με (P)."
+    }
+   ],
+   "verify": [
+    "show etherchannel summary",
+    "show interfaces trunk"
+   ]
+  },
+  {
+   "id": "stp",
+   "cat": "access",
+   "title": "STP: root bridge, PortFast, BPDU Guard",
+   "difficulty": "Μέτριο",
+   "objective": "Κάνε τον SW1 root για το VLAN 10, ενεργοποίησε Rapid PVST+ και προστάτευσε τις access θύρες.",
+   "topology": "      [SW1] root VLAN 10\n      /    \\\n  [SW2]────[SW3]\n  G0/5 → PC",
+   "steps": [
+    {
+     "task": "Στον SW1 ενεργοποίησε Rapid PVST+ και κάνε τον root primary για το VLAN 10.",
+     "prompt": "SW1#",
+     "commands": [
+      "configure terminal",
+      "spanning-tree mode rapid-pvst",
+      "spanning-tree vlan 10 root primary",
+      "end"
+     ]
+    },
+    {
+     "task": "Στον SW2 ενεργοποίησε PortFast και BPDU Guard στη θύρα G0/5 προς το PC.",
+     "prompt": "SW2#",
+     "commands": [
+      "configure terminal",
+      "spanning-tree mode rapid-pvst",
+      "interface GigabitEthernet0/5",
+      "switchport mode access",
+      "spanning-tree portfast",
+      "spanning-tree bpduguard enable",
+      "end"
+     ]
+    },
+    {
+     "task": "Έλεγξε το spanning tree για το VLAN 10.",
+     "prompt": "SW2#",
+     "commands": [
+      "show spanning-tree vlan 10"
+     ]
+    }
+   ],
+   "verify": [
+    "show spanning-tree vlan 10",
+    "show spanning-tree summary"
+   ]
+  },
+  {
+   "id": "cdp-lldp",
+   "cat": "access",
+   "title": "CDP & LLDP",
+   "difficulty": "Εύκολο",
+   "objective": "Βρες τους γείτονες με CDP, ενεργοποίησε LLDP και απενεργοποίησε το CDP στο interface προς τον ISP.",
+   "topology": "[SW1] ── G0/0 [R1] G0/1 ── ISP",
+   "steps": [
+    {
+     "task": "Δες τους CDP γείτονες με λεπτομέρειες.",
+     "prompt": "R1#",
+     "commands": [
+      "show cdp neighbors detail"
+     ]
+    },
+    {
+     "task": "Ενεργοποίησε το LLDP καθολικά.",
+     "prompt": "R1#",
+     "commands": [
+      "configure terminal",
+      "lldp run"
+     ]
+    },
+    {
+     "task": "Απενεργοποίησε το CDP και το LLDP transmit στο G0/1 προς τον ISP.",
+     "prompt": "R1(config)#",
+     "commands": [
+      "interface GigabitEthernet0/1",
+      "no cdp enable",
+      "no lldp transmit",
+      "end"
+     ]
+    },
+    {
+     "task": "Δες τους LLDP γείτονες.",
+     "prompt": "R1#",
+     "commands": [
+      "show lldp neighbors"
+     ]
+    }
+   ],
+   "verify": [
+    "show cdp neighbors",
+    "show lldp neighbors detail"
+   ]
+  },
+  {
+   "id": "static-routes",
+   "cat": "connectivity",
+   "title": "Στατικές & default routes",
+   "difficulty": "Εύκολο",
+   "objective": "Δώσε στον R1 διαδρομή προς το LAN του R2 και default route προς τον ISP. Ο R2 να έχει default route προς τον R1.",
+   "topology": "ISP 203.0.113.1 ── G0/2 [R1] G0/1 ── 10.0.12.0/30 ── G0/1 [R2] G0/0 ── LAN 192.168.2.0/24\n                       .1               .2",
+   "steps": [
+    {
+     "task": "Στον R1 πρόσθεσε στατική διαδρομή προς το 192.168.2.0/24 μέσω 10.0.12.2.",
+     "prompt": "R1#",
+     "commands": [
+      "configure terminal",
+      "ip route 192.168.2.0 255.255.255.0 10.0.12.2"
+     ]
+    },
+    {
+     "task": "Πρόσθεσε default route προς τον ISP (203.0.113.1).",
+     "prompt": "R1(config)#",
+     "commands": [
+      "ip route 0.0.0.0 0.0.0.0 203.0.113.1",
+      "end"
+     ]
+    },
+    {
+     "task": "Στον R2 πρόσθεσε default route προς τον R1.",
+     "prompt": "R2#",
+     "commands": [
+      "configure terminal",
+      "ip route 0.0.0.0 0.0.0.0 10.0.12.1",
+      "end"
+     ]
+    },
+    {
+     "task": "Δες τις στατικές διαδρομές του R2.",
+     "prompt": "R2#",
+     "commands": [
+      "show ip route static"
+     ]
+    }
+   ],
+   "verify": [
+    "show ip route",
+    "traceroute 192.168.2.10"
+   ]
+  },
+  {
+   "id": "floating-ipv6",
+   "cat": "connectivity",
+   "title": "Floating static & IPv6 routes",
+   "difficulty": "Μέτριο",
+   "objective": "Ρύθμισε κύρια και εφεδρική (floating) default route, καθώς και IPv6 static routes.",
+   "topology": "         ┌─ G0/1 ── ISP1 198.51.100.1 (κύρια)\n [R1] ───┤\n         └─ G0/2 ── ISP2 192.0.2.1 (backup)\nIPv6: next hop 2001:db8:12::2, link-local fe80::2 στο G0/1",
+   "steps": [
+    {
+     "task": "Κύρια default route μέσω 198.51.100.1.",
+     "prompt": "R1#",
+     "commands": [
+      "configure terminal",
+      "ip route 0.0.0.0 0.0.0.0 198.51.100.1"
+     ]
+    },
+    {
+     "task": "Εφεδρική default route μέσω 192.0.2.1 με AD 200.",
+     "prompt": "R1(config)#",
+     "commands": [
+      "ip route 0.0.0.0 0.0.0.0 192.0.2.1 200"
+     ],
+     "hint": "Το AD μπαίνει ως τελευταία παράμετρος."
+    },
+    {
+     "task": "Ενεργοποίησε IPv6 routing, βάλε διαδρομή προς 2001:db8:2::/64 μέσω 2001:db8:12::2 και default IPv6 μέσω του link-local fe80::2 στο G0/1.",
+     "prompt": "R1(config)#",
+     "commands": [
+      "ipv6 unicast-routing",
+      "ipv6 route 2001:db8:2::/64 2001:db8:12::2",
+      "ipv6 route ::/0 GigabitEthernet0/1 fe80::2",
+      "end"
+     ]
+    },
+    {
+     "task": "Έλεγξε τους πίνακες δρομολόγησης.",
+     "prompt": "R1#",
+     "commands": [
+      "show ip route",
+      "show ipv6 route static"
+     ]
+    }
+   ],
+   "verify": [
+    "show ip route 0.0.0.0",
+    "shutdown στο G0/1 και έλεγχος ότι εμφανίζεται η backup"
+   ]
+  },
+  {
+   "id": "ospf",
+   "cat": "connectivity",
+   "title": "OSPFv2 single area",
+   "difficulty": "Μέτριο",
+   "objective": "Ρύθμισε OSPF process 1 σε area 0 στους R1 και R2, με router IDs, passive LAN interfaces και point-to-point link.",
+   "topology": "LAN1 192.168.1.0/24 ── G0/0 [R1] G0/1 ── 10.0.12.0/30 ── G0/1 [R2] G0/0 ── LAN2 192.168.2.0/24\nRID R1 = 1.1.1.1, R2 = 2.2.2.2",
+   "steps": [
+    {
+     "task": "Στον R1 ξεκίνα OSPF 1 με router-id 1.1.1.1.",
+     "prompt": "R1#",
+     "commands": [
+      "configure terminal",
+      "router ospf 1",
+      "router-id 1.1.1.1"
+     ]
+    },
+    {
+     "task": "Διαφήμισε το LAN και το link στην area 0 και κάνε passive το G0/0.",
+     "prompt": "R1(config-router)#",
+     "commands": [
+      "network 192.168.1.0 0.0.0.255 area 0",
+      "network 10.0.12.0 0.0.0.3 area 0",
+      "passive-interface GigabitEthernet0/0"
+     ]
+    },
+    {
+     "task": "Κάνε point-to-point το G0/1.",
+     "prompt": "R1(config-router)#",
+     "commands": [
+      "interface GigabitEthernet0/1",
+      "ip ospf network point-to-point",
+      "end"
+     ]
+    },
+    {
+     "task": "Στον R2 ρύθμισε OSPF απευθείας στα interfaces (ip ospf 1 area 0).",
+     "prompt": "R2#",
+     "commands": [
+      "configure terminal",
+      "router ospf 1",
+      "router-id 2.2.2.2",
+      "passive-interface GigabitEthernet0/0",
+      "interface GigabitEthernet0/0",
+      "ip ospf 1 area 0",
+      "interface GigabitEthernet0/1",
+      "ip ospf 1 area 0",
+      "ip ospf network point-to-point",
+      "end"
+     ]
+    },
+    {
+     "task": "Έλεγξε τη γειτονία και τις OSPF διαδρομές.",
+     "prompt": "R2#",
+     "commands": [
+      "show ip ospf neighbor",
+      "show ip route ospf"
+     ],
+     "hint": "Ο γείτονας πρέπει να είναι σε FULL/ -  (p2p, χωρίς DR)."
+    }
+   ],
+   "verify": [
+    "show ip ospf neighbor",
+    "show ip ospf interface brief",
+    "show ip protocols"
+   ]
+  },
+  {
+   "id": "hsrp",
+   "cat": "connectivity",
+   "title": "HSRP gateway redundancy",
+   "difficulty": "Δύσκολο",
+   "objective": "Ρύθμισε HSRPv2 group 1 με virtual IP 192.168.1.254. Ο R1 να είναι active (priority 110, preempt).",
+   "topology": "        LAN 192.168.1.0/24\n   R1 .1 (G0/0)   R2 .2 (G0/0)\n        VIP 192.168.1.254",
+   "steps": [
+    {
+     "task": "Στον R1 ενεργοποίησε HSRP version 2 και group 1 με VIP 192.168.1.254.",
+     "prompt": "R1#",
+     "commands": [
+      "configure terminal",
+      "interface GigabitEthernet0/0",
+      "standby version 2",
+      "standby 1 ip 192.168.1.254"
+     ]
+    },
+    {
+     "task": "Δώσε priority 110 και preempt στον R1.",
+     "prompt": "R1(config-if)#",
+     "commands": [
+      "standby 1 priority 110",
+      "standby 1 preempt",
+      "end"
+     ]
+    },
+    {
+     "task": "Στον R2 ρύθμισε το ίδιο group (default priority 100).",
+     "prompt": "R2#",
+     "commands": [
+      "configure terminal",
+      "interface GigabitEthernet0/0",
+      "standby version 2",
+      "standby 1 ip 192.168.1.254",
+      "end"
+     ]
+    },
+    {
+     "task": "Έλεγξε την κατάσταση HSRP.",
+     "prompt": "R2#",
+     "commands": [
+      "show standby brief"
+     ],
+     "hint": "Ο R2 πρέπει να είναι Standby και ο R1 Active."
+    }
+   ],
+   "verify": [
+    "show standby brief",
+    "shutdown στο R1 G0/0 και έλεγχος ότι ο R2 γίνεται Active"
+   ]
+  },
+  {
+   "id": "dhcp",
+   "cat": "services",
+   "title": "DHCP server & relay",
+   "difficulty": "Μέτριο",
+   "objective": "Ο R1 είναι DHCP server για το 192.168.10.0/24, το οποίο βρίσκεται πίσω από τον R2. Ο R2 κάνει relay.",
+   "topology": "[R1] 10.0.12.1 ──── 10.0.12.2 [R2] G0/0 192.168.10.1 ── PCs (DHCP)",
+   "steps": [
+    {
+     "task": "Στον R1 εξαίρεσε τις διευθύνσεις .1-.10 του 192.168.10.0/24.",
+     "prompt": "R1#",
+     "commands": [
+      "configure terminal",
+      "ip dhcp excluded-address 192.168.10.1 192.168.10.10"
+     ]
+    },
+    {
+     "task": "Δημιούργησε το pool VLAN10 με network, default-router και DNS 8.8.8.8.",
+     "prompt": "R1(config)#",
+     "commands": [
+      "ip dhcp pool VLAN10",
+      "network 192.168.10.0 255.255.255.0",
+      "default-router 192.168.10.1",
+      "dns-server 8.8.8.8",
+      "end"
+     ]
+    },
+    {
+     "task": "Στον R2 ρύθμισε DHCP relay στο G0/0 προς τον 10.0.12.1.",
+     "prompt": "R2#",
+     "commands": [
+      "configure terminal",
+      "interface GigabitEthernet0/0",
+      "ip helper-address 10.0.12.1",
+      "end"
+     ]
+    },
+    {
+     "task": "Στον R1 δες τα leases.",
+     "prompt": "R1#",
+     "commands": [
+      "show ip dhcp binding"
+     ]
+    }
+   ],
+   "verify": [
+    "show ip dhcp binding",
+    "show ip dhcp pool",
+    "ipconfig /renew στο PC"
+   ]
+  },
+  {
+   "id": "nat",
+   "cat": "services",
+   "title": "NAT & PAT",
+   "difficulty": "Μέτριο",
+   "objective": "Static NAT για τον web server 192.168.1.10 → 203.0.113.10 και PAT για το LAN 192.168.1.0/24 μέσω του G0/1.",
+   "topology": "LAN 192.168.1.0/24 ── G0/0 [R1] G0/1 203.0.113.2 ── Internet\nWeb server 192.168.1.10",
+   "steps": [
+    {
+     "task": "Όρισε τα inside και outside interfaces.",
+     "prompt": "R1#",
+     "commands": [
+      "configure terminal",
+      "interface GigabitEthernet0/0",
+      "ip nat inside",
+      "interface GigabitEthernet0/1",
+      "ip nat outside",
+      "exit"
+     ]
+    },
+    {
+     "task": "Static NAT για τον server.",
+     "prompt": "R1(config)#",
+     "commands": [
+      "ip nat inside source static 192.168.1.10 203.0.113.10"
+     ]
+    },
+    {
+     "task": "ACL 1 για το LAN και PAT με το G0/1.",
+     "prompt": "R1(config)#",
+     "commands": [
+      "access-list 1 permit 192.168.1.0 0.0.0.255",
+      "ip nat inside source list 1 interface GigabitEthernet0/1 overload",
+      "end"
+     ]
+    },
+    {
+     "task": "Δες τις μεταφράσεις.",
+     "prompt": "R1#",
+     "commands": [
+      "show ip nat translations"
+     ]
+    }
+   ],
+   "verify": [
+    "show ip nat translations",
+    "show ip nat statistics"
+   ]
+  },
+  {
+   "id": "mgmt-services",
+   "cat": "services",
+   "title": "NTP, Syslog & SNMP",
+   "difficulty": "Εύκολο",
+   "objective": "Συγχρόνισε τον R1 με NTP, στείλε logs (έως warnings) σε syslog server και ρύθμισε SNMPv2c read-only.",
+   "topology": "[R1] ──── Server farm\nNTP 10.0.0.100 · Syslog 10.0.0.60 · NMS 10.0.0.50",
+   "steps": [
+    {
+     "task": "NTP server 10.0.0.100.",
+     "prompt": "R1#",
+     "commands": [
+      "configure terminal",
+      "ntp server 10.0.0.100"
+     ]
+    },
+    {
+     "task": "Timestamps στα logs, syslog host 10.0.0.60 και trap level warnings.",
+     "prompt": "R1(config)#",
+     "commands": [
+      "service timestamps log datetime msec",
+      "logging host 10.0.0.60",
+      "logging trap warnings"
+     ]
+    },
+    {
+     "task": "SNMP community CCNA-RO read-only.",
+     "prompt": "R1(config)#",
+     "commands": [
+      "snmp-server community CCNA-RO ro",
+      "end"
+     ]
+    },
+    {
+     "task": "Έλεγξε τον συγχρονισμό NTP.",
+     "prompt": "R1#",
+     "commands": [
+      "show ntp associations"
+     ]
+    }
+   ],
+   "verify": [
+    "show ntp status",
+    "show logging",
+    "show snmp community"
+   ]
+  },
+  {
+   "id": "ssh",
+   "cat": "services",
+   "title": "Ρύθμιση SSH",
+   "difficulty": "Εύκολο",
+   "objective": "Επίτρεψε μόνο SSHv2 πρόσβαση στον R1 με τοπικό χρήστη admin.",
+   "topology": "Admin PC ── [R1] (hostname R1, domain lab.local)",
+   "steps": [
+    {
+     "task": "Ρύθμισε domain-name και δημιούργησε RSA κλειδιά 2048 bits.",
+     "prompt": "R1#",
+     "commands": [
+      "configure terminal",
+      "ip domain-name lab.local",
+      "crypto key generate rsa modulus 2048"
+     ]
+    },
+    {
+     "task": "Ενεργοποίησε SSH v2 και δημιούργησε τον χρήστη admin με secret Cisco123.",
+     "prompt": "R1(config)#",
+     "commands": [
+      "ip ssh version 2",
+      "username admin secret Cisco123"
+     ]
+    },
+    {
+     "task": "Στις VTY 0 4: login local και μόνο SSH.",
+     "prompt": "R1(config)#",
+     "commands": [
+      "line vty 0 4",
+      "login local",
+      "transport input ssh",
+      "end"
+     ]
+    },
+    {
+     "task": "Έλεγξε το SSH.",
+     "prompt": "R1#",
+     "commands": [
+      "show ip ssh"
+     ]
+    }
+   ],
+   "verify": [
+    "show ip ssh",
+    "ssh -l admin 192.168.1.1 (από το PC)"
+   ]
+  },
+  {
+   "id": "hardening",
+   "cat": "security",
+   "title": "Ασφάλεια πρόσβασης συσκευής",
+   "difficulty": "Εύκολο",
+   "objective": "Κωδικοί enable/console, κρυπτογράφηση, timeout, banner και προστασία από brute-force.",
+   "topology": "[R1] (console + VTY)",
+   "steps": [
+    {
+     "task": "Ρύθμισε enable secret Cl@ss123 και κρυπτογράφηση των κωδικών.",
+     "prompt": "R1#",
+     "commands": [
+      "configure terminal",
+      "enable secret Cl@ss123",
+      "service password-encryption"
+     ]
+    },
+    {
+     "task": "Console: password Con123, login, exec-timeout 5 λεπτά.",
+     "prompt": "R1(config)#",
+     "commands": [
+      "line console 0",
+      "password Con123",
+      "login",
+      "exec-timeout 5 0",
+      "exit"
+     ]
+    },
+    {
+     "task": "Banner MOTD και login block (120 s μετά από 3 αποτυχίες σε 60 s).",
+     "prompt": "R1(config)#",
+     "commands": [
+      "banner motd #Authorized access only#",
+      "login block-for 120 attempts 3 within 60",
+      "end"
+     ]
+    }
+   ],
+   "verify": [
+    "show running-config | include secret|password",
+    "show login"
+   ]
+  },
+  {
+   "id": "port-security",
+   "cat": "security",
+   "title": "Port Security",
+   "difficulty": "Μέτριο",
+   "objective": "Στη θύρα G0/1 επίτρεψε έως 2 MAC (sticky), με violation restrict. Μετά επανέφερε μια err-disabled θύρα G0/2.",
+   "topology": "[SW1] G0/1 ── IP phone ── PC\n      G0/2 ── (err-disabled)",
+   "steps": [
+    {
+     "task": "Κάνε access τη θύρα G0/1 και ενεργοποίησε port security.",
+     "prompt": "SW1#",
+     "commands": [
+      "configure terminal",
+      "interface GigabitEthernet0/1",
+      "switchport mode access",
+      "switchport port-security"
+     ],
+     "hint": "Το port security απαιτεί στατικό mode access ή trunk."
+    },
+    {
+     "task": "Maximum 2, sticky MAC, violation restrict.",
+     "prompt": "SW1(config-if)#",
+     "commands": [
+      "switchport port-security maximum 2",
+      "switchport port-security mac-address sticky",
+      "switchport port-security violation restrict"
+     ]
+    },
+    {
+     "task": "Επανέφερε το G0/2 από err-disabled.",
+     "prompt": "SW1(config-if)#",
+     "commands": [
+      "interface GigabitEthernet0/2",
+      "shutdown",
+      "no shutdown",
+      "end"
+     ]
+    },
+    {
+     "task": "Έλεγξε το port security του G0/1.",
+     "prompt": "SW1#",
+     "commands": [
+      "show port-security interface GigabitEthernet0/1"
+     ]
+    }
+   ],
+   "verify": [
+    "show port-security",
+    "show interfaces status err-disabled"
+   ]
+  },
+  {
+   "id": "acl",
+   "cat": "security",
+   "title": "Standard & Extended ACLs",
+   "difficulty": "Δύσκολο",
+   "objective": "1) Μόνο το 192.168.1.0/24 να έχει SSH πρόσβαση στον R1. 2) Το LAN 192.168.1.0/24 να φτάνει στον server 10.0.0.10 μόνο με HTTPS, ενώ η υπόλοιπη κίνηση να επιτρέπεται.",
+   "topology": "LAN 192.168.1.0/24 ── G0/0 [R1] G0/1 ── 10.0.0.0/24 (Server .10)",
+   "steps": [
+    {
+     "task": "Standard ACL 10 που επιτρέπει το 192.168.1.0/24, εφαρμοσμένο στις VTY lines.",
+     "prompt": "R1#",
+     "commands": [
+      "configure terminal",
+      "access-list 10 permit 192.168.1.0 0.0.0.255",
+      "line vty 0 4",
+      "access-class 10 in",
+      "exit"
+     ]
+    },
+    {
+     "task": "Named extended ACL LAN-IN: permit HTTPS προς τον server, deny την υπόλοιπη IP κίνηση προς τον server, permit όλα τα άλλα.",
+     "prompt": "R1(config)#",
+     "commands": [
+      "ip access-list extended LAN-IN",
+      "permit tcp 192.168.1.0 0.0.0.255 host 10.0.0.10 eq 443",
+      "deny ip any host 10.0.0.10",
+      "permit ip any any",
+      "exit"
+     ],
+     "hint": "Χωρίς το τελικό permit, το implicit deny θα κόψει όλη την υπόλοιπη κίνηση."
+    },
+    {
+     "task": "Εφάρμοσε το LAN-IN inbound στο G0/0 (κοντά στην πηγή).",
+     "prompt": "R1(config)#",
+     "commands": [
+      "interface GigabitEthernet0/0",
+      "ip access-group LAN-IN in",
+      "end"
+     ]
+    },
+    {
+     "task": "Δες τα ACLs και τα matches.",
+     "prompt": "R1#",
+     "commands": [
+      "show access-lists"
+     ]
+    }
+   ],
+   "verify": [
+    "show access-lists",
+    "show ip interface g0/0"
+   ]
+  },
+  {
+   "id": "dhcp-snoop-dai",
+   "cat": "security",
+   "title": "DHCP Snooping & DAI",
+   "difficulty": "Δύσκολο",
+   "objective": "Προστάτευσε το VLAN 10 από rogue DHCP servers και ARP spoofing. Το uplink G0/24 προς τον DHCP server είναι trusted.",
+   "topology": "DHCP server ── G0/24 [SW1] G0/1-23 ── Clients (VLAN 10)",
+   "steps": [
+    {
+     "task": "Ενεργοποίησε DHCP snooping για το VLAN 10 και απενεργοποίησε το option 82.",
+     "prompt": "SW1#",
+     "commands": [
+      "configure terminal",
+      "ip dhcp snooping",
+      "ip dhcp snooping vlan 10",
+      "no ip dhcp snooping information option"
+     ]
+    },
+    {
+     "task": "Κάνε trusted το uplink G0/24 (για DHCP snooping και DAI).",
+     "prompt": "SW1(config)#",
+     "commands": [
+      "interface GigabitEthernet0/24",
+      "ip dhcp snooping trust",
+      "ip arp inspection trust",
+      "exit"
+     ]
+    },
+    {
+     "task": "Rate limit 10 pps στις θύρες clients G0/1 - 23.",
+     "prompt": "SW1(config)#",
+     "commands": [
+      "interface range GigabitEthernet0/1 - 23",
+      "ip dhcp snooping limit rate 10",
+      "exit"
+     ]
+    },
+    {
+     "task": "Ενεργοποίησε DAI στο VLAN 10 με όλους τους ελέγχους validate.",
+     "prompt": "SW1(config)#",
+     "commands": [
+      "ip arp inspection vlan 10",
+      "ip arp inspection validate src-mac dst-mac ip",
+      "end"
+     ]
+    },
+    {
+     "task": "Δες τον πίνακα bindings.",
+     "prompt": "SW1#",
+     "commands": [
+      "show ip dhcp snooping binding"
+     ]
+    }
+   ],
+   "verify": [
+    "show ip dhcp snooping",
+    "show ip arp inspection vlan 10"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,183 @@
+{
+  "id": "security",
+  "title": "Βασικές αρχές ασφάλειας",
+  "icon": "security",
+  "weight": 15,
+  "description": "Security Fundamentals: απειλές και αντίμετρα, κωδικοί, AAA, VPN, ACLs, Layer 2 security (port security, DHCP snooping, DAI) και ασύρματη ασφάλεια.",
+  "topics": [
+    {
+      "id": "concepts",
+      "title": "Έννοιες ασφάλειας",
+      "cards": [
+        {
+          "title": "Threats, Vulnerabilities, Exploits",
+          "points": [
+            "Vulnerability: αδυναμία σε σύστημα ή διαδικασία.",
+            "Exploit: τρόπος ή κώδικας που εκμεταλλεύεται μια ευπάθεια.",
+            "Threat: πιθανός κίνδυνος, δηλαδή κάποιος που μπορεί να εκμεταλλευτεί την ευπάθεια.",
+            "Mitigation: αντίμετρο που μειώνει τον κίνδυνο.",
+            "Τριάδα CIA: Confidentiality, Integrity, Availability."
+          ]
+        },
+        {
+          "title": "Συνήθεις επιθέσεις",
+          "points": [
+            "DoS/DDoS: εξάντληση πόρων (π.χ. TCP SYN flood).",
+            "Spoofing: πλαστή IP/MAC. Reflection/amplification: πλαστή source IP ώστε οι απαντήσεις να πλημμυρίσουν το θύμα.",
+            "Man-in-the-middle: π.χ. ARP spoofing, rogue DHCP server.",
+            "Reconnaissance: συλλογή πληροφοριών (ping sweeps, port scans).",
+            "Malware: virus (χρειάζεται host), worm (αυτοδιαδιδόμενο), trojan (μεταμφιεσμένο).",
+            "Social engineering: phishing, spear phishing, whaling, vishing, smishing, pretexting, tailgating."
+          ]
+        },
+        {
+          "title": "Πρόγραμμα ασφάλειας",
+          "points": [
+            "User awareness: ενημέρωση των χρηστών (π.χ. ψεύτικα phishing emails για εκπαίδευση).",
+            "Training: εκπαίδευση των εργαζομένων με ρόλους ασφάλειας.",
+            "Physical access control: badges, κλειδαριές, κάμερες, mantraps.",
+            "Password policies, MFA, βιομετρικά, certificates (PKI)."
+          ]
+        },
+        {
+          "title": "Κωδικοί & MFA",
+          "points": [
+            "Ισχυροί κωδικοί: μήκος, πολυπλοκότητα, χωρίς επαναχρησιμοποίηση, αλλαγή όταν διαρρεύσουν.",
+            "MFA: συνδυασμός από τουλάχιστον δύο κατηγορίες: κάτι που ξέρεις (κωδικός), κάτι που έχεις (token, κινητό), κάτι που είσαι (βιομετρικά).",
+            "Εναλλακτικές: certificates, biometrics, one-time passwords (OTP)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "device-access",
+      "title": "Ασφαλής πρόσβαση σε συσκευές",
+      "cards": [
+        {
+          "title": "Κωδικοί στο IOS",
+          "points": [
+            "enable secret: hash (type 5 MD5, 8 PBKDF2, 9 scrypt). Υπερισχύει του enable password.",
+            "enable password: απλό κείμενο. Να αποφεύγεται.",
+            "service password-encryption: type 7, αδύναμη και εύκολα αναστρέψιμη κρυπτογράφηση.",
+            "Line passwords: console, VTY, aux. Με login (κωδικός γραμμής) ή login local (χρήστες).",
+            "exec-timeout: αποσύνδεση μετά από αδράνεια."
+          ],
+          "code": "R1(config)# enable secret Str0ngPass!\nR1(config)# service password-encryption\nR1(config)# security passwords min-length 10\nR1(config)# line console 0\nR1(config-line)# password ConPass1\nR1(config-line)# login\nR1(config-line)# exec-timeout 5 0\nR1(config)# login block-for 120 attempts 3 within 60\nR1(config)# banner motd #Authorized access only#"
+        },
+        {
+          "title": "AAA",
+          "points": [
+            "Authentication: ποιος είσαι. Authorization: τι επιτρέπεται να κάνεις. Accounting: τι έκανες (καταγραφή).",
+            "Τοπικά (local database) ή κεντρικά (server).",
+            "TACACS+: Cisco, TCP 49, κρυπτογραφεί όλο το payload, χωριστά A/A/A. Ιδανικό για διαχείριση συσκευών (ανά εντολή).",
+            "RADIUS: ανοιχτό πρότυπο, UDP 1812/1813, κρυπτογραφεί μόνο τον κωδικό. Ιδανικό για network access (802.1X, VPN).",
+            "Cisco ISE: server πολιτικών που υποστηρίζει και τα δύο."
+          ],
+          "code": "R1(config)# aaa new-model\nR1(config)# radius server RAD1\nR1(config-radius-server)# address ipv4 10.0.0.20 auth-port 1812 acct-port 1813\nR1(config-radius-server)# key RadKey\nR1(config)# aaa authentication login default group radius local"
+        }
+      ]
+    },
+    {
+      "id": "vpn",
+      "title": "VPN",
+      "cards": [
+        {
+          "title": "Site-to-site & Remote access VPN",
+          "points": [
+            "Site-to-site: μόνιμο tunnel μεταξύ δύο sites (π.χ. router με router ή firewall). Οι hosts δεν χρειάζονται software.",
+            "Remote access: ο χρήστης συνδέεται από οπουδήποτε με client (π.χ. Cisco Secure Client/AnyConnect) με TLS ή IPsec.",
+            "IPsec: confidentiality (AES), integrity (SHA), authentication (PSK/certificates), anti-replay.",
+            "Χρησιμοποιεί IKE για τη διαπραγμάτευση. ESP (protocol 50) κρυπτογραφεί, AH (51) δίνει μόνο authentication.",
+            "GRE: tunnel χωρίς κρυπτογράφηση. Το GRE over IPsec επιτρέπει multicast/routing protocols μέσα από VPN."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acl",
+      "title": "Access Control Lists",
+      "cards": [
+        {
+          "title": "Τύποι ACL",
+          "points": [
+            "Standard (1-99, 1300-1999): φιλτράρει μόνο με source IP. Τοποθετείται κοντά στον ΠΡΟΟΡΙΣΜΟ.",
+            "Extended (100-199, 2000-2699): source/destination IP, protocol, ports. Τοποθετείται κοντά στην ΠΗΓΗ.",
+            "Named ACLs: με όνομα και δυνατότητα επεξεργασίας με sequence numbers.",
+            "Εφαρμογή: ένα ACL ανά interface, ανά κατεύθυνση (in/out), ανά πρωτόκολλο."
+          ]
+        },
+        {
+          "title": "Λειτουργία & wildcard masks",
+          "points": [
+            "Οι γραμμές ελέγχονται με τη σειρά. Εφαρμόζεται η πρώτη που ταιριάζει.",
+            "Στο τέλος υπάρχει ένα σιωπηρό deny any. Χρειάζεται τουλάχιστον ένα permit.",
+            "Wildcard: 0 = πρέπει να ταιριάζει, 1 = αδιάφορο. Wildcard = 255.255.255.255 - subnet mask.",
+            "host 10.1.1.1 = 10.1.1.1 0.0.0.0. any = 0.0.0.0 255.255.255.255.",
+            "/24 → 0.0.0.255, /26 → 0.0.0.63, /30 → 0.0.0.3."
+          ]
+        },
+        {
+          "title": "Παραδείγματα ACL",
+          "points": [
+            "Standard: δεν επιτρέπει στο 192.168.10.0/24 να φτάσει στο LAN του R2.",
+            "Extended: επιτρέπει μόνο HTTPS από το LAN προς τον server 10.0.0.10.",
+            "VTY: περιορισμός πρόσβασης SSH με access-class."
+          ],
+          "code": "R2(config)# access-list 10 deny 192.168.10.0 0.0.0.255\nR2(config)# access-list 10 permit any\nR2(config)# interface g0/1\nR2(config-if)# ip access-group 10 out\n\nR1(config)# ip access-list extended WEB\nR1(config-ext-nacl)# permit tcp 192.168.1.0 0.0.0.255 host 10.0.0.10 eq 443\nR1(config-ext-nacl)# deny ip any any log\nR1(config)# interface g0/0\nR1(config-if)# ip access-group WEB in\n\nR1(config)# line vty 0 4\nR1(config-line)# access-class 10 in\n\nR1# show access-lists"
+        }
+      ]
+    },
+    {
+      "id": "l2sec",
+      "title": "Ασφάλεια Layer 2",
+      "cards": [
+        {
+          "title": "Port Security",
+          "points": [
+            "Περιορίζει τις MAC addresses που επιτρέπονται σε μια access θύρα (default max 1).",
+            "Sticky: οι μαθημένες MAC αποθηκεύονται στο running-config.",
+            "Violation modes: shutdown (default, err-disabled + log + counter), restrict (drop + log + counter), protect (μόνο σιωπηλό drop).",
+            "Επαναφορά από err-disabled: shutdown / no shutdown ή errdisable recovery."
+          ],
+          "code": "SW1(config-if)# switchport mode access\nSW1(config-if)# switchport port-security\nSW1(config-if)# switchport port-security maximum 2\nSW1(config-if)# switchport port-security mac-address sticky\nSW1(config-if)# switchport port-security violation restrict\n\nSW1# show port-security interface g0/1"
+        },
+        {
+          "title": "DHCP Snooping",
+          "points": [
+            "Προστατεύει από rogue DHCP servers και DHCP starvation.",
+            "Trusted ports (προς τον πραγματικό DHCP server και τα uplinks): επιτρέπονται τα server μηνύματα (OFFER, ACK).",
+            "Untrusted ports (default): απορρίπτονται τα server μηνύματα. Ελέγχεται η source MAC και μπορεί να μπει rate limit.",
+            "Δημιουργεί τη DHCP snooping binding table (MAC, IP, VLAN, port), την οποία χρησιμοποιούν το DAI και το IP Source Guard."
+          ],
+          "code": "SW1(config)# ip dhcp snooping\nSW1(config)# ip dhcp snooping vlan 10\nSW1(config)# no ip dhcp snooping information option\nSW1(config)# interface g0/24\nSW1(config-if)# ip dhcp snooping trust\nSW1(config)# interface g0/1\nSW1(config-if)# ip dhcp snooping limit rate 10\n\nSW1# show ip dhcp snooping binding"
+        },
+        {
+          "title": "Dynamic ARP Inspection",
+          "points": [
+            "Προστατεύει από ARP spoofing/poisoning.",
+            "Ελέγχει τα ARP μηνύματα στα untrusted ports με βάση τη DHCP snooping binding table (ή ARP ACLs για στατικές IP).",
+            "Τα trusted ports (uplinks) δεν ελέγχονται.",
+            "Προαιρετικοί έλεγχοι: validate src-mac, dst-mac, ip. Rate limit 15 pps στα untrusted."
+          ],
+          "code": "SW1(config)# ip arp inspection vlan 10\nSW1(config)# ip arp inspection validate src-mac dst-mac ip\nSW1(config)# interface g0/24\nSW1(config-if)# ip arp inspection trust\n\nSW1# show ip arp inspection"
+        }
+      ]
+    },
+    {
+      "id": "wlan-sec",
+      "title": "Ασφάλεια ασύρματων",
+      "cards": [
+        {
+          "title": "WPA, WPA2, WPA3",
+          "points": [
+            "WPA: TKIP/RC4, προσωρινή λύση μετά το WEP.",
+            "WPA2: AES-CCMP. Personal (PSK) ή Enterprise (802.1X).",
+            "WPA3: SAE (Simultaneous Authentication of Equals) αντί για PSK, προστασία από offline dictionary attacks, forward secrecy, PMF υποχρεωτικό, GCMP-256 στο Enterprise.",
+            "802.1X/EAP: Supplicant (client) ↔ Authenticator (AP/WLC) ↔ Authentication Server (RADIUS).",
+            "EAP μέθοδοι: EAP-TLS (certificates και στις δύο πλευρές), PEAP, EAP-FAST, LEAP (παλιά)."
+          ]
+        }
+      ]
+    }
+  ]
+}

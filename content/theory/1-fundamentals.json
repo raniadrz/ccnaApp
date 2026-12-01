@@ -1,0 +1,430 @@
+{
+  "id": "fundamentals",
+  "title": "Βασικές αρχές δικτύων",
+  "icon": "hub",
+  "weight": 20,
+  "description": "Network Fundamentals: μοντέλα OSI/TCP-IP, συσκευές, τοπολογίες, καλωδίωση, TCP/UDP, IPv4/IPv6, subnetting, βασικά ασύρματων, virtualization και switching.",
+  "topics": [
+    {
+      "id": "osi",
+      "title": "Μοντέλα OSI & TCP/IP",
+      "cards": [
+        {
+          "title": "Το μοντέλο OSI (7 επίπεδα)",
+          "points": [
+            "7 Application: υπηρεσίες για εφαρμογές (HTTP, DNS, SMTP, FTP).",
+            "6 Presentation: μορφή δεδομένων, κρυπτογράφηση, συμπίεση.",
+            "5 Session: εγκατάσταση, διατήρηση και τερματισμός συνεδριών.",
+            "4 Transport: end-to-end μεταφορά, ports, τμηματοποίηση (TCP/UDP).",
+            "3 Network: λογική διευθυνσιοδότηση (IP) και δρομολόγηση. Συσκευή: router.",
+            "2 Data Link: διευθύνσεις MAC, πλαίσια (frames), έλεγχος λαθών FCS. Συσκευή: switch.",
+            "1 Physical: bits, καλώδια, connectors, σήματα. Συσκευές: hub, repeater."
+          ],
+          "tip": "Μνημονικό (από κάτω προς τα πάνω): Please Do Not Throw Sausage Pizza Away."
+        },
+        {
+          "title": "Το μοντέλο TCP/IP",
+          "points": [
+            "Application: αντιστοιχεί στα OSI 5-7.",
+            "Transport: TCP και UDP.",
+            "Internet (Network): IPv4, IPv6, ICMP.",
+            "Link (Network Access): Ethernet, Wi-Fi, PPP. Στο \"5-layer\" μοντέλο χωρίζεται σε Data Link και Physical.",
+            "Το TCP/IP είναι το μοντέλο που χρησιμοποιείται στην πράξη. Το OSI είναι κυρίως μοντέλο αναφοράς."
+          ]
+        },
+        {
+          "title": "Encapsulation & PDUs",
+          "points": [
+            "Κάθε επίπεδο προσθέτει τη δική του επικεφαλίδα (header) στα δεδομένα του από πάνω.",
+            "Layer 4 PDU: segment (TCP) ή datagram (UDP).",
+            "Layer 3 PDU: packet.",
+            "Layer 2 PDU: frame (header + trailer με FCS).",
+            "Layer 1: bits.",
+            "Στον παραλήπτη γίνεται de-encapsulation με την αντίστροφη σειρά."
+          ],
+          "code": "Data -> [TCP|Data] -> [IP|TCP|Data] -> [Eth|IP|TCP|Data|FCS] -> 0101..."
+        },
+        {
+          "title": "Επικοινωνία ίδιου και γειτονικού επιπέδου",
+          "points": [
+            "Same-layer interaction: το επίπεδο N ενός host «μιλά» με το επίπεδο N του άλλου μέσω των headers.",
+            "Adjacent-layer interaction: κάθε επίπεδο παρέχει υπηρεσία στο επίπεδο ακριβώς από πάνω.",
+            "Ένας router αποκαψουλώνει έως το L3, αποφασίζει τη δρομολόγηση και φτιάχνει νέο L2 frame για τον επόμενο σύνδεσμο.",
+            "Οι διευθύνσεις IP μένουν ίδιες end-to-end (χωρίς NAT). Οι διευθύνσεις MAC αλλάζουν σε κάθε hop."
+          ],
+          "tip": "Ερώτηση εξέτασης: τι αλλάζει όταν ένα πακέτο περνά από router; Απάντηση: οι MAC (source/destination). Το TTL επίσης μειώνεται κατά 1."
+        }
+      ]
+    },
+    {
+      "id": "devices",
+      "title": "Συσκευές δικτύου",
+      "cards": [
+        {
+          "title": "Routers & L2/L3 Switches",
+          "points": [
+            "Router: προωθεί πακέτα μεταξύ διαφορετικών δικτύων με βάση το routing table (L3). Χωρίζει broadcast domains.",
+            "L2 switch: προωθεί frames με βάση τον MAC address table. Κάθε θύρα είναι ξεχωριστό collision domain.",
+            "L3 (multilayer) switch: κάνει switching και routing (SVIs, routed ports) σε hardware.",
+            "Το switch δεν χωρίζει broadcast domains. Αυτό το κάνουν τα VLANs ή οι routers."
+          ]
+        },
+        {
+          "title": "Next-gen Firewalls & IPS",
+          "points": [
+            "Firewall: ελέγχει την κίνηση μεταξύ ζωνών ασφαλείας (inside, outside, DMZ) με πολιτικές. Είναι stateful.",
+            "NGFW (π.χ. Cisco Secure Firewall): έλεγχος εφαρμογών (AVC), URL filtering, ενσωματωμένο IPS, AMP/malware.",
+            "IPS: inline εντοπισμός και αποκλεισμός επιθέσεων με υπογραφές. Το IDS μόνο παρακολουθεί (εκτός ροής, promiscuous).",
+            "NGIPS: IPS με επίγνωση του πλαισίου (context, contextual awareness) του δικτύου."
+          ]
+        },
+        {
+          "title": "Access Points & WLC",
+          "points": [
+            "Access Point (AP): γέφυρα μεταξύ ασύρματων (802.11) και ενσύρματων (802.3) πελατών.",
+            "Autonomous AP: ρυθμίζεται μεμονωμένα.",
+            "Lightweight AP (LAP): ελέγχεται κεντρικά από WLC μέσω CAPWAP (split-MAC).",
+            "WLC: κεντρική διαχείριση RF, ασφάλειας, roaming και QoS για πολλά APs."
+          ]
+        },
+        {
+          "title": "Endpoints, Servers & PoE",
+          "points": [
+            "Endpoints: PCs, κινητά, εκτυπωτές, IP τηλέφωνα, IoT. Είναι η πηγή και ο προορισμός της κίνησης.",
+            "Servers: παρέχουν υπηρεσίες (web, DNS, DHCP, file) σε clients.",
+            "PoE (Power over Ethernet): ρεύμα μέσω καλωδίου Ethernet σε APs, IP phones, κάμερες.",
+            "Πρότυπα: 802.3af (PoE, 15.4W), 802.3at (PoE+, 30W), 802.3bt (UPoE/PoE++, 60-90W).",
+            "PSE = η συσκευή που δίνει ρεύμα (switch). PD = η συσκευή που τροφοδοτείται."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "topologies",
+      "title": "Αρχιτεκτονικές & τοπολογίες",
+      "cards": [
+        {
+          "title": "Three-tier & Two-tier (Collapsed core)",
+          "points": [
+            "Access layer: σύνδεση endpoints, PoE, port security, VLANs.",
+            "Distribution layer: συγκέντρωση των access switches, πολιτικές, όριο L2/L3.",
+            "Core layer: γρήγορη μεταφορά (backbone) μεταξύ των distribution blocks, υψηλή διαθεσιμότητα.",
+            "Two-tier (collapsed core): core και distribution ενώνονται σε ένα επίπεδο. Ιδανικό για μικρότερα sites."
+          ]
+        },
+        {
+          "title": "Spine-Leaf",
+          "points": [
+            "Αρχιτεκτονική data center για πολλή east-west κίνηση (server-to-server).",
+            "Κάθε leaf συνδέεται με κάθε spine. Τα leaves δεν συνδέονται μεταξύ τους, ούτε τα spines.",
+            "Servers και άλλες συσκευές συνδέονται μόνο σε leaf switches.",
+            "Προβλέψιμη καθυστέρηση: κάθε ζεύγος servers απέχει το πολύ leaf-spine-leaf."
+          ]
+        },
+        {
+          "title": "WAN, SOHO, On-prem & Cloud",
+          "points": [
+            "WAN: συνδέει απομακρυσμένα sites (MPLS, Metro Ethernet, Internet VPN, SD-WAN).",
+            "SOHO: μικρό γραφείο/σπίτι. Συχνά μία συσκευή κάνει router, switch, AP και firewall.",
+            "On-premises: ο εξοπλισμός είναι στις εγκαταστάσεις του οργανισμού.",
+            "Cloud: IaaS, PaaS, SaaS. Public, private, hybrid. Χαρακτηριστικά κατά NIST: on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service."
+          ]
+        },
+        {
+          "title": "Φυσικές τοπολογίες",
+          "points": [
+            "Star: όλοι σε κεντρική συσκευή. Είναι η συνηθισμένη στο Ethernet LAN.",
+            "Full mesh: όλοι με όλους. Μέγιστη redundancy, κόστος n(n-1)/2 συνδέσεων.",
+            "Partial mesh: μερικές μόνο εφεδρικές συνδέσεις.",
+            "Point-to-point: δύο συσκευές, π.χ. σειριακή σύνδεση WAN."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cabling",
+      "title": "Καλωδίωση & interfaces",
+      "cards": [
+        {
+          "title": "Χαλκός (UTP)",
+          "points": [
+            "Ethernet χαλκού: μέγιστο μήκος 100 m.",
+            "10BASE-T, 100BASE-T (Fast Ethernet, Cat5), 1000BASE-T (Gigabit, Cat5e/6), 10GBASE-T (Cat6a).",
+            "Straight-through: για διαφορετικές συσκευές (PC-switch, router-switch).",
+            "Crossover: για ίδιου τύπου συσκευές (switch-switch, PC-PC, router-PC). Σήμερα το Auto-MDIX το κάνει αυτόματα.",
+            "10/100 χρησιμοποιεί τα ζεύγη 1,2 και 3,6. Το 1000BASE-T χρησιμοποιεί και τα 4 ζεύγη."
+          ]
+        },
+        {
+          "title": "Οπτική ίνα",
+          "points": [
+            "Single-mode (SMF): μικρός πυρήνας (~9 µm), laser, μεγάλες αποστάσεις (km), πιο ακριβά transceivers.",
+            "Multimode (MMF): μεγαλύτερος πυρήνας (50/62.5 µm), LED/VCSEL, μικρότερες αποστάσεις (έως εκατοντάδες m), φθηνότερα.",
+            "Πλεονεκτήματα: απόσταση, ανοσία σε EMI, ασφάλεια.",
+            "Transceivers: SFP (1G), SFP+ (10G), QSFP (40/100G)."
+          ]
+        },
+        {
+          "title": "Speed, Duplex & Autonegotiation",
+          "points": [
+            "Half duplex: εναλλάξ αποστολή/λήψη, CSMA/CD, πιθανές συγκρούσεις (hubs).",
+            "Full duplex: ταυτόχρονα αποστολή και λήψη, χωρίς συγκρούσεις.",
+            "Αν η μία πλευρά έχει autoneg και η άλλη όχι: η ταχύτητα ανιχνεύεται. Το duplex γίνεται half για 10/100 Mbps και full για 1000 Mbps.",
+            "Duplex mismatch: late collisions στην half πλευρά, CRC/runts στην full, αργό δίκτυο."
+          ],
+          "code": "interface g0/1\n speed 1000\n duplex full\n description Uplink"
+        },
+        {
+          "title": "Προβλήματα interface (show interfaces)",
+          "points": [
+            "Runts: frames < 64 bytes. Giants: frames > 1518 bytes.",
+            "CRC: λάθος checksum. Συνήθως κακό καλώδιο, EMI ή duplex mismatch.",
+            "Collisions / late collisions: σχεδόν πάντα duplex mismatch.",
+            "Input/output errors: συνολικά σφάλματα.",
+            "Κατάσταση: 'up/up' λειτουργεί. 'administratively down' σημαίνει shutdown. 'down/down' σημαίνει πρόβλημα καλωδίου ή L1. 'up/down' σημαίνει πρόβλημα L2 (encapsulation, keepalives)."
+          ],
+          "code": "R1# show interfaces g0/0\nGigabitEthernet0/0 is up, line protocol is up\n  ... 0 runts, 0 giants\n  12 input errors, 12 CRC\n  0 collisions, 0 late collision"
+        }
+      ]
+    },
+    {
+      "id": "tcpudp",
+      "title": "TCP vs UDP",
+      "cards": [
+        {
+          "title": "TCP",
+          "points": [
+            "Connection-oriented: three-way handshake SYN, SYN-ACK, ACK.",
+            "Αξιόπιστο: sequence numbers, acknowledgments, επαναμετάδοση.",
+            "Flow control με windowing (sliding window).",
+            "Τερματισμός με FIN/ACK (4 βήματα) ή RST.",
+            "Header 20-60 bytes. Για web, email, file transfer, SSH."
+          ]
+        },
+        {
+          "title": "UDP",
+          "points": [
+            "Connectionless, χωρίς επιβεβαιώσεις και χωρίς επαναμετάδοση.",
+            "Header μόνο 8 bytes: source port, destination port, length, checksum.",
+            "Μικρή καθυστέρηση. Ιδανικό για voice/video, DNS queries, DHCP, SNMP, TFTP, syslog.",
+            "Η αξιοπιστία, αν χρειαστεί, μένει στην εφαρμογή."
+          ]
+        },
+        {
+          "title": "Γνωστά ports",
+          "points": [
+            "TCP: FTP 20/21, SSH 22, Telnet 23, SMTP 25, HTTP 80, POP3 110, IMAP 143, HTTPS 443, RDP 3389.",
+            "UDP: DHCP 67/68, TFTP 69, NTP 123, SNMP 161/162, Syslog 514.",
+            "DNS: UDP 53 για queries, TCP 53 για zone transfers και μεγάλες απαντήσεις.",
+            "Well-known 0-1023, registered 1024-49151, dynamic/ephemeral 49152-65535."
+          ],
+          "tip": "Τα ports εμφανίζονται συχνά σε ερωτήσεις ACL. Απομνημόνευσε τουλάχιστον 22, 23, 53, 67/68, 69, 80, 123, 161, 443, 514."
+        }
+      ]
+    },
+    {
+      "id": "ipv4",
+      "title": "IPv4 διευθυνσιοδότηση & Subnetting",
+      "cards": [
+        {
+          "title": "Βασικά IPv4",
+          "points": [
+            "32 bits, 4 octets σε dotted decimal (π.χ. 192.168.10.1).",
+            "Network part + host part. Ο διαχωρισμός ορίζεται από τη μάσκα (π.χ. /24 = 255.255.255.0).",
+            "Network address: όλα τα host bits = 0. Broadcast: όλα τα host bits = 1.",
+            "Χρησιμοποιήσιμοι hosts = 2^h - 2 (h = host bits).",
+            "Classful (ιστορικά): A 1-126 (/8), B 128-191 (/16), C 192-223 (/24), D 224-239 multicast, E 240-255. Το 127 είναι loopback."
+          ]
+        },
+        {
+          "title": "Ιδιωτικές & ειδικές διευθύνσεις",
+          "points": [
+            "RFC 1918: 10.0.0.0/8, 172.16.0.0/12 (172.16-172.31), 192.168.0.0/16.",
+            "Δεν δρομολογούνται στο Internet. Χρειάζονται NAT.",
+            "127.0.0.0/8: loopback. 169.254.0.0/16: APIPA (link-local, όταν αποτύχει το DHCP).",
+            "0.0.0.0/0: default route. 255.255.255.255: limited broadcast."
+          ]
+        },
+        {
+          "title": "Πίνακας μασκών",
+          "points": [
+            "/25 = .128 → 126 hosts, block 128",
+            "/26 = .192 → 62 hosts, block 64",
+            "/27 = .224 → 30 hosts, block 32",
+            "/28 = .240 → 14 hosts, block 16",
+            "/29 = .248 → 6 hosts, block 8",
+            "/30 = .252 → 2 hosts, block 4 (point-to-point links)",
+            "/31 → 2 διευθύνσεις χωρίς network/broadcast, για P2P (RFC 3021). /32 → host route."
+          ],
+          "tip": "Block size = 256 - τιμή μάσκας στο «ενδιαφέρον» octet."
+        },
+        {
+          "title": "Μέθοδος subnetting",
+          "points": [
+            "1. Βρες το «ενδιαφέρον» octet (εκεί που η μάσκα δεν είναι 255 ή 0).",
+            "2. Block size = 256 - μάσκα σε εκείνο το octet.",
+            "3. Network = το μεγαλύτερο πολλαπλάσιο του block που είναι ≤ της τιμής του host.",
+            "4. Broadcast = επόμενο network - 1.",
+            "5. Hosts: από network+1 έως broadcast-1."
+          ],
+          "code": "Παράδειγμα: 172.16.45.77/27\nμάσκα .224 → block 32 στο 4ο octet\nπολλαπλάσια: 0,32,64,96 → 77 ανήκει στο 64\nNetwork:   172.16.45.64\nBroadcast: 172.16.45.95\nHosts:     .65 - .94 (30 hosts)"
+        },
+        {
+          "title": "VLSM",
+          "points": [
+            "Variable Length Subnet Masks: διαφορετικό μέγεθος subnet για κάθε ανάγκη.",
+            "Ξεκίνα από το μεγαλύτερο subnet και προχώρα προς το μικρότερο, ώστε να μην υπάρχουν επικαλύψεις.",
+            "Τα point-to-point links παίρνουν /30 ή /31."
+          ],
+          "code": "192.168.1.0/24 για LAN A=100, LAN B=50, LAN C=20, 2 WAN links\nA: 192.168.1.0/25   (.1-.126)\nB: 192.168.1.128/26 (.129-.190)\nC: 192.168.1.192/27 (.193-.222)\nWAN1: 192.168.1.224/30\nWAN2: 192.168.1.228/30"
+        }
+      ]
+    },
+    {
+      "id": "ipv6",
+      "title": "IPv6",
+      "cards": [
+        {
+          "title": "Μορφή & συντόμευση",
+          "points": [
+            "128 bits, 8 hextets των 16 bits σε hex, χωρισμένα με ':'.",
+            "Κανόνας 1: αφαιρούνται τα αρχικά μηδενικά κάθε hextet (0db8 → db8).",
+            "Κανόνας 2: μία φορά μόνο, συνεχόμενα hextets μηδενικών → '::'.",
+            "Συνήθως /64: 64 bits prefix + 64 bits interface ID."
+          ],
+          "code": "2001:0db8:0000:0000:0a00:0000:0000:0001\n= 2001:db8::a00:0:0:1\n(το :: μπαίνει στη μεγαλύτερη σειρά μηδενικών)"
+        },
+        {
+          "title": "Τύποι διευθύνσεων IPv6",
+          "points": [
+            "Global Unicast (GUA): 2000::/3, δρομολογείται στο Internet.",
+            "Unique Local (ULA): FC00::/7 (στην πράξη FD00::/8). Ιδιωτικές, αντίστοιχες του RFC 1918.",
+            "Link-Local: FE80::/10. Υπάρχει πάντα σε κάθε IPv6 interface και δεν δρομολογείται. Χρησιμοποιείται ως next-hop από τα routing protocols.",
+            "Multicast: FF00::/8 (FF02::1 all nodes, FF02::2 all routers, FF02::5 OSPF, FF02::1:FFxx:xxxx solicited-node).",
+            "Anycast: ίδια διεύθυνση σε πολλές συσκευές. Απαντά η πλησιέστερη.",
+            "Loopback ::1/128, unspecified ::/128. Στο IPv6 δεν υπάρχει broadcast."
+          ]
+        },
+        {
+          "title": "EUI-64, SLAAC & ρύθμιση",
+          "points": [
+            "Modified EUI-64: η MAC (48 bits) χωρίζεται στη μέση, μπαίνει FFFE στη μέση και αντιστρέφεται το 7ο bit (U/L).",
+            "SLAAC: ο host παίρνει το prefix από Router Advertisement (RA) και φτιάχνει μόνος του το interface ID.",
+            "NDP (ICMPv6) αντικαθιστά το ARP: Neighbor Solicitation/Advertisement (NS/NA), Router Solicitation/Advertisement (RS/RA).",
+            "DAD: Duplicate Address Detection πριν χρησιμοποιηθεί μια διεύθυνση.",
+            "Stateful DHCPv6: ο server δίνει τη διεύθυνση. Stateless DHCPv6: SLAAC + DNS από DHCPv6."
+          ],
+          "code": "MAC 00:1A:2B:3C:4D:5E\n→ 001A:2BFF:FE3C:4D5E\n→ 7ο bit: 00 → 02\n→ 021A:2BFF:FE3C:4D5E\n\nR1(config)# ipv6 unicast-routing\nR1(config-if)# ipv6 address 2001:db8:1:1::/64 eui-64"
+        }
+      ]
+    },
+    {
+      "id": "hostip",
+      "title": "IP ρυθμίσεις σε λειτουργικά",
+      "cards": [
+        {
+          "title": "Έλεγχος παραμέτρων IP στον client",
+          "points": [
+            "Windows: ipconfig /all (IP, μάσκα, gateway, DNS, MAC, DHCP lease).",
+            "macOS: ifconfig ή System Settings → Network. Linux: ip addr, ip route.",
+            "Ένας host χρειάζεται τέσσερα στοιχεία: IP, μάσκα, default gateway, DNS server.",
+            "169.254.x.x σημαίνει ότι το DHCP απέτυχε (APIPA)."
+          ],
+          "code": "C:\\> ipconfig /all\nC:\\> ipconfig /release\nC:\\> ipconfig /renew\nC:\\> ping 8.8.8.8\nC:\\> tracert 8.8.8.8\nC:\\> nslookup cisco.com\nC:\\> arp -a"
+        },
+        {
+          "title": "Συνήθη λάθη ρύθμισης",
+          "points": [
+            "Λάθος gateway: επικοινωνία μόνο μέσα στο ίδιο subnet.",
+            "Λάθος μάσκα: ο host νομίζει ότι απομακρυσμένοι hosts είναι τοπικοί, ή αντίστροφα.",
+            "Λάθος DNS: λειτουργεί το ping σε IP αλλά όχι σε ονόματα.",
+            "Διπλή IP: προειδοποίηση IP conflict, διακοπτόμενη σύνδεση."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wireless",
+      "title": "Αρχές ασύρματων δικτύων",
+      "cards": [
+        {
+          "title": "Ζώνες & κανάλια",
+          "points": [
+            "2.4 GHz: μεγαλύτερη εμβέλεια, περισσότερες παρεμβολές. Μη επικαλυπτόμενα κανάλια: 1, 6, 11.",
+            "5 GHz: πολλά μη επικαλυπτόμενα κανάλια, μεγαλύτερες ταχύτητες, μικρότερη εμβέλεια.",
+            "6 GHz: Wi-Fi 6E/7, πολύ περισσότερα κανάλια.",
+            "Πρότυπα: 802.11b/g (2.4), a (5), n/Wi-Fi 4 (2.4/5), ac/Wi-Fi 5 (5), ax/Wi-Fi 6 (2.4/5/6), be/Wi-Fi 7."
+          ]
+        },
+        {
+          "title": "SSID, BSS & RF",
+          "points": [
+            "SSID: το όνομα του ασύρματου δικτύου. BSSID: η MAC του radio του AP.",
+            "BSS: ένα AP με τους clients του. ESS: πολλά APs με το ίδιο SSID για roaming.",
+            "IBSS: ad hoc, χωρίς AP.",
+            "Παρεμβολές RF: φούρνοι μικροκυμάτων, Bluetooth, γειτονικά APs στο ίδιο κανάλι. Τα σήματα εξασθενούν σε τοίχους και μέταλλο.",
+            "Το Wi-Fi είναι half duplex και χρησιμοποιεί CSMA/CA."
+          ]
+        },
+        {
+          "title": "Κρυπτογράφηση & πιστοποίηση",
+          "points": [
+            "WEP: σπασμένο, δεν χρησιμοποιείται.",
+            "WPA: TKIP. WPA2: AES-CCMP. WPA3: AES-GCMP και SAE αντί για PSK.",
+            "Personal mode: κοινό pre-shared key (PSK / SAE).",
+            "Enterprise mode: 802.1X με RADIUS server και EAP (ξεχωριστά credentials ανά χρήστη)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virtualization",
+      "title": "Virtualization",
+      "cards": [
+        {
+          "title": "Virtual Machines & Containers",
+          "points": [
+            "VM: πλήρες εικονικό μηχάνημα με δικό του OS, πάνω σε hypervisor.",
+            "Type 1 hypervisor (bare-metal): ESXi, Hyper-V, KVM. Type 2 (hosted): VirtualBox, VMware Workstation.",
+            "Virtual switch (vSwitch): συνδέει τις vNICs των VMs με το φυσικό δίκτυο, υποστηρίζει VLANs.",
+            "Containers: μοιράζονται τον kernel του host. Είναι ελαφρύτερα και ξεκινούν γρήγορα (Docker, Kubernetes)."
+          ]
+        },
+        {
+          "title": "VRF",
+          "points": [
+            "Virtual Routing and Forwarding: πολλά ανεξάρτητα routing tables στον ίδιο router.",
+            "Κάθε interface ανήκει σε ένα VRF. Επιτρέπονται επικαλυπτόμενες διευθύνσεις σε διαφορετικά VRFs.",
+            "Χρησιμοποιείται από service providers (MPLS VPN) και για διαχωρισμό κίνησης (π.χ. management)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "switching",
+      "title": "Λειτουργία switch",
+      "cards": [
+        {
+          "title": "MAC learning & forwarding",
+          "points": [
+            "Learning: το switch καταγράφει τη source MAC κάθε frame και τη θύρα από την οποία ήρθε.",
+            "Forwarding: αν η destination MAC υπάρχει στον πίνακα, το frame στέλνεται μόνο στη θύρα της.",
+            "Flooding: unknown unicast, broadcast και multicast στέλνονται σε όλες τις θύρες του VLAN εκτός από αυτή που ήρθαν.",
+            "Filtering: αν ο προορισμός βρίσκεται στην ίδια θύρα με την πηγή, το frame απορρίπτεται.",
+            "Aging: οι δυναμικές εγγραφές διαγράφονται μετά από 300 s αδράνειας (default)."
+          ],
+          "code": "SW1# show mac address-table\nVlan  Mac Address     Type     Ports\n10    0050.7966.6800  DYNAMIC  Gi0/1\n10    0050.7966.6801  DYNAMIC  Gi0/2"
+        },
+        {
+          "title": "Ethernet frame & ARP",
+          "points": [
+            "Frame: Preamble/SFD, Destination MAC, Source MAC, Type/Length, Data (46-1500), FCS.",
+            "MAC: 48 bits. Τα πρώτα 24 bits είναι το OUI του κατασκευαστή.",
+            "ARP: βρίσκει τη MAC από μια γνωστή IP. Το request είναι broadcast (FFFF.FFFF.FFFF), το reply unicast.",
+            "Για απομακρυσμένο προορισμό, ο host κάνει ARP για τη MAC του default gateway."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "id": "access",
+  "title": "Πρόσβαση στο δίκτυο",
+  "icon": "lan",
+  "weight": 20,
+  "description": "Network Access: VLANs, trunking, CDP/LLDP, EtherChannel, Spanning Tree, ασύρματες αρχιτεκτονικές, WLC και τρόποι διαχείρισης.",
+  "topics": [
+    {
+      "id": "vlans",
+      "title": "VLANs",
+      "cards": [
+        {
+          "title": "Τι είναι το VLAN",
+          "points": [
+            "Λογικός διαχωρισμός ενός switch σε πολλά broadcast domains.",
+            "Οφέλη: ασφάλεια, λιγότερα broadcasts, ευελιξία (ομαδοποίηση ανά τμήμα και όχι ανά θέση).",
+            "VLAN 1: default. Όλες οι θύρες ανήκουν αρχικά σε αυτό.",
+            "Normal range 1-1005, extended range 1006-4094.",
+            "Για επικοινωνία μεταξύ VLANs χρειάζεται L3 (router ή L3 switch)."
+          ]
+        },
+        {
+          "title": "Ρύθμιση access θυρών",
+          "points": [
+            "Access port: ανήκει σε ένα data VLAN. Τα frames δεν φέρουν tag.",
+            "Voice VLAN: ξεχωριστό VLAN για IP phone στην ίδια θύρα (το phone στέλνει tagged, το PC untagged).",
+            "Αν το VLAN δεν υπάρχει, το switch το δημιουργεί με το switchport access vlan."
+          ],
+          "code": "SW1(config)# vlan 10\nSW1(config-vlan)# name SALES\nSW1(config)# interface range g0/1 - 10\nSW1(config-if-range)# switchport mode access\nSW1(config-if-range)# switchport access vlan 10\nSW1(config-if-range)# switchport voice vlan 99\n\nSW1# show vlan brief"
+        },
+        {
+          "title": "Inter-VLAN routing",
+          "points": [
+            "Router-on-a-stick: ένα trunk προς router με subinterfaces, ένα ανά VLAN (encapsulation dot1q).",
+            "L3 switch: SVI (interface vlan X) ανά VLAN και ip routing.",
+            "Η IP του subinterface ή του SVI είναι το default gateway των hosts του VLAN.",
+            "Routed port σε L3 switch: no switchport."
+          ],
+          "code": "R1(config)# interface g0/0.10\nR1(config-subif)# encapsulation dot1Q 10\nR1(config-subif)# ip address 192.168.10.1 255.255.255.0\n\nSW1(config)# ip routing\nSW1(config)# interface vlan 10\nSW1(config-if)# ip address 192.168.10.1 255.255.255.0"
+        }
+      ]
+    },
+    {
+      "id": "trunking",
+      "title": "Trunking (802.1Q) & DTP",
+      "cards": [
+        {
+          "title": "802.1Q",
+          "points": [
+            "Ο trunk μεταφέρει πολλά VLANs σε μία σύνδεση.",
+            "Το 802.1Q προσθέτει tag 4 bytes (TPID 0x8100, PCP 3 bits για CoS, DEI, VLAN ID 12 bits).",
+            "Native VLAN: η κίνησή του περνά χωρίς tag (default VLAN 1). Πρέπει να ταιριάζει και στις δύο άκρες.",
+            "Native VLAN mismatch: διαρροή κίνησης μεταξύ VLANs και μηνύματα CDP.",
+            "Βέλτιστη πρακτική: native VLAN σε αχρησιμοποίητο VLAN, και περιορισμός των allowed VLANs."
+          ],
+          "code": "SW1(config)# interface g0/24\nSW1(config-if)# switchport trunk encapsulation dot1q\nSW1(config-if)# switchport mode trunk\nSW1(config-if)# switchport trunk native vlan 999\nSW1(config-if)# switchport trunk allowed vlan 10,20,30\n\nSW1# show interfaces trunk"
+        },
+        {
+          "title": "DTP",
+          "points": [
+            "Dynamic Trunking Protocol (Cisco): διαπραγματεύεται αυτόματα αν η θύρα θα γίνει trunk.",
+            "dynamic auto + dynamic auto → access.",
+            "dynamic desirable + auto ή desirable → trunk.",
+            "trunk + auto/desirable → trunk. Το access με trunk δίνει πρόβλημα (mismatch).",
+            "Ασφάλεια: απενεργοποίησε το DTP με switchport nonegotiate ή με στατικό mode access."
+          ],
+          "tip": "Τα πιο πρόσφατα Cisco switches έχουν default dynamic auto. Δύο τέτοια switches ΔΕΝ σχηματίζουν trunk."
+        },
+        {
+          "title": "VTP (σύντομα)",
+          "points": [
+            "VLAN Trunking Protocol: διαδίδει τη βάση VLAN μέσω trunks.",
+            "Modes: server, client, transparent (δεν συμμετέχει, προωθεί μόνο), off.",
+            "Κίνδυνος: ένας switch με υψηλότερο revision number μπορεί να σβήσει VLANs σε όλο το domain.",
+            "Πολλοί οργανισμοί το έχουν σε transparent/off."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "discovery",
+      "title": "CDP & LLDP",
+      "cards": [
+        {
+          "title": "CDP",
+          "points": [
+            "Cisco Discovery Protocol (ιδιοταγές, L2). Ενεργό εξ ορισμού.",
+            "Ανακαλύπτει τους άμεσα συνδεδεμένους γείτονες Cisco: hostname, platform, interfaces, IP, IOS.",
+            "Timers: αποστολή κάθε 60 s, holdtime 180 s.",
+            "Συστήνεται να απενεργοποιείται σε θύρες προς μη αξιόπιστα δίκτυα."
+          ],
+          "code": "R1# show cdp neighbors\nR1# show cdp neighbors detail\nR1(config)# no cdp run\nR1(config-if)# no cdp enable"
+        },
+        {
+          "title": "LLDP",
+          "points": [
+            "Link Layer Discovery Protocol: ανοιχτό πρότυπο IEEE 802.1AB, για συσκευές πολλών κατασκευαστών.",
+            "Συνήθως απενεργοποιημένο στις Cisco συσκευές εξ ορισμού.",
+            "Timers: αποστολή κάθε 30 s, holdtime 120 s, reinit 2 s.",
+            "Σε κάθε interface ρυθμίζεται χωριστά η αποστολή και η λήψη (transmit/receive)."
+          ],
+          "code": "R1(config)# lldp run\nR1(config-if)# lldp transmit\nR1(config-if)# lldp receive\nR1# show lldp neighbors detail"
+        }
+      ]
+    },
+    {
+      "id": "etherchannel",
+      "title": "EtherChannel",
+      "cards": [
+        {
+          "title": "Τι είναι το EtherChannel",
+          "points": [
+            "Ενώνει 2-8 φυσικές συνδέσεις σε μία λογική (Port-channel).",
+            "Περισσότερο bandwidth και redundancy. Το STP το βλέπει ως μία σύνδεση και δεν μπλοκάρει τα μέλη.",
+            "Load balancing ανά ροή (MAC, IP ή ports), όχι ανά πακέτο.",
+            "Όλα τα μέλη πρέπει να έχουν ίδια speed, duplex, mode (access/trunk), VLANs και native VLAN."
+          ]
+        },
+        {
+          "title": "LACP, PAgP & static",
+          "points": [
+            "LACP (IEEE 802.3ad/802.1AX): active / passive. active+active και active+passive σχηματίζουν channel.",
+            "PAgP (Cisco): desirable / auto. desirable+desirable και desirable+auto σχηματίζουν channel.",
+            "Static: mode on και στις δύο πλευρές, χωρίς διαπραγμάτευση.",
+            "passive+passive ή auto+auto δεν σχηματίζουν channel."
+          ],
+          "code": "SW1(config)# interface range g0/1 - 2\nSW1(config-if-range)# channel-group 1 mode active\nSW1(config)# interface port-channel 1\nSW1(config-if)# switchport mode trunk\n\nSW1# show etherchannel summary"
+        },
+        {
+          "title": "L3 EtherChannel",
+          "points": [
+            "Σε L3 switches το port-channel μπορεί να είναι routed (no switchport) με διεύθυνση IP.",
+            "Στο show etherchannel summary: (SU) = Layer2 in use, (RU) = Layer3 in use, P = bundled, s = suspended, D = down."
+          ],
+          "code": "SW1(config)# interface range g0/1 - 2\nSW1(config-if-range)# no switchport\nSW1(config-if-range)# channel-group 2 mode active\nSW1(config)# interface port-channel 2\nSW1(config-if)# ip address 10.0.0.1 255.255.255.252"
+        }
+      ]
+    },
+    {
+      "id": "stp",
+      "title": "Spanning Tree (STP/RSTP)",
+      "cards": [
+        {
+          "title": "Γιατί STP",
+          "points": [
+            "Οι εφεδρικές L2 συνδέσεις δημιουργούν loops. Τα Ethernet frames δεν έχουν TTL.",
+            "Χωρίς STP: broadcast storms, αστάθεια MAC table, διπλά frames.",
+            "Το STP (802.1D) μπλοκάρει θύρες ώστε να μείνει μία loop-free τοπολογία δέντρου.",
+            "Οι switches ανταλλάσσουν BPDUs κάθε 2 s (hello)."
+          ]
+        },
+        {
+          "title": "Εκλογή Root Bridge & ρόλοι",
+          "points": [
+            "Bridge ID = priority (default 32768 + VLAN ID, extended system ID) + MAC.",
+            "Root bridge: ο switch με το μικρότερο Bridge ID. Σε ισοπαλία priority κερδίζει η μικρότερη MAC.",
+            "Root port: η θύρα με το μικρότερο κόστος προς το root (μία ανά non-root switch).",
+            "Designated port: μία ανά segment. Όλες οι θύρες του root είναι designated.",
+            "Οι υπόλοιπες θύρες γίνονται non-designated / blocking (STP) ή alternate/backup (RSTP).",
+            "Ισοπαλίες για το root port: χαμηλότερο κόστος → χαμηλότερο neighbor BID → χαμηλότερο neighbor port priority → χαμηλότερο neighbor port number."
+          ]
+        },
+        {
+          "title": "Port cost & states",
+          "points": [
+            "Κόστη (short): 10 Mbps = 100, 100 Mbps = 19, 1 Gbps = 4, 10 Gbps = 2.",
+            "STP states: Blocking (20 s max age) → Listening (15 s) → Learning (15 s) → Forwarding. Disabled όταν η θύρα είναι shutdown.",
+            "RSTP (802.1w) states: Discarding, Learning, Forwarding. Συγκλίνει σε λίγα δευτερόλεπτα.",
+            "RSTP ρόλοι: Root, Designated, Alternate (εφεδρικό root port), Backup.",
+            "Cisco: PVST+ (ένα δέντρο ανά VLAN), Rapid PVST+ (RSTP ανά VLAN)."
+          ]
+        },
+        {
+          "title": "Ρύθμιση & βελτιώσεις",
+          "points": [
+            "PortFast: η access θύρα περνά αμέσως σε forwarding. Μόνο προς endpoints.",
+            "BPDU Guard: αν η PortFast θύρα λάβει BPDU, μπαίνει σε err-disabled.",
+            "Root Guard: εμποδίζει μια θύρα να γίνει root port (προστασία από ξένο root).",
+            "Loop Guard: προστασία από μονόδρομες αποτυχίες συνδέσμων."
+          ],
+          "code": "SW1(config)# spanning-tree mode rapid-pvst\nSW1(config)# spanning-tree vlan 10 root primary\nSW1(config)# spanning-tree vlan 10 priority 4096\nSW1(config-if)# spanning-tree portfast\nSW1(config-if)# spanning-tree bpduguard enable\nSW1(config)# spanning-tree portfast default\n\nSW1# show spanning-tree vlan 10"
+        }
+      ]
+    },
+    {
+      "id": "wlan-arch",
+      "title": "Ασύρματες αρχιτεκτονικές & WLC",
+      "cards": [
+        {
+          "title": "Μοντέλα ανάπτυξης",
+          "points": [
+            "Autonomous APs: κάθε AP ρυθμίζεται χωριστά. Κατάλληλο για λίγα APs.",
+            "Cloud-based (π.χ. Cisco Meraki): διαχείριση από το cloud. Η κίνηση δεδομένων μένει τοπικά.",
+            "Split-MAC με WLC: τα real-time (beacons, ACKs) τα κάνει το LAP, τα υπόλοιπα (auth, roaming, RF) ο WLC.",
+            "CAPWAP: tunnel μεταξύ LAP και WLC. Control UDP 5246 (κρυπτογραφημένο DTLS), data UDP 5247.",
+            "WLC deployments: unified (on-prem appliance), cloud, embedded (σε switch), Mobility Express (σε AP)."
+          ]
+        },
+        {
+          "title": "AP modes",
+          "points": [
+            "Local: default. Εξυπηρετεί clients και τούνελάρει την κίνηση στον WLC.",
+            "FlexConnect: σε απομακρυσμένα sites. Μπορεί να κάνει local switching και συνεχίζει αν χαθεί ο WLC.",
+            "Monitor: μόνο σάρωση για rogues/IDS, δεν εξυπηρετεί clients.",
+            "Sniffer: καταγράφει 802.11 κίνηση για ανάλυση (π.χ. Wireshark).",
+            "Rogue detector, SE-Connect (spectrum analysis), Bridge/Mesh."
+          ]
+        },
+        {
+          "title": "Φυσική σύνδεση WLC & APs",
+          "points": [
+            "Ports WLC: service port (out-of-band management), distribution system ports (κίνηση, συνήθως trunk), console, redundancy port.",
+            "LAG στον WLC: όλες οι distribution ports σε ένα bundle. Στον switch χρειάζεται EtherChannel mode on (ο WLC δεν μιλά LACP/PAgP).",
+            "Interfaces WLC: management, dynamic (ένα ανά VLAN/WLAN), virtual (για DHCP relay/web auth), service-port.",
+            "Lightweight AP: access port στον switch (στο mode local). Autonomous AP ή FlexConnect με πολλά VLANs: trunk."
+          ]
+        },
+        {
+          "title": "Πρόσβαση διαχείρισης",
+          "points": [
+            "Console: τοπική, out-of-band.",
+            "Telnet (TCP 23): μη κρυπτογραφημένο, να αποφεύγεται.",
+            "SSH (TCP 22): κρυπτογραφημένο CLI.",
+            "HTTP/HTTPS: GUI. Προτιμάται HTTPS.",
+            "AAA: TACACS+ (TCP 49, κρυπτογραφεί όλο το payload, κατάλληλο για device admin) και RADIUS (UDP 1812/1813, κρυπτογραφεί μόνο τον κωδικό, κατάλληλο για network access)."
+          ]
+        },
+        {
+          "title": "Δημιουργία WLAN στο GUI του WLC",
+          "points": [
+            "1. Δημιουργία dynamic interface (VLAN, IP, gateway, DHCP server).",
+            "2. WLANs → Create New: profile name, SSID, ID.",
+            "3. General: ενεργοποίηση, σύνδεση με το interface/VLAN.",
+            "4. Security → Layer 2: WPA2/WPA3, AES, Auth Key Mgmt PSK (με passphrase) ή 802.1X (με RADIUS).",
+            "5. QoS: Platinum (voice), Gold (video), Silver (best effort), Bronze (background).",
+            "6. Advanced: π.χ. FlexConnect local switching, session timeout."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "id": "services",
+  "title": "Υπηρεσίες IP",
+  "icon": "dns",
+  "weight": 10,
+  "description": "IP Services: NAT/PAT, NTP, DHCP, DNS, SNMP, Syslog, QoS, SSH, TFTP/FTP.",
+  "topics": [
+    {
+      "id": "nat",
+      "title": "NAT & PAT",
+      "cards": [
+        {
+          "title": "Ορολογία NAT",
+          "points": [
+            "Inside local: η ιδιωτική IP του host στο εσωτερικό (π.χ. 192.168.1.10).",
+            "Inside global: η δημόσια IP με την οποία φαίνεται ο host έξω (π.χ. 203.0.113.5).",
+            "Outside global: η πραγματική IP του εξωτερικού προορισμού.",
+            "Outside local: η IP του εξωτερικού host όπως φαίνεται από μέσα. Συνήθως ίδια με την outside global.",
+            "ip nat inside / ip nat outside στα αντίστοιχα interfaces."
+          ]
+        },
+        {
+          "title": "Static NAT",
+          "points": [
+            "Αντιστοίχιση ένα-προς-ένα, μόνιμη.",
+            "Επιτρέπει σε εξωτερικούς χρήστες να φτάνουν σε εσωτερικό server."
+          ],
+          "code": "R1(config)# ip nat inside source static 192.168.1.10 203.0.113.10\nR1(config)# interface g0/0\nR1(config-if)# ip nat inside\nR1(config)# interface g0/1\nR1(config-if)# ip nat outside"
+        },
+        {
+          "title": "Dynamic NAT (pool)",
+          "points": [
+            "Οι εσωτερικές διευθύνσεις παίρνουν προσωρινά δημόσιες από ένα pool.",
+            "Ένα ACL ορίζει ποιοι εσωτερικοί hosts μεταφράζονται.",
+            "Αν εξαντληθεί το pool, οι νέες συνδέσεις αποτυγχάνουν."
+          ],
+          "code": "R1(config)# access-list 1 permit 192.168.1.0 0.0.0.255\nR1(config)# ip nat pool PUB 203.0.113.20 203.0.113.30 netmask 255.255.255.0\nR1(config)# ip nat inside source list 1 pool PUB"
+        },
+        {
+          "title": "PAT (NAT Overload)",
+          "points": [
+            "Πολλές εσωτερικές IP χρησιμοποιούν μία δημόσια IP και ξεχωρίζουν από το port.",
+            "Είναι ο πιο συνηθισμένος τύπος (σπίτια, γραφεία).",
+            "Με το interface του router ή με pool + overload."
+          ],
+          "code": "R1(config)# access-list 1 permit 192.168.1.0 0.0.0.255\nR1(config)# ip nat inside source list 1 interface g0/1 overload\n\nR1# show ip nat translations\nR1# show ip nat statistics\nR1# clear ip nat translation *"
+        }
+      ]
+    },
+    {
+      "id": "ntp",
+      "title": "NTP",
+      "cards": [
+        {
+          "title": "Network Time Protocol",
+          "points": [
+            "Συγχρονίζει τα ρολόγια. Είναι κρίσιμο για logs, certificates και authentication. UDP 123.",
+            "Stratum: απόσταση από την πηγή αναφοράς (stratum 0 = ατομικό ρολόι/GPS, 1 = άμεσα συνδεδεμένος server). Μικρότερο = καλύτερο.",
+            "Ένας router μπορεί να είναι client, server (ntp master) ή και τα δύο.",
+            "ntp master [stratum]: ο router χρησιμοποιεί το δικό του ρολόι ως πηγή (default stratum 8)."
+          ],
+          "code": "R1(config)# ntp server 10.0.0.100\nR1(config)# clock timezone EET 2\nR2(config)# ntp master 3\n\nR1# show ntp associations\nR1# show ntp status\nR1# show clock"
+        }
+      ]
+    },
+    {
+      "id": "dhcp-dns",
+      "title": "DHCP & DNS",
+      "cards": [
+        {
+          "title": "DHCP (DORA)",
+          "points": [
+            "Discover (broadcast, από client) → Offer (από server) → Request (broadcast) → Acknowledge.",
+            "Client UDP 68, server UDP 67.",
+            "Δίνει IP, μάσκα, default gateway, DNS, lease time.",
+            "Αν ο server είναι σε άλλο subnet, χρειάζεται DHCP relay (ip helper-address), γιατί τα broadcasts δεν περνούν τους routers."
+          ],
+          "code": "R1(config)# ip dhcp excluded-address 192.168.1.1 192.168.1.10\nR1(config)# ip dhcp pool LAN\nR1(dhcp-config)# network 192.168.1.0 255.255.255.0\nR1(dhcp-config)# default-router 192.168.1.1\nR1(dhcp-config)# dns-server 8.8.8.8\nR1(dhcp-config)# lease 7\n\nR1# show ip dhcp binding"
+        },
+        {
+          "title": "DHCP relay & client",
+          "points": [
+            "Relay agent: μετατρέπει το broadcast του client σε unicast προς τον server και βάζει την IP του interface στο πεδίο giaddr.",
+            "Ο server επιλέγει το σωστό pool με βάση το giaddr.",
+            "Ένας router μπορεί να γίνει και DHCP client (π.χ. προς ISP)."
+          ],
+          "code": "R2(config)# interface g0/0\nR2(config-if)# ip helper-address 10.0.0.5\n\nR3(config-if)# ip address dhcp"
+        },
+        {
+          "title": "DNS",
+          "points": [
+            "Μετατρέπει ονόματα σε IP. UDP 53 για queries, TCP 53 για zone transfers.",
+            "Records: A (IPv4), AAAA (IPv6), CNAME (alias), MX (mail), NS, PTR (reverse).",
+            "Ο client στέλνει recursive query στον resolver, ο οποίος κάνει iterative queries (root → TLD → authoritative).",
+            "Στο IOS: ip domain-lookup (ενεργό εξ ορισμού), ip name-server, ip host για τοπικά ονόματα."
+          ],
+          "code": "R1(config)# ip name-server 8.8.8.8\nR1(config)# ip domain-name lab.local\nR1(config)# no ip domain-lookup   ! για να μη «κολλάει» σε λάθος εντολές"
+        }
+      ]
+    },
+    {
+      "id": "snmp-syslog",
+      "title": "SNMP & Syslog",
+      "cards": [
+        {
+          "title": "SNMP",
+          "points": [
+            "Παρακολούθηση και διαχείριση συσκευών από NMS (manager) προς agent. UDP 161 (agent), 162 (traps).",
+            "MIB: η δομή των μεταβλητών. Κάθε μεταβλητή έχει ένα OID.",
+            "Μηνύματα: Get, GetNext, GetBulk (v2c), Set, Trap (χωρίς επιβεβαίωση), Inform (με επιβεβαίωση, v2c+).",
+            "v1/v2c: community strings σε απλό κείμενο (RO/RW).",
+            "v3: authentication και κρυπτογράφηση (noAuthNoPriv, authNoPriv, authPriv)."
+          ],
+          "code": "R1(config)# snmp-server community MyRO ro\nR1(config)# snmp-server host 10.0.0.50 version 2c MyRO\nR1(config)# snmp-server enable traps"
+        },
+        {
+          "title": "Syslog",
+          "points": [
+            "Μηνύματα καταγραφής σε console, buffer, terminal lines (terminal monitor) ή syslog server (UDP 514).",
+            "Επίπεδα: 0 Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notification, 6 Informational, 7 Debugging.",
+            "Ορίζοντας level N καταγράφονται τα N και όλα τα σοβαρότερα (μικρότερα νούμερα).",
+            "Μορφή: seq: timestamp: %FACILITY-SEVERITY-MNEMONIC: description."
+          ],
+          "code": "R1(config)# logging host 10.0.0.60\nR1(config)# logging trap warnings\nR1(config)# logging buffered 16384 informational\nR1(config)# service timestamps log datetime msec\n\n*Mar 1 10:00:01: %LINK-3-UPDOWN: Interface Gi0/1, changed state to up",
+          "tip": "Μνημονικό: Every Awesome Cisco Engineer Will Need Ice-cream Daily (0-7)."
+        }
+      ]
+    },
+    {
+      "id": "qos",
+      "title": "QoS",
+      "cards": [
+        {
+          "title": "Γιατί QoS",
+          "points": [
+            "Διαχείριση bandwidth, delay, jitter και loss όταν υπάρχει συμφόρηση.",
+            "Voice: ≤150 ms one-way delay, ≤30 ms jitter, ≤1% loss.",
+            "Το QoS δεν δημιουργεί bandwidth. Απλώς αποφασίζει ποια κίνηση εξυπηρετείται πρώτη."
+          ]
+        },
+        {
+          "title": "Classification & Marking",
+          "points": [
+            "Classification: αναγνώριση της κίνησης (ACL, NBAR, υπάρχοντα markings).",
+            "Marking L2: CoS (3 bits PCP στο 802.1Q).",
+            "Marking L3: DSCP (6 bits στο ToS byte). EF (46) για voice, AF41 για video, CS6 για network control, DF/BE (0) για default.",
+            "AFxy: x = κλάση (1-4), y = drop precedence (1 χαμηλή - 3 υψηλή).",
+            "Trust boundary: το σημείο από το οποίο εμπιστευόμαστε τα markings (συνήθως το IP phone ή το access switch)."
+          ]
+        },
+        {
+          "title": "Queuing, Policing & Shaping",
+          "points": [
+            "Queuing: CBWFQ (εγγυημένο bandwidth ανά κλάση) + LLQ (priority queue για voice).",
+            "Congestion avoidance: τα tail drop και TCP global synchronization αντιμετωπίζονται με WRED (τυχαίο drop πριν γεμίσει η ουρά).",
+            "Policing: απορρίπτει ή επανασημαίνει την κίνηση πάνω από το όριο. Χωρίς buffer, συνήθως inbound (ISP).",
+            "Shaping: καθυστερεί την επιπλέον κίνηση σε buffer. Ομαλότερη ροή, outbound."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssh-ftp",
+      "title": "SSH, TFTP & FTP",
+      "cards": [
+        {
+          "title": "Ρύθμιση SSH",
+          "points": [
+            "Απαιτούνται hostname (όχι default) και domain-name για τη δημιουργία κλειδιών RSA.",
+            "Κλειδί ≥ 768 bits για SSHv2 (συστήνονται 2048).",
+            "Τοπικός χρήστης και login local στις VTY lines.",
+            "transport input ssh: επιτρέπει μόνο SSH (όχι Telnet)."
+          ],
+          "code": "R1(config)# hostname R1\nR1(config)# ip domain-name lab.local\nR1(config)# crypto key generate rsa modulus 2048\nR1(config)# ip ssh version 2\nR1(config)# username admin secret Cisco123\nR1(config)# line vty 0 4\nR1(config-line)# login local\nR1(config-line)# transport input ssh"
+        },
+        {
+          "title": "TFTP & FTP",
+          "points": [
+            "TFTP: UDP 69, χωρίς authentication, απλό. Για IOS images και configs.",
+            "FTP: TCP 20 (data) / 21 (control), με username/password.",
+            "Active FTP: ο server ανοίγει τη data σύνδεση. Passive: την ανοίγει ο client (περνά ευκολότερα από firewalls).",
+            "Αναβάθμιση IOS: copy tftp flash, μετά boot system flash:image.bin και reload."
+          ],
+          "code": "R1# copy running-config tftp:\nR1# copy tftp: flash:\nR1(config)# ip ftp username cisco\nR1(config)# ip ftp password cisco\nR1# copy ftp: flash:\nR1# show flash"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "id": "connectivity",
+  "title": "Συνδεσιμότητα IP (Routing)",
+  "icon": "route",
+  "weight": 25,
+  "description": "IP Connectivity: πίνακας δρομολόγησης, απόφαση προώθησης, στατική δρομολόγηση IPv4/IPv6, OSPFv2 single-area και First Hop Redundancy Protocols.",
+  "topics": [
+    {
+      "id": "routing-table",
+      "title": "Πίνακας δρομολόγησης",
+      "cards": [
+        {
+          "title": "Συστατικά μιας διαδρομής",
+          "points": [
+            "Routing protocol code: C connected, L local (/32), S static, O OSPF, D EIGRP, R RIP, B BGP, * candidate default.",
+            "Prefix και network mask (π.χ. 10.1.1.0/24).",
+            "Next hop (π.χ. via 10.0.0.2) και/ή exit interface.",
+            "[AD/Metric] σε αγκύλες, π.χ. [110/2].",
+            "Gateway of last resort: η default route (0.0.0.0/0)."
+          ],
+          "code": "R1# show ip route\nGateway of last resort is 203.0.113.1 to network 0.0.0.0\nS*    0.0.0.0/0 [1/0] via 203.0.113.1\n      10.0.0.0/8 is variably subnetted\nC        10.1.1.0/24 is directly connected, Gi0/0\nL        10.1.1.1/32 is directly connected, Gi0/0\nO        10.2.2.0/24 [110/2] via 10.0.12.2, 00:05:12, Gi0/1"
+        },
+        {
+          "title": "Administrative Distance",
+          "points": [
+            "AD = πόσο αξιόπιστη θεωρείται η πηγή μιας διαδρομής. Μικρότερο = καλύτερο.",
+            "Connected 0, Static 1, eBGP 20, EIGRP (internal) 90, OSPF 110, IS-IS 115, RIP 120, EIGRP external 170, iBGP 200, άγνωστη 255 (δεν μπαίνει στον πίνακα).",
+            "Το AD συγκρίνεται μόνο μεταξύ διαφορετικών πηγών για το ΙΔΙΟ prefix.",
+            "Metric: σύγκριση διαδρομών του ίδιου πρωτοκόλλου (OSPF: cost, RIP: hops, EIGRP: bandwidth + delay)."
+          ]
+        },
+        {
+          "title": "Απόφαση προώθησης",
+          "points": [
+            "1. Longest prefix match: επιλέγεται η πιο συγκεκριμένη διαδρομή (μεγαλύτερο mask) που ταιριάζει στον προορισμό.",
+            "2. Αν υπάρχουν διαδρομές για το ίδιο prefix από διαφορετικές πηγές, μπαίνει στον πίνακα αυτή με το μικρότερο AD.",
+            "3. Μέσα στο ίδιο πρωτόκολλο, κερδίζει το μικρότερο metric. Με ίσο metric γίνεται ECMP load balancing.",
+            "Αν δεν ταιριάζει τίποτα και δεν υπάρχει default route, το πακέτο απορρίπτεται."
+          ],
+          "code": "Προορισμός 10.1.1.50, διαδρομές στον πίνακα:\n10.0.0.0/8      ταιριάζει\n10.1.0.0/16     ταιριάζει\n10.1.1.0/24     ταιριάζει  ← ΚΕΡΔΙΖΕΙ (μεγαλύτερο prefix)\n10.1.1.64/26    δεν ταιριάζει (.64-.127)\n0.0.0.0/0       ταιριάζει (τελευταία επιλογή)"
+        }
+      ]
+    },
+    {
+      "id": "static",
+      "title": "Στατική δρομολόγηση",
+      "cards": [
+        {
+          "title": "Στατικές διαδρομές IPv4",
+          "points": [
+            "Network route: προς ένα subnet.",
+            "Default route: 0.0.0.0 0.0.0.0. Χρησιμοποιείται για ό,τι δεν ταιριάζει αλλού (συνήθως προς τον ISP).",
+            "Host route: /32 (255.255.255.255) προς έναν συγκεκριμένο host.",
+            "Floating static: εφεδρική διαδρομή με AD μεγαλύτερο από τη βασική (π.χ. 130 > OSPF 110). Εμφανίζεται μόνο όταν χαθεί η βασική.",
+            "Next-hop IP, exit interface ή και τα δύο (fully specified)."
+          ],
+          "code": "R1(config)# ip route 192.168.2.0 255.255.255.0 10.0.0.2\nR1(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.1\nR1(config)# ip route 192.168.2.10 255.255.255.255 10.0.0.2\nR1(config)# ip route 0.0.0.0 0.0.0.0 198.51.100.1 130\nR1(config)# ip route 192.168.3.0 255.255.255.0 g0/1 10.0.1.2"
+        },
+        {
+          "title": "Στατικές διαδρομές IPv6",
+          "points": [
+            "Απαιτείται ipv6 unicast-routing.",
+            "Default IPv6: ::/0.",
+            "Αν το next hop είναι link-local (FE80::), πρέπει να δοθεί και το exit interface.",
+            "Το floating static λειτουργεί όπως στο IPv4 (AD στο τέλος της εντολής)."
+          ],
+          "code": "R1(config)# ipv6 unicast-routing\nR1(config)# ipv6 route 2001:db8:2::/64 2001:db8:12::2\nR1(config)# ipv6 route ::/0 g0/0 fe80::1\nR1(config)# ipv6 route ::/0 2001:db8:99::1 200\n\nR1# show ipv6 route static"
+        }
+      ]
+    },
+    {
+      "id": "ospf",
+      "title": "OSPFv2 (single area)",
+      "cards": [
+        {
+          "title": "Βασικά OSPF",
+          "points": [
+            "Link-state πρωτόκολλο, ανοιχτό πρότυπο. AD 110. Metric = cost.",
+            "Cost = reference bandwidth / interface bandwidth. Default reference 100 Mbps, οπότε FastEthernet, Gigabit και 10G έχουν όλα cost 1.",
+            "Χρησιμοποιεί τον αλγόριθμο Dijkstra SPF πάνω στη LSDB.",
+            "Πακέτα: Hello, DBD, LSR, LSU, LSAck. IP protocol 89.",
+            "Multicast: 224.0.0.5 (all OSPF routers), 224.0.0.6 (DR/BDR)."
+          ],
+          "tip": "Ρύθμισε auto-cost reference-bandwidth 100000 (Mbps) σε όλους τους routers, ώστε να ξεχωρίζουν τα γρήγορα links."
+        },
+        {
+          "title": "Router ID",
+          "points": [
+            "Το Router ID επιλέγεται με την εξής σειρά:",
+            "1. Χειροκίνητα: router-id x.x.x.x",
+            "2. Η μεγαλύτερη IP ενεργού loopback interface.",
+            "3. Η μεγαλύτερη IP ενεργού φυσικού interface.",
+            "Για να εφαρμοστεί νέο RID χρειάζεται clear ip ospf process ή reload."
+          ]
+        },
+        {
+          "title": "Γειτνίαση (adjacency)",
+          "points": [
+            "States: Down → Init → 2-Way → ExStart → Exchange → Loading → Full.",
+            "Για να γίνουν γείτονες πρέπει να ταιριάζουν: area, subnet/mask, hello και dead timers, authentication, stub flags και MTU (για να φτάσουν σε Full).",
+            "Το Router ID πρέπει να είναι μοναδικό.",
+            "Default timers: hello 10 s / dead 40 s (broadcast και p2p)."
+          ]
+        },
+        {
+          "title": "Network types: Broadcast & Point-to-point",
+          "points": [
+            "Broadcast (Ethernet default): εκλογή DR και BDR. Οι DROthers φτάνουν σε Full μόνο με DR/BDR και μένουν 2-Way μεταξύ τους.",
+            "Εκλογή DR: μεγαλύτερη interface priority (default 1, το 0 σημαίνει ποτέ DR), μετά μεγαλύτερο Router ID. Η εκλογή είναι non-preemptive.",
+            "Point-to-point: χωρίς DR/BDR και γρηγορότερη σύγκλιση. Ιδανικό για links μεταξύ δύο routers.",
+            "ip ospf network point-to-point αλλάζει τον τύπο σε Ethernet links."
+          ]
+        },
+        {
+          "title": "Ρύθμιση OSPF",
+          "points": [
+            "Με network εντολή και wildcard mask, ή απευθείας στο interface.",
+            "passive-interface: διαφημίζει το δίκτυο αλλά δεν στέλνει hellos (LAN προς hosts).",
+            "default-information originate: διαδίδει τη default route στους άλλους OSPF routers."
+          ],
+          "code": "R1(config)# router ospf 1\nR1(config-router)# router-id 1.1.1.1\nR1(config-router)# network 10.0.12.0 0.0.0.3 area 0\nR1(config-router)# passive-interface g0/1\nR1(config-router)# default-information originate\n! ή ανά interface:\nR1(config-if)# ip ospf 1 area 0\nR1(config-if)# ip ospf priority 100\n\nR1# show ip ospf neighbor\nR1# show ip ospf interface brief\nR1# show ip protocols"
+        }
+      ]
+    },
+    {
+      "id": "fhrp",
+      "title": "First Hop Redundancy (FHRP)",
+      "cards": [
+        {
+          "title": "Σκοπός FHRP",
+          "points": [
+            "Οι hosts έχουν ένα μόνο default gateway. Αν πέσει ο router, χάνουν τη σύνδεση.",
+            "Το FHRP δίνει μια εικονική IP και μια εικονική MAC που μοιράζονται δύο ή περισσότεροι routers.",
+            "Οι hosts έχουν ως gateway την εικονική IP. Στην αποτυχία την αναλαμβάνει άλλος router, χωρίς αλλαγή στους hosts.",
+            "Στο failover ο νέος router στέλνει gratuitous ARP για να ενημερώσει τους switches."
+          ]
+        },
+        {
+          "title": "HSRP, VRRP, GLBP",
+          "points": [
+            "HSRP (Cisco): Active/Standby. v1 multicast 224.0.0.2, v2 224.0.0.102. Virtual MAC 0000.0c07.acXX (v1) ή 0000.0c9f.fXXX (v2). Preempt off εξ ορισμού.",
+            "VRRP (ανοιχτό πρότυπο): Master/Backup, multicast 224.0.0.18, MAC 0000.5e00.01XX. Preempt on εξ ορισμού.",
+            "GLBP (Cisco): AVG + έως 4 AVFs με διαφορετικές virtual MACs. Κάνει load balancing.",
+            "Priority default 100. Κερδίζει η μεγαλύτερη priority (σε ισοπαλία η μεγαλύτερη IP)."
+          ],
+          "code": "R1(config)# interface g0/1\nR1(config-if)# standby version 2\nR1(config-if)# standby 1 ip 192.168.1.254\nR1(config-if)# standby 1 priority 110\nR1(config-if)# standby 1 preempt\n\nR1# show standby brief"
+        }
+      ]
+    }
+  ]
+}

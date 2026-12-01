@@ -1,0 +1,2298 @@
+{
+ "questions": [
+  {
+   "id": "fundamentals-1",
+   "cat": "fundamentals",
+   "q": "Σε ποιο επίπεδο του μοντέλου OSI λειτουργεί κυρίως ένας router;",
+   "options": [
+    "Layer 1 - Physical",
+    "Layer 2 - Data Link",
+    "Layer 3 - Network",
+    "Layer 4 - Transport"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Ο router προωθεί πακέτα με βάση IP διευθύνσεις, άρα στο Network layer (L3)."
+  },
+  {
+   "id": "fundamentals-2",
+   "cat": "fundamentals",
+   "q": "Ποιο είναι το PDU του Layer 4 όταν χρησιμοποιείται TCP;",
+   "options": [
+    "Frame",
+    "Packet",
+    "Segment",
+    "Bit"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Το TCP PDU λέγεται segment. Στο UDP χρησιμοποιείται συχνά ο όρος datagram."
+  },
+  {
+   "id": "fundamentals-3",
+   "cat": "fundamentals",
+   "q": "Όταν ένα πακέτο περνά από έναν router, ποια πεδία αλλάζουν; (Επίλεξε 2)",
+   "options": [
+    "Source/Destination MAC",
+    "Source IP",
+    "Destination IP",
+    "TTL"
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "expl": "Ο router φτιάχνει νέο L2 header (νέες MAC) και μειώνει το TTL κατά 1. Οι IP μένουν ίδιες (εκτός αν γίνει NAT)."
+  },
+  {
+   "id": "fundamentals-4",
+   "cat": "fundamentals",
+   "q": "Ποια συσκευή χωρίζει broadcast domains;",
+   "options": [
+    "Hub",
+    "Layer 2 switch",
+    "Router",
+    "Repeater"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Οι routers δεν προωθούν broadcasts, οπότε κάθε interface τους είναι ξεχωριστό broadcast domain. Το ίδιο κάνουν και τα VLANs."
+  },
+  {
+   "id": "fundamentals-5",
+   "cat": "fundamentals",
+   "q": "Ποια είναι η μέγιστη απόσταση για 1000BASE-T σε UTP;",
+   "options": [
+    "55 m",
+    "100 m",
+    "185 m",
+    "500 m"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Όλα τα πρότυπα Ethernet χαλκού (10/100/1000BASE-T) έχουν όριο 100 m."
+  },
+  {
+   "id": "fundamentals-6",
+   "cat": "fundamentals",
+   "q": "Ποιο χαρακτηριστικό αφορά την single-mode fiber σε σύγκριση με τη multimode;",
+   "options": [
+    "Μεγαλύτερος πυρήνας",
+    "Χρήση LED",
+    "Μεγαλύτερες αποστάσεις",
+    "Φθηνότερα transceivers"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Η SMF έχει μικρό πυρήνα και χρησιμοποιεί laser, άρα φτάνει πολύ μεγαλύτερες αποστάσεις, με ακριβότερα optics."
+  },
+  {
+   "id": "fundamentals-7",
+   "cat": "fundamentals",
+   "q": "Ένα interface δείχνει πολλά late collisions. Ποια είναι η πιθανότερη αιτία;",
+   "options": [
+    "Native VLAN mismatch",
+    "Duplex mismatch",
+    "Λάθος IP",
+    "STP loop"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Τα late collisions εμφανίζονται κλασικά στην half-duplex πλευρά ενός duplex mismatch."
+  },
+  {
+   "id": "fundamentals-8",
+   "cat": "fundamentals",
+   "q": "Ποιος counter του show interfaces δείχνει frames μικρότερα από 64 bytes;",
+   "options": [
+    "Giants",
+    "Runts",
+    "CRC",
+    "Throttles"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Runts: frames < 64 bytes. Giants: frames > 1518 bytes."
+  },
+  {
+   "id": "fundamentals-9",
+   "cat": "fundamentals",
+   "q": "Ποια είναι η σωστή σειρά του TCP three-way handshake;",
+   "options": [
+    "SYN, ACK, SYN-ACK",
+    "SYN, SYN-ACK, ACK",
+    "ACK, SYN, FIN",
+    "SYN, FIN, ACK"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Ο client στέλνει SYN, ο server απαντά SYN-ACK και ο client ολοκληρώνει με ACK."
+  },
+  {
+   "id": "fundamentals-10",
+   "cat": "fundamentals",
+   "q": "Ποια πρωτόκολλα χρησιμοποιούν UDP; (Επίλεξε 2)",
+   "options": [
+    "SSH",
+    "TFTP",
+    "HTTP",
+    "SNMP"
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "expl": "TFTP (UDP 69) και SNMP (UDP 161/162). Τα SSH και HTTP είναι πάνω από TCP."
+  },
+  {
+   "id": "fundamentals-11",
+   "cat": "fundamentals",
+   "q": "Ποιο port χρησιμοποιεί το HTTPS;",
+   "options": [
+    "TCP 80",
+    "TCP 443",
+    "UDP 443",
+    "TCP 8443"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το HTTPS χρησιμοποιεί TCP 443 (το HTTP/3 χρησιμοποιεί UDP/QUIC, αλλά η κλασική απάντηση είναι TCP 443)."
+  },
+  {
+   "id": "fundamentals-12",
+   "cat": "fundamentals",
+   "q": "Ποιο από τα παρακάτω είναι ιδιωτικό δίκτυο κατά RFC 1918;",
+   "options": [
+    "172.32.0.0/16",
+    "192.169.1.0/24",
+    "172.20.0.0/16",
+    "11.0.0.0/8"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Το 172.16.0.0/12 καλύπτει από 172.16.0.0 έως 172.31.255.255, άρα και το 172.20.0.0/16."
+  },
+  {
+   "id": "fundamentals-13",
+   "cat": "fundamentals",
+   "q": "Ποιο είναι το broadcast του δικτύου στο οποίο ανήκει το 10.10.10.77/27;",
+   "options": [
+    "10.10.10.63",
+    "10.10.10.95",
+    "10.10.10.79",
+    "10.10.10.127"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "/27 → block 32. Το 77 ανήκει στο 64-95, άρα network 10.10.10.64 και broadcast 10.10.10.95."
+  },
+  {
+   "id": "fundamentals-14",
+   "cat": "fundamentals",
+   "q": "Πόσοι χρησιμοποιήσιμοι hosts χωρούν σε ένα /26;",
+   "options": [
+    "30",
+    "62",
+    "64",
+    "126"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "6 host bits: 2^6 - 2 = 62."
+  },
+  {
+   "id": "fundamentals-15",
+   "cat": "fundamentals",
+   "q": "Ποια μάσκα χρειάζεται για ένα subnet με τουλάχιστον 50 hosts, σπαταλώντας τις λιγότερες διευθύνσεις;",
+   "options": [
+    "255.255.255.128",
+    "255.255.255.192",
+    "255.255.255.224",
+    "255.255.255.240"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το /26 (255.255.255.192) δίνει 62 hosts. Το /27 δίνει μόνο 30."
+  },
+  {
+   "id": "fundamentals-16",
+   "cat": "fundamentals",
+   "q": "Ποια διεύθυνση είναι έγκυρη host διεύθυνση στο 192.168.5.0/29;",
+   "options": [
+    "192.168.5.0",
+    "192.168.5.7",
+    "192.168.5.6",
+    "192.168.5.8"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "/29 → 192.168.5.0-.7. Οι hosts είναι .1 έως .6. Το .7 είναι broadcast και το .8 ανήκει σε άλλο subnet."
+  },
+  {
+   "id": "fundamentals-17",
+   "cat": "fundamentals",
+   "q": "Ποια είναι η σωστή συντόμευση του 2001:0DB8:0000:0000:0000:0000:0000:0001;",
+   "options": [
+    "2001:DB8::1",
+    "2001:DB8:0::0:1::",
+    "2001:DB8::0001::",
+    "2001::DB8::1"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Αφαιρούνται τα αρχικά μηδενικά και η μεγαλύτερη σειρά μηδενικών γίνεται :: μόνο μία φορά."
+  },
+  {
+   "id": "fundamentals-18",
+   "cat": "fundamentals",
+   "q": "Ποιο prefix αντιστοιχεί στις IPv6 link-local διευθύνσεις;",
+   "options": [
+    "FC00::/7",
+    "FE80::/10",
+    "FF00::/8",
+    "2000::/3"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Link-local: FE80::/10. ULA: FC00::/7. Multicast: FF00::/8. GUA: 2000::/3."
+  },
+  {
+   "id": "fundamentals-19",
+   "cat": "fundamentals",
+   "q": "Ποια είναι η IPv6 αντίστοιχη των ιδιωτικών IPv4 διευθύνσεων;",
+   "options": [
+    "Link-local",
+    "Unique local",
+    "Anycast",
+    "Global unicast"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Οι Unique Local Addresses (FC00::/7, στην πράξη FD00::/8) δεν δρομολογούνται στο Internet."
+  },
+  {
+   "id": "fundamentals-20",
+   "cat": "fundamentals",
+   "q": "Στη modified EUI-64, τι προστίθεται στη μέση της MAC;",
+   "options": [
+    "FFFF",
+    "FFFE",
+    "FE80",
+    "0000"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Η MAC χωρίζεται στα δύο, μπαίνει FFFE στη μέση και αντιστρέφεται το 7ο bit."
+  },
+  {
+   "id": "fundamentals-21",
+   "cat": "fundamentals",
+   "q": "Ποιο πρωτόκολλο αντικαθιστά το ARP στο IPv6;",
+   "options": [
+    "ICMPv6 NDP",
+    "DHCPv6",
+    "SLAAC",
+    "MLD"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Το Neighbor Discovery Protocol (ICMPv6 NS/NA) κάνει τη λειτουργία του ARP."
+  },
+  {
+   "id": "fundamentals-22",
+   "cat": "fundamentals",
+   "q": "Ένας Windows client έχει IP 169.254.33.10. Τι σημαίνει αυτό;",
+   "options": [
+    "Στατική IP",
+    "Αποτυχία DHCP (APIPA)",
+    "Χρήση IPv6",
+    "Λειτουργία NAT"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το 169.254.0.0/16 (APIPA) αποδίδεται αυτόματα όταν δεν απαντά DHCP server."
+  },
+  {
+   "id": "fundamentals-23",
+   "cat": "fundamentals",
+   "q": "Ποια κανάλια 2.4 GHz δεν επικαλύπτονται; (Επίλεξε 3)",
+   "options": [
+    "1",
+    "3",
+    "6",
+    "11",
+    "9"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "expl": "Στη ζώνη 2.4 GHz τα μη επικαλυπτόμενα κανάλια είναι 1, 6 και 11."
+  },
+  {
+   "id": "fundamentals-24",
+   "cat": "fundamentals",
+   "q": "Τι είναι το BSSID;",
+   "options": [
+    "Το όνομα του WLAN",
+    "Η MAC του radio του AP",
+    "Το VLAN του WLAN",
+    "Ο κωδικός WPA2"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το SSID είναι το όνομα. Το BSSID είναι η MAC διεύθυνση του radio του AP."
+  },
+  {
+   "id": "fundamentals-25",
+   "cat": "fundamentals",
+   "q": "Ποια αρχιτεκτονική είναι ιδανική για data centers με πολλή east-west κίνηση;",
+   "options": [
+    "Three-tier",
+    "Collapsed core",
+    "Spine-leaf",
+    "Hub-and-spoke"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Στο spine-leaf κάθε leaf συνδέεται σε κάθε spine, άρα η καθυστέρηση μεταξύ servers είναι προβλέψιμη."
+  },
+  {
+   "id": "fundamentals-26",
+   "cat": "fundamentals",
+   "q": "Σε τοπολογία spine-leaf, πού συνδέονται οι servers;",
+   "options": [
+    "Στα spine switches",
+    "Στα leaf switches",
+    "Και στα δύο",
+    "Απευθείας μεταξύ τους"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Servers, firewalls και άλλες συσκευές συνδέονται μόνο στα leaves."
+  },
+  {
+   "id": "fundamentals-27",
+   "cat": "fundamentals",
+   "q": "Τι κάνει ένα switch με ένα frame με άγνωστη destination MAC;",
+   "options": [
+    "Το απορρίπτει",
+    "Το στέλνει στο default gateway",
+    "Το κάνει flood σε όλες τις θύρες του VLAN εκτός της θύρας εισόδου",
+    "Στέλνει ARP request"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Unknown unicast frames γίνονται flood. Όταν απαντήσει ο προορισμός, το switch μαθαίνει τη MAC του."
+  },
+  {
+   "id": "fundamentals-28",
+   "cat": "fundamentals",
+   "q": "Ποια είναι η default διάρκεια (aging time) των δυναμικών εγγραφών στον MAC table;",
+   "options": [
+    "60 s",
+    "180 s",
+    "300 s",
+    "3600 s"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Στα Cisco switches το default MAC aging time είναι 300 δευτερόλεπτα."
+  },
+  {
+   "id": "fundamentals-29",
+   "cat": "fundamentals",
+   "q": "Ποιο χαρακτηριστικό διακρίνει τα containers από τις VMs;",
+   "options": [
+    "Κάθε container έχει δικό του kernel",
+    "Τα containers μοιράζονται τον kernel του host",
+    "Τα containers χρειάζονται Type 2 hypervisor",
+    "Τα containers δεν έχουν δικτύωση"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Τα containers μοιράζονται τον kernel του host OS, γι' αυτό είναι ελαφρύτερα από τις VMs."
+  },
+  {
+   "id": "fundamentals-30",
+   "cat": "fundamentals",
+   "q": "Τι επιτρέπει το VRF;",
+   "options": [
+    "Πολλαπλά ανεξάρτητα routing tables στον ίδιο router",
+    "Περισσότερα VLANs",
+    "Κρυπτογράφηση κίνησης",
+    "Load balancing ανά πακέτο"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Το Virtual Routing and Forwarding δημιουργεί ξεχωριστά routing tables, οπότε επιτρέπονται και επικαλυπτόμενες IP."
+  },
+  {
+   "id": "fundamentals-31",
+   "cat": "fundamentals",
+   "q": "Ποιο πρότυπο PoE δίνει έως 30W ανά θύρα;",
+   "options": [
+    "802.3af",
+    "802.3at (PoE+)",
+    "802.3bt",
+    "802.3ad"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "802.3af = 15.4W, 802.3at (PoE+) = 30W, 802.3bt = 60-90W. Το 802.3ad είναι LACP."
+  },
+  {
+   "id": "fundamentals-32",
+   "cat": "fundamentals",
+   "q": "Ποια συσκευή ελέγχει κεντρικά πολλά lightweight APs;",
+   "options": [
+    "NGFW",
+    "WLC",
+    "Layer 3 switch",
+    "IPS"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Ο Wireless LAN Controller διαχειρίζεται τα LAPs μέσω CAPWAP."
+  },
+  {
+   "id": "fundamentals-33",
+   "cat": "fundamentals",
+   "q": "Ποιο cloud μοντέλο παρέχει έτοιμη εφαρμογή στον χρήστη (π.χ. Webex, Microsoft 365);",
+   "options": [
+    "IaaS",
+    "PaaS",
+    "SaaS",
+    "DaaS"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Στο SaaS ο πάροχος διαχειρίζεται τα πάντα και ο χρήστης απλώς χρησιμοποιεί την εφαρμογή."
+  },
+  {
+   "id": "access-1",
+   "cat": "access",
+   "q": "Ποιο είναι το εύρος των normal-range VLANs;",
+   "options": [
+    "1-1005",
+    "1-4094",
+    "1006-4094",
+    "0-1023"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Normal range 1-1005, extended range 1006-4094."
+  },
+  {
+   "id": "access-2",
+   "cat": "access",
+   "q": "Ποια εντολή βάζει μια θύρα στο VLAN 20 ως access port;",
+   "options": [
+    "switchport trunk vlan 20",
+    "switchport access vlan 20",
+    "vlan 20 access",
+    "switchport mode vlan 20"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "switchport mode access και switchport access vlan 20."
+  },
+  {
+   "id": "access-3",
+   "cat": "access",
+   "q": "Πόσα bytes προσθέτει το 802.1Q tag στο Ethernet frame;",
+   "options": [
+    "2",
+    "4",
+    "8",
+    "12"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το 802.1Q προσθέτει 4 bytes: TPID (2) + TCI (2, με PCP, DEI και 12-bit VLAN ID)."
+  },
+  {
+   "id": "access-4",
+   "cat": "access",
+   "q": "Πώς μεταφέρεται η κίνηση του native VLAN σε 802.1Q trunk;",
+   "options": [
+    "Με tag VLAN 1",
+    "Χωρίς tag",
+    "Κρυπτογραφημένη",
+    "Δεν μεταφέρεται"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Τα frames του native VLAN περνούν untagged. Γι' αυτό το native VLAN πρέπει να ταιριάζει στις δύο άκρες."
+  },
+  {
+   "id": "access-5",
+   "cat": "access",
+   "q": "Δύο switches έχουν τις συνδεδεμένες θύρες τους σε dynamic auto. Τι θα συμβεί;",
+   "options": [
+    "Θα γίνει trunk",
+    "Θα μείνουν access",
+    "Err-disabled",
+    "Θα γίνει EtherChannel"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το auto περιμένει την άλλη πλευρά να ξεκινήσει. Αφού και οι δύο περιμένουν, δεν σχηματίζεται trunk."
+  },
+  {
+   "id": "access-6",
+   "cat": "access",
+   "q": "Ποιοι συνδυασμοί DTP δημιουργούν trunk; (Επίλεξε 2)",
+   "options": [
+    "auto - auto",
+    "desirable - auto",
+    "trunk - access",
+    "desirable - desirable"
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "expl": "Αρκεί η μία πλευρά να είναι desirable (ή trunk) και η άλλη auto, desirable ή trunk."
+  },
+  {
+   "id": "access-7",
+   "cat": "access",
+   "q": "Ποια εντολή απενεργοποιεί τη διαπραγμάτευση DTP σε μια θύρα;",
+   "options": [
+    "no dtp",
+    "switchport nonegotiate",
+    "switchport mode dynamic off",
+    "no switchport trunk"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το switchport nonegotiate σταματά την αποστολή DTP frames."
+  },
+  {
+   "id": "access-8",
+   "cat": "access",
+   "q": "Ποιο πρωτόκολλο ανακάλυψης γειτόνων είναι ανοιχτό πρότυπο IEEE;",
+   "options": [
+    "CDP",
+    "LLDP",
+    "DTP",
+    "VTP"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το LLDP (802.1AB) είναι vendor-neutral. Τα CDP, DTP και VTP είναι της Cisco."
+  },
+  {
+   "id": "access-9",
+   "cat": "access",
+   "q": "Ποια είναι τα default timers του CDP;",
+   "options": [
+    "30 s / 120 s",
+    "60 s / 180 s",
+    "10 s / 40 s",
+    "5 s / 15 s"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το CDP στέλνει κάθε 60 s με holdtime 180 s. Το LLDP στέλνει κάθε 30 s με holdtime 120 s."
+  },
+  {
+   "id": "access-10",
+   "cat": "access",
+   "q": "Ποια εντολή ενεργοποιεί το LLDP καθολικά σε Cisco συσκευή;",
+   "options": [
+    "lldp enable",
+    "lldp run",
+    "cdp run lldp",
+    "feature lldp"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Η global εντολή είναι lldp run. Σε κάθε interface ρυθμίζονται τα lldp transmit/receive."
+  },
+  {
+   "id": "access-11",
+   "cat": "access",
+   "q": "Ποιοι συνδυασμοί LACP σχηματίζουν EtherChannel; (Επίλεξε 2)",
+   "options": [
+    "active - active",
+    "passive - passive",
+    "active - passive",
+    "on - active"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "expl": "Χρειάζεται τουλάχιστον μία πλευρά σε active. Το on δεν διαπραγματεύεται, οπότε δεν λειτουργεί με active."
+  },
+  {
+   "id": "access-12",
+   "cat": "access",
+   "q": "Ποια λειτουργία EtherChannel είναι Cisco-proprietary;",
+   "options": [
+    "LACP",
+    "PAgP",
+    "Static on",
+    "802.3ad"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το PAgP (desirable/auto) είναι της Cisco. Το LACP είναι IEEE 802.3ad/802.1AX."
+  },
+  {
+   "id": "access-13",
+   "cat": "access",
+   "q": "Ποια παράμετρος ΔΕΝ χρειάζεται να ταιριάζει στα μέλη ενός EtherChannel;",
+   "options": [
+    "Speed",
+    "Duplex",
+    "Description",
+    "Allowed VLANs"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Speed, duplex, mode και VLANs πρέπει να είναι ίδια. Το description δεν παίζει ρόλο."
+  },
+  {
+   "id": "access-14",
+   "cat": "access",
+   "q": "Πώς εκλέγεται το STP root bridge;",
+   "options": [
+    "Μεγαλύτερο Bridge ID",
+    "Μικρότερο Bridge ID",
+    "Μεγαλύτερη MAC",
+    "Περισσότερες θύρες"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Κερδίζει το μικρότερο Bridge ID (priority + MAC). Σε ισοπαλία priority, κερδίζει η μικρότερη MAC."
+  },
+  {
+   "id": "access-15",
+   "cat": "access",
+   "q": "Ποια είναι η default STP priority ενός switch για το VLAN 10 (με extended system ID);",
+   "options": [
+    "32768",
+    "32778",
+    "4096",
+    "0"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Η priority είναι 32768 + VLAN ID, άρα 32778 για το VLAN 10."
+  },
+  {
+   "id": "access-16",
+   "cat": "access",
+   "q": "Ποιο είναι το STP cost (short) μιας σύνδεσης 1 Gbps;",
+   "options": [
+    "19",
+    "4",
+    "2",
+    "100"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "10M=100, 100M=19, 1G=4, 10G=2."
+  },
+  {
+   "id": "access-17",
+   "cat": "access",
+   "q": "Ποιες θύρες του root bridge είναι designated;",
+   "options": [
+    "Καμία",
+    "Μόνο μία",
+    "Όλες οι ενεργές θύρες",
+    "Μόνο οι trunk"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Όλες οι ενεργές θύρες του root bridge είναι designated."
+  },
+  {
+   "id": "access-18",
+   "cat": "access",
+   "q": "Ποια είναι τα port states του RSTP;",
+   "options": [
+    "Blocking, Listening, Learning, Forwarding",
+    "Discarding, Learning, Forwarding",
+    "Disabled, Blocking, Forwarding",
+    "Alternate, Backup, Designated"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το RSTP έχει τρία states: Discarding, Learning και Forwarding. Τα Alternate/Backup είναι ρόλοι, όχι states."
+  },
+  {
+   "id": "access-19",
+   "cat": "access",
+   "q": "Τι κάνει το BPDU Guard όταν μια θύρα λάβει BPDU;",
+   "options": [
+    "Αγνοεί το BPDU",
+    "Βάζει τη θύρα σε err-disabled",
+    "Κάνει τον switch root",
+    "Περνά τη θύρα σε trunk"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το BPDU Guard κλείνει (err-disable) τη θύρα για να μην μπει μη εξουσιοδοτημένος switch."
+  },
+  {
+   "id": "access-20",
+   "cat": "access",
+   "q": "Σε ποιες θύρες πρέπει να ενεργοποιείται το PortFast;",
+   "options": [
+    "Trunks μεταξύ switches",
+    "Access θύρες προς endpoints",
+    "Uplinks προς core",
+    "Θύρες EtherChannel"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το PortFast μπαίνει μόνο σε θύρες προς hosts/servers, ώστε να περνούν αμέσως σε forwarding."
+  },
+  {
+   "id": "access-21",
+   "cat": "access",
+   "q": "Ποια εντολή κάνει έναν switch root bridge για το VLAN 10 με αυτόματη ρύθμιση priority;",
+   "options": [
+    "spanning-tree vlan 10 root primary",
+    "spanning-tree root vlan 10",
+    "spanning-tree vlan 10 priority 0 root",
+    "stp root 10"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Το root primary ορίζει priority 24576 ή μικρότερη από τον τρέχοντα root."
+  },
+  {
+   "id": "access-22",
+   "cat": "access",
+   "q": "Ποια ports χρησιμοποιεί το CAPWAP; (Επίλεξε 2)",
+   "options": [
+    "UDP 5246",
+    "UDP 5247",
+    "TCP 443",
+    "UDP 1812"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "expl": "CAPWAP: control στο UDP 5246 (DTLS) και data στο UDP 5247."
+  },
+  {
+   "id": "access-23",
+   "cat": "access",
+   "q": "Ποιο AP mode επιτρέπει local switching σε απομακρυσμένο site και συνεχίζει να λειτουργεί αν χαθεί ο WLC;",
+   "options": [
+    "Local",
+    "Monitor",
+    "FlexConnect",
+    "Sniffer"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Το FlexConnect σχεδιάστηκε για branch offices με WLC στο κεντρικό site."
+  },
+  {
+   "id": "access-24",
+   "cat": "access",
+   "q": "Πώς πρέπει να ρυθμιστεί ο switch για LAG προς Cisco WLC;",
+   "options": [
+    "LACP active",
+    "PAgP desirable",
+    "EtherChannel mode on",
+    "Δεν υποστηρίζεται"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Ο WLC δεν υποστηρίζει LACP/PAgP, οπότε χρειάζεται static EtherChannel (mode on)."
+  },
+  {
+   "id": "access-25",
+   "cat": "access",
+   "q": "Ποιο είναι το πλεονέκτημα του TACACS+ έναντι του RADIUS για τη διαχείριση συσκευών;",
+   "options": [
+    "Χρησιμοποιεί UDP",
+    "Κρυπτογραφεί όλο το payload και διαχωρίζει authorization ανά εντολή",
+    "Είναι ανοιχτό πρότυπο",
+    "Είναι γρηγορότερο σε 802.1X"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το TACACS+ (TCP 49) κρυπτογραφεί όλο το μήνυμα και χωρίζει τα AAA, άρα επιτρέπει command authorization."
+  },
+  {
+   "id": "access-26",
+   "cat": "access",
+   "q": "Ποια μέθοδος διαχείρισης συσκευής πρέπει να αποφεύγεται, επειδή στέλνει credentials σε απλό κείμενο;",
+   "options": [
+    "SSH",
+    "HTTPS",
+    "Telnet",
+    "Console"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Το Telnet (TCP 23) δεν κρυπτογραφεί τίποτα."
+  },
+  {
+   "id": "access-27",
+   "cat": "access",
+   "q": "Ποιο QoS profile του WLC συστήνεται για voice WLAN;",
+   "options": [
+    "Bronze",
+    "Silver",
+    "Gold",
+    "Platinum"
+   ],
+   "answer": [
+    3
+   ],
+   "expl": "Platinum = voice, Gold = video, Silver = best effort, Bronze = background."
+  },
+  {
+   "id": "access-28",
+   "cat": "access",
+   "q": "Ποιο είναι το πρώτο βήμα για να δημιουργήσεις νέο WLAN σε συγκεκριμένο VLAN στον WLC;",
+   "options": [
+    "Δημιουργία dynamic interface για το VLAN",
+    "Ενεργοποίηση CAPWAP",
+    "Δημιουργία RADIUS server",
+    "Αλλαγή AP σε monitor mode"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Πρώτα δημιουργείται το dynamic interface (VLAN/IP) και μετά δένεται με το WLAN."
+  },
+  {
+   "id": "access-29",
+   "cat": "access",
+   "q": "Ποια εντολή δείχνει ποια VLANs είναι allowed και active σε κάθε trunk;",
+   "options": [
+    "show vlan brief",
+    "show interfaces trunk",
+    "show trunk vlan",
+    "show spanning-tree"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το show interfaces trunk δείχνει mode, native VLAN, allowed VLANs και VLANs in STP forwarding."
+  },
+  {
+   "id": "access-30",
+   "cat": "access",
+   "q": "Ποια εντολή χρειάζεται σε ένα router-on-a-stick subinterface για το VLAN 30;",
+   "options": [
+    "switchport access vlan 30",
+    "encapsulation dot1Q 30",
+    "vlan 30",
+    "ip vlan 30"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το encapsulation dot1Q 30 συνδέει το subinterface με το VLAN 30."
+  },
+  {
+   "id": "connectivity-1",
+   "cat": "connectivity",
+   "q": "Τι σημαίνει ο κωδικός 'L' στο show ip route;",
+   "options": [
+    "Link-state route",
+    "Local route (/32 του interface)",
+    "Learned route",
+    "Loopback route"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το L είναι η /32 local διεύθυνση του ίδιου του interface. Το C είναι το connected subnet."
+  },
+  {
+   "id": "connectivity-2",
+   "cat": "connectivity",
+   "q": "Στη διαδρομή 'O 10.2.2.0/24 [110/3] via 10.0.12.2', τι είναι το 3;",
+   "options": [
+    "Administrative distance",
+    "Metric (OSPF cost)",
+    "Hop count",
+    "Αριθμός διαδρομών"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Ο πρώτος αριθμός (110) είναι το AD και ο δεύτερος (3) το metric."
+  },
+  {
+   "id": "connectivity-3",
+   "cat": "connectivity",
+   "q": "Ποιο είναι το default AD του OSPF;",
+   "options": [
+    "90",
+    "100",
+    "110",
+    "120"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "OSPF 110, EIGRP 90, RIP 120, static 1, connected 0."
+  },
+  {
+   "id": "connectivity-4",
+   "cat": "connectivity",
+   "q": "Ποιο έχει το μικρότερο (καλύτερο) AD;",
+   "options": [
+    "eBGP",
+    "EIGRP",
+    "Static",
+    "OSPF"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Static 1, eBGP 20, EIGRP 90, OSPF 110."
+  },
+  {
+   "id": "connectivity-5",
+   "cat": "connectivity",
+   "q": "Ο router έχει διαδρομές για 10.0.0.0/8, 10.1.0.0/16 και 10.1.1.0/24. Ποια χρησιμοποιείται για το 10.1.1.20;",
+   "options": [
+    "10.0.0.0/8",
+    "10.1.0.0/16",
+    "10.1.1.0/24",
+    "Η default route"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Longest prefix match: το /24 είναι η πιο συγκεκριμένη διαδρομή που ταιριάζει."
+  },
+  {
+   "id": "connectivity-6",
+   "cat": "connectivity",
+   "q": "Ο router μαθαίνει το 172.16.1.0/24 από OSPF (AD 110) και από EIGRP (AD 90). Ποια μπαίνει στον πίνακα;",
+   "options": [
+    "OSPF",
+    "EIGRP",
+    "Και οι δύο (load balancing)",
+    "Καμία"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Για το ίδιο prefix από διαφορετικές πηγές κερδίζει το μικρότερο AD (EIGRP 90)."
+  },
+  {
+   "id": "connectivity-7",
+   "cat": "connectivity",
+   "q": "Ο router έχει 10.1.1.0/24 μέσω OSPF και 10.1.1.0/25 μέσω RIP. Πού πηγαίνει ένα πακέτο για το 10.1.1.100;",
+   "options": [
+    "Μέσω OSPF (μικρότερο AD)",
+    "Μέσω RIP (μεγαλύτερο prefix)",
+    "Απορρίπτεται",
+    "Load balancing"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Είναι διαφορετικά prefixes, άρα το longest match προηγείται του AD. Το 10.1.1.100 ανήκει στο /25 (.0-.127)."
+  },
+  {
+   "id": "connectivity-8",
+   "cat": "connectivity",
+   "q": "Ποια εντολή δημιουργεί IPv4 default static route;",
+   "options": [
+    "ip route 0.0.0.0 255.255.255.255 10.0.0.1",
+    "ip route 0.0.0.0 0.0.0.0 10.0.0.1",
+    "ip default-route 10.0.0.1",
+    "ip route default 10.0.0.1"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Default route: ip route 0.0.0.0 0.0.0.0 next-hop."
+  },
+  {
+   "id": "connectivity-9",
+   "cat": "connectivity",
+   "q": "Τι είναι η floating static route;",
+   "options": [
+    "Στατική με AD μεγαλύτερο από τη βασική διαδρομή, ως backup",
+    "Στατική χωρίς next hop",
+    "Στατική που αλλάζει next hop αυτόματα",
+    "Στατική /32"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Με AD μεγαλύτερο από αυτό του δυναμικού πρωτοκόλλου, η διαδρομή εμφανίζεται μόνο όταν χαθεί η κύρια."
+  },
+  {
+   "id": "connectivity-10",
+   "cat": "connectivity",
+   "q": "Ο router τρέχει OSPF προς τον ISP1 και θέλεις backup static προς τον ISP2. Ποιο AD πρέπει να έχει η static;",
+   "options": [
+    "1",
+    "90",
+    "110",
+    "120"
+   ],
+   "answer": [
+    3
+   ],
+   "expl": "Πρέπει να είναι μεγαλύτερο από 110, ώστε να μη χρησιμοποιείται όσο υπάρχει η OSPF διαδρομή."
+  },
+  {
+   "id": "connectivity-11",
+   "cat": "connectivity",
+   "q": "Ποια εντολή δημιουργεί host route προς το 192.168.1.10;",
+   "options": [
+    "ip route 192.168.1.10 255.255.255.0 10.0.0.2",
+    "ip route 192.168.1.10 255.255.255.255 10.0.0.2",
+    "ip host 192.168.1.10 10.0.0.2",
+    "ip route 192.168.1.10 0.0.0.0 10.0.0.2"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Host route = μάσκα /32 (255.255.255.255)."
+  },
+  {
+   "id": "connectivity-12",
+   "cat": "connectivity",
+   "q": "Τι απαιτείται όταν μια IPv6 static route χρησιμοποιεί link-local next hop;",
+   "options": [
+    "Τίποτα επιπλέον",
+    "Το exit interface",
+    "AD 1",
+    "EUI-64"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Οι link-local διευθύνσεις υπάρχουν σε κάθε link, άρα ο router χρειάζεται το exit interface, π.χ. ipv6 route ::/0 g0/0 fe80::1."
+  },
+  {
+   "id": "connectivity-13",
+   "cat": "connectivity",
+   "q": "Ποια εντολή απαιτείται για να δρομολογεί ένας Cisco router IPv6;",
+   "options": [
+    "ipv6 enable",
+    "ipv6 unicast-routing",
+    "ipv6 routing",
+    "ip routing ipv6"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το ipv6 unicast-routing ενεργοποιεί την προώθηση IPv6."
+  },
+  {
+   "id": "connectivity-14",
+   "cat": "connectivity",
+   "q": "Ποιο είναι το default IPv6 route;",
+   "options": [
+    "::/128",
+    "::1/128",
+    "::/0",
+    "FF00::/8"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Το ::/0 είναι η IPv6 default route (αντίστοιχη του 0.0.0.0/0)."
+  },
+  {
+   "id": "connectivity-15",
+   "cat": "connectivity",
+   "q": "Πώς επιλέγεται το OSPF Router ID αν δεν οριστεί χειροκίνητα και υπάρχουν loopbacks;",
+   "options": [
+    "Η μικρότερη loopback IP",
+    "Η μεγαλύτερη loopback IP",
+    "Η μεγαλύτερη φυσική IP",
+    "Η MAC του router"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Σειρά: router-id → μεγαλύτερη ενεργή loopback IP → μεγαλύτερη ενεργή φυσική IP."
+  },
+  {
+   "id": "connectivity-16",
+   "cat": "connectivity",
+   "q": "Ποιες παράμετροι πρέπει να ταιριάζουν για να γίνουν γείτονες δύο OSPF routers; (Επίλεξε 3)",
+   "options": [
+    "Area ID",
+    "Hello/Dead timers",
+    "Router ID",
+    "Subnet και mask",
+    "Process ID"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "expl": "Πρέπει να ταιριάζουν area, timers και subnet (και authentication/MTU). Το process ID είναι τοπικό. Τα RIDs πρέπει να είναι διαφορετικά."
+  },
+  {
+   "id": "connectivity-17",
+   "cat": "connectivity",
+   "q": "Ποια είναι η τελική κατάσταση μεταξύ δύο DROther routers στο ίδιο broadcast segment;",
+   "options": [
+    "Full",
+    "2-Way",
+    "ExStart",
+    "Init"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Οι DROthers φτάνουν σε Full μόνο με DR και BDR. Μεταξύ τους μένουν σε 2-Way."
+  },
+  {
+   "id": "connectivity-18",
+   "cat": "connectivity",
+   "q": "Ποιος router γίνεται DR σε ένα OSPF broadcast segment;",
+   "options": [
+    "Ο μικρότερος Router ID",
+    "Η μεγαλύτερη interface priority, μετά ο μεγαλύτερος RID",
+    "Ο πρώτος που ενεργοποιήθηκε πάντα",
+    "Αυτός με το μικρότερο cost"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Μεγαλύτερη priority (default 1), σε ισοπαλία μεγαλύτερο Router ID. Η εκλογή είναι non-preemptive."
+  },
+  {
+   "id": "connectivity-19",
+   "cat": "connectivity",
+   "q": "Τι σημαίνει OSPF interface priority 0;",
+   "options": [
+    "Ο router θα γίνει σίγουρα DR",
+    "Ο router δεν μπορεί να γίνει DR/BDR",
+    "Απενεργοποιεί το OSPF",
+    "Default τιμή"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Priority 0 = ο router δεν συμμετέχει στην εκλογή DR/BDR."
+  },
+  {
+   "id": "connectivity-20",
+   "cat": "connectivity",
+   "q": "Ποια είναι τα default OSPF hello/dead timers σε Ethernet;",
+   "options": [
+    "5/20",
+    "10/40",
+    "30/120",
+    "60/180"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Σε broadcast και point-to-point networks: hello 10 s, dead 40 s."
+  },
+  {
+   "id": "connectivity-21",
+   "cat": "connectivity",
+   "q": "Ποιο wildcard mask χρησιμοποιείται για το 10.0.12.0/30 στην εντολή network του OSPF;",
+   "options": [
+    "255.255.255.252",
+    "0.0.0.3",
+    "0.0.0.4",
+    "0.0.0.252"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Wildcard = 255.255.255.255 - 255.255.255.252 = 0.0.0.3."
+  },
+  {
+   "id": "connectivity-22",
+   "cat": "connectivity",
+   "q": "Τι κάνει η εντολή passive-interface στο OSPF;",
+   "options": [
+    "Απενεργοποιεί το interface",
+    "Σταματά τα hellos αλλά διαφημίζει το δίκτυο",
+    "Κάνει το interface DR",
+    "Αφαιρεί το δίκτυο από τη LSDB"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το δίκτυο εξακολουθεί να διαφημίζεται, αλλά δεν σχηματίζονται γειτονίες σε αυτό το interface."
+  },
+  {
+   "id": "connectivity-23",
+   "cat": "connectivity",
+   "q": "Γιατί αλλάζουμε το auto-cost reference-bandwidth στο OSPF;",
+   "options": [
+    "Για να μειωθεί το AD",
+    "Για να διαφέρουν τα costs των links ≥100 Mbps",
+    "Για γρηγορότερα hellos",
+    "Για authentication"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Με default 100 Mbps, FastEthernet, 1G και 10G έχουν όλα cost 1."
+  },
+  {
+   "id": "connectivity-24",
+   "cat": "connectivity",
+   "q": "Ποια εντολή διαδίδει μια default route μέσω OSPF;",
+   "options": [
+    "redistribute static",
+    "default-information originate",
+    "ip default-network",
+    "network 0.0.0.0 area 0"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Η default-information originate διαφημίζει την default route του router στους OSPF γείτονες."
+  },
+  {
+   "id": "connectivity-25",
+   "cat": "connectivity",
+   "q": "Ποιο είναι το πλεονέκτημα του OSPF point-to-point network type σε link δύο routers;",
+   "options": [
+    "Εκλέγει DR για σταθερότητα",
+    "Δεν εκλέγει DR/BDR και συγκλίνει γρηγορότερα",
+    "Χρησιμοποιεί unicast hellos",
+    "Αυξάνει το cost"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Σε p2p δεν υπάρχει αναμονή για εκλογή DR/BDR, οπότε η γειτονία έρχεται πιο γρήγορα σε Full."
+  },
+  {
+   "id": "connectivity-26",
+   "cat": "connectivity",
+   "q": "Ποιος είναι ο σκοπός ενός FHRP;",
+   "options": [
+    "Load balancing σε WAN",
+    "Redundancy του default gateway",
+    "Δρομολόγηση μεταξύ VLANs",
+    "Αποφυγή L2 loops"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το FHRP (HSRP/VRRP/GLBP) δίνει εικονικό gateway που επιβιώνει της αποτυχίας ενός router."
+  },
+  {
+   "id": "connectivity-27",
+   "cat": "connectivity",
+   "q": "Ποιο FHRP είναι ανοιχτό πρότυπο;",
+   "options": [
+    "HSRP",
+    "GLBP",
+    "VRRP",
+    "CARP"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Το VRRP είναι IETF πρότυπο (RFC 5798). Τα HSRP και GLBP είναι της Cisco."
+  },
+  {
+   "id": "connectivity-28",
+   "cat": "connectivity",
+   "q": "Ποιο FHRP κάνει load balancing με πολλαπλές virtual MAC σε μία virtual IP;",
+   "options": [
+    "HSRP",
+    "VRRP",
+    "GLBP",
+    "Κανένα"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Στο GLBP ο AVG απαντά στα ARP με διαφορετικές MAC των AVFs."
+  },
+  {
+   "id": "connectivity-29",
+   "cat": "connectivity",
+   "q": "Ποια είναι η default HSRP priority;",
+   "options": [
+    "0",
+    "50",
+    "100",
+    "255"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Default 100. Ο μεγαλύτερος γίνεται active, αλλά χρειάζεται preempt για να ξαναπάρει τον ρόλο."
+  },
+  {
+   "id": "services-1",
+   "cat": "services",
+   "q": "Στη NAT ορολογία, πώς λέγεται η ιδιωτική IP ενός εσωτερικού host;",
+   "options": [
+    "Inside global",
+    "Inside local",
+    "Outside local",
+    "Outside global"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Inside local = η πραγματική (ιδιωτική) IP μέσα. Inside global = η IP με την οποία φαίνεται έξω."
+  },
+  {
+   "id": "services-2",
+   "cat": "services",
+   "q": "Ποια λέξη-κλειδί μετατρέπει το dynamic NAT σε PAT;",
+   "options": [
+    "pat",
+    "overload",
+    "extendable",
+    "many"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το ip nat inside source list 1 interface g0/1 overload κάνει PAT."
+  },
+  {
+   "id": "services-3",
+   "cat": "services",
+   "q": "Ποιο είδος NAT επιτρέπει σε εξωτερικούς χρήστες να φτάνουν σε εσωτερικό web server;",
+   "options": [
+    "PAT",
+    "Dynamic NAT",
+    "Static NAT",
+    "NAT64"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Το static NAT δίνει μόνιμη αντιστοίχιση 1:1, άρα ο server είναι πάντα προσβάσιμος στην ίδια δημόσια IP."
+  },
+  {
+   "id": "services-4",
+   "cat": "services",
+   "q": "Μετά το ip nat inside source, τι άλλο χρειάζεται για να λειτουργήσει το NAT;",
+   "options": [
+    "ip nat enable",
+    "ip nat inside / ip nat outside στα interfaces",
+    "ip routing",
+    "access-group"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Πρέπει να οριστεί ποια interfaces είναι inside και ποια outside."
+  },
+  {
+   "id": "services-5",
+   "cat": "services",
+   "q": "Ποια εντολή δείχνει τις ενεργές NAT μεταφράσεις;",
+   "options": [
+    "show nat",
+    "show ip nat translations",
+    "show ip nat pool",
+    "debug nat"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το show ip nat translations δείχνει τις διευθύνσεις inside local/global και outside."
+  },
+  {
+   "id": "services-6",
+   "cat": "services",
+   "q": "Τι δείχνει το stratum στο NTP;",
+   "options": [
+    "Την ακρίβεια σε ms",
+    "Την απόσταση (hops) από την πηγή αναφοράς",
+    "Την έκδοση NTP",
+    "Τη ζώνη ώρας"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Μικρότερο stratum = πιο κοντά στην πηγή χρόνου. Το stratum 16 σημαίνει μη συγχρονισμένο."
+  },
+  {
+   "id": "services-7",
+   "cat": "services",
+   "q": "Ποια εντολή κάνει έναν router να συγχρονίζεται από NTP server;",
+   "options": [
+    "ntp master 10.0.0.1",
+    "ntp server 10.0.0.1",
+    "clock set ntp 10.0.0.1",
+    "ntp client 10.0.0.1"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το ntp server ορίζει την πηγή. Το ntp master κάνει τον router πηγή χρόνου."
+  },
+  {
+   "id": "services-8",
+   "cat": "services",
+   "q": "Ποια είναι η σωστή σειρά των μηνυμάτων DHCP;",
+   "options": [
+    "Request, Offer, Discover, Ack",
+    "Discover, Offer, Request, Ack",
+    "Discover, Request, Offer, Ack",
+    "Offer, Discover, Ack, Request"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "DORA: Discover, Offer, Request, Acknowledge."
+  },
+  {
+   "id": "services-9",
+   "cat": "services",
+   "q": "Ο DHCP server είναι σε άλλο subnet από τους clients. Τι πρέπει να ρυθμιστεί στο gateway των clients;",
+   "options": [
+    "ip dhcp pool",
+    "ip helper-address",
+    "ip forward-protocol dhcp",
+    "dhcp relay enable"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το ip helper-address μετατρέπει το DHCP broadcast σε unicast προς τον server."
+  },
+  {
+   "id": "services-10",
+   "cat": "services",
+   "q": "Ποια εντολή εξαιρεί διευθύνσεις από το DHCP pool του router;",
+   "options": [
+    "ip dhcp exclude 192.168.1.1",
+    "ip dhcp excluded-address 192.168.1.1 192.168.1.10",
+    "no network 192.168.1.1",
+    "dhcp reserve 192.168.1.1"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το ip dhcp excluded-address ορίζεται σε global config."
+  },
+  {
+   "id": "services-11",
+   "cat": "services",
+   "q": "Ποιο DNS record αντιστοιχεί όνομα σε IPv6 διεύθυνση;",
+   "options": [
+    "A",
+    "AAAA",
+    "PTR",
+    "CNAME"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "A = IPv4, AAAA = IPv6, PTR = reverse lookup, CNAME = alias."
+  },
+  {
+   "id": "services-12",
+   "cat": "services",
+   "q": "Ποιο SNMP μήνυμα στέλνει ο agent χωρίς επιβεβαίωση για να ειδοποιήσει τον manager;",
+   "options": [
+    "Get",
+    "Set",
+    "Trap",
+    "Inform"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Το Trap δεν επιβεβαιώνεται. Το Inform (v2c+) απαιτεί επιβεβαίωση."
+  },
+  {
+   "id": "services-13",
+   "cat": "services",
+   "q": "Ποια έκδοση SNMP υποστηρίζει authentication και κρυπτογράφηση;",
+   "options": [
+    "v1",
+    "v2c",
+    "v3",
+    "Καμία"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Το SNMPv3 με επίπεδο authPriv παρέχει και τα δύο. Οι v1/v2c στέλνουν community strings σε απλό κείμενο."
+  },
+  {
+   "id": "services-14",
+   "cat": "services",
+   "q": "Ποιο είναι το syslog severity level 4;",
+   "options": [
+    "Error",
+    "Warning",
+    "Notification",
+    "Critical"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "0 Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notification, 6 Informational, 7 Debugging."
+  },
+  {
+   "id": "services-15",
+   "cat": "services",
+   "q": "Με logging trap notifications (5), ποια μηνύματα στέλνονται στον syslog server;",
+   "options": [
+    "Μόνο level 5",
+    "Levels 0-5",
+    "Levels 5-7",
+    "Όλα"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Στέλνεται το ορισμένο επίπεδο και όλα τα σοβαρότερα (μικρότερα νούμερα)."
+  },
+  {
+   "id": "services-16",
+   "cat": "services",
+   "q": "Ποια DSCP τιμή χρησιμοποιείται συνήθως για voice (RTP);",
+   "options": [
+    "AF41",
+    "CS3",
+    "EF",
+    "DF"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "EF (Expedited Forwarding, DSCP 46) για φωνή."
+  },
+  {
+   "id": "services-17",
+   "cat": "services",
+   "q": "Ποια είναι η διαφορά shaping και policing;",
+   "options": [
+    "Το shaping απορρίπτει, το policing κάνει buffer",
+    "Το shaping κάνει buffer την επιπλέον κίνηση, το policing την απορρίπτει ή την επανασημαίνει",
+    "Είναι το ίδιο",
+    "Το policing εφαρμόζεται μόνο σε voice"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το shaping καθυστερεί (buffer) την κίνηση. Το policing κόβει ό,τι υπερβαίνει το όριο."
+  },
+  {
+   "id": "services-18",
+   "cat": "services",
+   "q": "Ποια queuing μέθοδος δίνει strict priority στη φωνή;",
+   "options": [
+    "FIFO",
+    "WFQ",
+    "LLQ",
+    "WRED"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Το LLQ προσθέτει priority queue στο CBWFQ."
+  },
+  {
+   "id": "services-19",
+   "cat": "services",
+   "q": "Τι είναι το trust boundary στο QoS;",
+   "options": [
+    "Το σημείο από όπου εμπιστευόμαστε τα QoS markings",
+    "Το όριο του bandwidth",
+    "Ο firewall",
+    "Το VLAN του voice"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Συνήθως ορίζεται στο IP phone ή στο access switch."
+  },
+  {
+   "id": "services-20",
+   "cat": "services",
+   "q": "Ποιες ρυθμίσεις απαιτούνται για τη δημιουργία RSA κλειδιών για SSH; (Επίλεξε 2)",
+   "options": [
+    "hostname διαφορετικό από το default",
+    "ip domain-name",
+    "enable password",
+    "ip http server"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "expl": "Το όνομα του κλειδιού δημιουργείται από hostname.domain-name."
+  },
+  {
+   "id": "services-21",
+   "cat": "services",
+   "q": "Ποια εντολή επιτρέπει μόνο SSH στις VTY lines;",
+   "options": [
+    "transport input ssh",
+    "ip ssh only",
+    "login ssh",
+    "transport output ssh"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Το transport input ssh απορρίπτει τις συνδέσεις Telnet."
+  },
+  {
+   "id": "services-22",
+   "cat": "services",
+   "q": "Ποιο πρωτόκολλο μεταφοράς αρχείων χρησιμοποιεί UDP 69 και δεν έχει authentication;",
+   "options": [
+    "FTP",
+    "SFTP",
+    "TFTP",
+    "SCP"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Το TFTP είναι απλό και χρησιμοποιεί UDP 69, χωρίς authentication."
+  },
+  {
+   "id": "security-1",
+   "cat": "security",
+   "q": "Ένας επιτιθέμενος στέλνει email που μοιάζει να είναι από την τράπεζα, για να κλέψει κωδικούς. Τι επίθεση είναι;",
+   "options": [
+    "Phishing",
+    "DoS",
+    "Brute force",
+    "ARP spoofing"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Phishing: μαζικά παραπλανητικά μηνύματα. Spear phishing: στοχευμένα σε συγκεκριμένα άτομα. Whaling: σε στελέχη."
+  },
+  {
+   "id": "security-2",
+   "cat": "security",
+   "q": "Ποιο είδος malware αναπαράγεται αυτόνομα στο δίκτυο, χωρίς ενέργεια του χρήστη;",
+   "options": [
+    "Virus",
+    "Worm",
+    "Trojan",
+    "Spyware"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το worm διαδίδεται μόνο του. Ο virus χρειάζεται host αρχείο και ενέργεια του χρήστη."
+  },
+  {
+   "id": "security-3",
+   "cat": "security",
+   "q": "Ποιοι είναι παράγοντες MFA διαφορετικών κατηγοριών; (Επίλεξε 2)",
+   "options": [
+    "Κωδικός και PIN",
+    "Κωδικός και κωδικός από εφαρμογή στο κινητό",
+    "Δακτυλικό αποτύπωμα και smart card",
+    "Δύο διαφορετικοί κωδικοί"
+   ],
+   "answer": [
+    1,
+    2
+   ],
+   "expl": "Το MFA απαιτεί διαφορετικές κατηγορίες: γνώση, κατοχή, βιομετρικά. Κωδικός και PIN είναι και τα δύο γνώση."
+  },
+  {
+   "id": "security-4",
+   "cat": "security",
+   "q": "Ποια εντολή αποθηκεύει τον κωδικό του privileged mode με ισχυρό hash;",
+   "options": [
+    "enable password",
+    "enable secret",
+    "service password-encryption",
+    "password 7"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το enable secret χρησιμοποιεί hash (MD5/SHA256/scrypt). Το service password-encryption δίνει μόνο αδύναμο type 7."
+  },
+  {
+   "id": "security-5",
+   "cat": "security",
+   "q": "Ποιο πρωτόκολλο AAA χρησιμοποιεί TCP 49 και κρυπτογραφεί όλο το πακέτο;",
+   "options": [
+    "RADIUS",
+    "TACACS+",
+    "Kerberos",
+    "LDAP"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "TACACS+: TCP 49, πλήρης κρυπτογράφηση. RADIUS: UDP 1812/1813, κρυπτογραφεί μόνο τον κωδικό."
+  },
+  {
+   "id": "security-6",
+   "cat": "security",
+   "q": "Ποιο στοιχείο του AAA καταγράφει τις εντολές που εκτέλεσε ένας χρήστης;",
+   "options": [
+    "Authentication",
+    "Authorization",
+    "Accounting",
+    "Auditing"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Το Accounting καταγράφει τι έκανε ο χρήστης και πότε."
+  },
+  {
+   "id": "security-7",
+   "cat": "security",
+   "q": "Ποιος τύπος VPN συνδέει μόνιμα δύο γραφεία χωρίς software στους hosts;",
+   "options": [
+    "Remote access VPN",
+    "Site-to-site VPN",
+    "SSL portal",
+    "Clientless VPN"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Στο site-to-site οι gateways (routers/firewalls) χτίζουν το tunnel για όλους τους hosts."
+  },
+  {
+   "id": "security-8",
+   "cat": "security",
+   "q": "Πού τοποθετείται κατά κανόνα ένα standard ACL;",
+   "options": [
+    "Κοντά στην πηγή",
+    "Κοντά στον προορισμό",
+    "Πάντα inbound στο WAN",
+    "Στις VTY lines μόνο"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Τα standard ACLs φιλτράρουν μόνο με την πηγή, οπότε μπαίνουν κοντά στον προορισμό για να μην κόβουν άλλη κίνηση."
+  },
+  {
+   "id": "security-9",
+   "cat": "security",
+   "q": "Ποιο είναι το wildcard mask για το subnet 172.16.8.0/22;",
+   "options": [
+    "0.0.3.255",
+    "0.0.7.255",
+    "255.255.252.0",
+    "0.0.4.255"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "/22 = 255.255.252.0 → wildcard 0.0.3.255."
+  },
+  {
+   "id": "security-10",
+   "cat": "security",
+   "q": "Ένα ACL έχει μόνο τη γραμμή 'deny 10.1.1.0 0.0.0.255'. Τι γίνεται με την υπόλοιπη κίνηση;",
+   "options": [
+    "Επιτρέπεται",
+    "Απορρίπτεται λόγω του implicit deny",
+    "Δεν επηρεάζεται",
+    "Κάνει log"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Στο τέλος κάθε ACL υπάρχει implicit deny any. Χωρίς permit, απορρίπτεται όλη η κίνηση."
+  },
+  {
+   "id": "security-11",
+   "cat": "security",
+   "q": "Ποια γραμμή extended ACL επιτρέπει SSH από το 192.168.1.0/24 προς τον host 10.0.0.1;",
+   "options": [
+    "permit tcp 192.168.1.0 0.0.0.255 host 10.0.0.1 eq 22",
+    "permit udp 192.168.1.0 0.0.0.255 host 10.0.0.1 eq 22",
+    "permit tcp host 10.0.0.1 192.168.1.0 0.0.0.255 eq 22",
+    "permit ip 192.168.1.0 0.0.0.255 host 10.0.0.1 eq ssh"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Σειρά: protocol, source, destination, destination port. Το SSH είναι TCP 22."
+  },
+  {
+   "id": "security-12",
+   "cat": "security",
+   "q": "Ποια εντολή εφαρμόζει ACL σε VTY lines;",
+   "options": [
+    "ip access-group",
+    "access-class",
+    "access-list vty",
+    "ip vty-filter"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Στις lines χρησιμοποιείται το access-class N in. Στα interfaces το ip access-group."
+  },
+  {
+   "id": "security-13",
+   "cat": "security",
+   "q": "Ποιο είναι το default port security violation mode;",
+   "options": [
+    "Protect",
+    "Restrict",
+    "Shutdown",
+    "Disable"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Το Shutdown βάζει τη θύρα σε err-disabled."
+  },
+  {
+   "id": "security-14",
+   "cat": "security",
+   "q": "Ποιο violation mode απορρίπτει, καταγράφει (log) και αυξάνει τον violation counter, χωρίς να κλείνει τη θύρα;",
+   "options": [
+    "Protect",
+    "Restrict",
+    "Shutdown",
+    "Sticky"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το Restrict κάνει drop, log και counter. Το Protect κάνει μόνο σιωπηλό drop."
+  },
+  {
+   "id": "security-15",
+   "cat": "security",
+   "q": "Τι κάνει το switchport port-security mac-address sticky;",
+   "options": [
+    "Απαγορεύει όλες τις MAC",
+    "Αποθηκεύει τις μαθημένες MAC στο running-config",
+    "Ορίζει τη μέγιστη τιμή σε 1",
+    "Ενεργοποιεί 802.1X"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Οι δυναμικά μαθημένες MAC γράφονται ως sticky στο running-config."
+  },
+  {
+   "id": "security-16",
+   "cat": "security",
+   "q": "Σε ποιες θύρες πρέπει να ρυθμιστεί ip dhcp snooping trust;",
+   "options": [
+    "Σε όλες τις access θύρες",
+    "Στις θύρες προς τον νόμιμο DHCP server και τα uplinks",
+    "Σε καμία",
+    "Στις θύρες των IP phones"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Στις untrusted θύρες απορρίπτονται τα μηνύματα DHCP server (OFFER/ACK)."
+  },
+  {
+   "id": "security-17",
+   "cat": "security",
+   "q": "Ποια επίθεση αντιμετωπίζει το Dynamic ARP Inspection;",
+   "options": [
+    "DHCP starvation",
+    "ARP spoofing / poisoning",
+    "MAC flooding",
+    "VLAN hopping"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το DAI ελέγχει τα ARP μηνύματα με βάση τη DHCP snooping binding table."
+  },
+  {
+   "id": "security-18",
+   "cat": "security",
+   "q": "Ποια επίθεση αντιμετωπίζει κυρίως το port security;",
+   "options": [
+    "MAC flooding (CAM table overflow)",
+    "DNS spoofing",
+    "Phishing",
+    "SYN flood"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Με περιορισμό του αριθμού MAC ανά θύρα δεν μπορεί να γεμίσει ο CAM table."
+  },
+  {
+   "id": "security-19",
+   "cat": "security",
+   "q": "Τι αντικαθιστά το PSK στο WPA3-Personal;",
+   "options": [
+    "TKIP",
+    "SAE",
+    "EAP-TLS",
+    "WEP"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το SAE (Simultaneous Authentication of Equals) προστατεύει από offline dictionary attacks."
+  },
+  {
+   "id": "security-20",
+   "cat": "security",
+   "q": "Στο 802.1X, ποιος ρόλος είναι ο switch ή ο AP;",
+   "options": [
+    "Supplicant",
+    "Authenticator",
+    "Authentication server",
+    "Proxy"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Supplicant = client, Authenticator = switch/AP/WLC, Authentication server = RADIUS."
+  },
+  {
+   "id": "security-21",
+   "cat": "security",
+   "q": "Ποια κρυπτογράφηση χρησιμοποιεί το WPA2;",
+   "options": [
+    "RC4/TKIP",
+    "AES-CCMP",
+    "DES",
+    "GCMP-256"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το WPA2 χρησιμοποιεί AES-CCMP. Το WPA3 χρησιμοποιεί GCMP."
+  },
+  {
+   "id": "security-22",
+   "cat": "security",
+   "q": "Ποιο από τα παρακάτω είναι μέτρο φυσικής ασφάλειας;",
+   "options": [
+    "Badge readers",
+    "Firewall",
+    "ACL",
+    "Antivirus"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Badges, κλειδαριές και κάμερες ελέγχουν τη φυσική πρόσβαση."
+  },
+  {
+   "id": "automation-1",
+   "cat": "automation",
+   "q": "Ποιο plane λαμβάνει τις αποφάσεις δρομολόγησης (π.χ. OSPF);",
+   "options": [
+    "Data plane",
+    "Control plane",
+    "Management plane",
+    "User plane"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το control plane χτίζει τους πίνακες (routing, MAC). Το data plane προωθεί."
+  },
+  {
+   "id": "automation-2",
+   "cat": "automation",
+   "q": "Ποιο είναι παράδειγμα management plane;",
+   "options": [
+    "OSPF hellos",
+    "SSH πρόσβαση στη συσκευή",
+    "Προώθηση frames",
+    "STP BPDUs"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "SSH, SNMP, Syslog και NTP ανήκουν στο management plane."
+  },
+  {
+   "id": "automation-3",
+   "cat": "automation",
+   "q": "Ποιο interface χρησιμοποιεί ένας SDN controller για να επικοινωνεί με εφαρμογές και scripts;",
+   "options": [
+    "Southbound",
+    "Northbound",
+    "Eastbound",
+    "Underlay"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Northbound = προς τις εφαρμογές (REST APIs). Southbound = προς τις συσκευές."
+  },
+  {
+   "id": "automation-4",
+   "cat": "automation",
+   "q": "Ποια είναι παραδείγματα southbound πρωτοκόλλων; (Επίλεξε 2)",
+   "options": [
+    "OpenFlow",
+    "NETCONF",
+    "REST προς εφαρμογή",
+    "HTML"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "expl": "Southbound: OpenFlow, NETCONF, RESTCONF, OpFlex, SSH, SNMP."
+  },
+  {
+   "id": "automation-5",
+   "cat": "automation",
+   "q": "Στο Cisco SD-Access, ποιο πρωτόκολλο χρησιμοποιείται για το data plane του overlay;",
+   "options": [
+    "LISP",
+    "VXLAN",
+    "GRE",
+    "MPLS"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Στο SD-Access: control plane LISP, data plane VXLAN, policy με TrustSec/SGT."
+  },
+  {
+   "id": "automation-6",
+   "cat": "automation",
+   "q": "Ποιο είναι πλεονέκτημα του Catalyst Center σε σχέση με την παραδοσιακή διαχείριση;",
+   "options": [
+    "Ρύθμιση κάθε συσκευής χωριστά",
+    "Κεντρική διαχείριση, automation και assurance",
+    "Δεν χρειάζεται δίκτυο",
+    "Αντικαθιστά τα routing protocols"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Ο Catalyst Center (πρώην DNA Center) δίνει κεντρική πολιτική, templates, SWIM και analytics."
+  },
+  {
+   "id": "automation-7",
+   "cat": "automation",
+   "q": "Ποια HTTP μέθοδος αντιστοιχεί στο Read του CRUD;",
+   "options": [
+    "POST",
+    "GET",
+    "PUT",
+    "DELETE"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Create=POST, Read=GET, Update=PUT/PATCH, Delete=DELETE."
+  },
+  {
+   "id": "automation-8",
+   "cat": "automation",
+   "q": "Ποιο HTTP status code σημαίνει ότι ο πόρος δημιουργήθηκε επιτυχώς;",
+   "options": [
+    "200",
+    "201",
+    "204",
+    "404"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "201 Created. 200 OK, 204 No Content, 404 Not Found."
+  },
+  {
+   "id": "automation-9",
+   "cat": "automation",
+   "q": "Ποιο HTTP status code επιστρέφεται όταν λείπει ή είναι λάθος το authentication token;",
+   "options": [
+    "400",
+    "401",
+    "403",
+    "500"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "401 Unauthorized = δεν έγινε authentication. 403 Forbidden = έγινε, αλλά δεν έχεις δικαίωμα."
+  },
+  {
+   "id": "automation-10",
+   "cat": "automation",
+   "q": "Ποιο χαρακτηριστικό ΔΕΝ ανήκει στα REST APIs;",
+   "options": [
+    "Stateless",
+    "Client-server",
+    "Cacheable",
+    "Διατηρεί session state στον server"
+   ],
+   "answer": [
+    3
+   ],
+   "expl": "Το REST είναι stateless: κάθε request περιέχει όλη την απαραίτητη πληροφορία."
+  },
+  {
+   "id": "automation-11",
+   "cat": "automation",
+   "q": "Ποιο είναι έγκυρο JSON;",
+   "options": [
+    "{'name': 'R1'}",
+    "{\"name\": \"R1\", }",
+    "{\"name\": \"R1\", \"up\": true}",
+    "{name: \"R1\"}"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Στο JSON τα keys και τα strings θέλουν διπλά εισαγωγικά και δεν επιτρέπεται κόμμα μετά το τελευταίο στοιχείο."
+  },
+  {
+   "id": "automation-12",
+   "cat": "automation",
+   "q": "Στο JSON {\"vlans\": [10, 20, 30]}, τι τύπος είναι η τιμή του vlans;",
+   "options": [
+    "Object",
+    "Array",
+    "String",
+    "Number"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Οι αγκύλες [ ] ορίζουν array. Τα άγκιστρα { } ορίζουν object."
+  },
+  {
+   "id": "automation-13",
+   "cat": "automation",
+   "q": "Ποιο χαρακτηριστικό ισχύει για το Ansible;",
+   "options": [
+    "Agent-based, pull model",
+    "Agentless, push model, playbooks σε YAML",
+    "Χρησιμοποιεί μόνο SNMP",
+    "Γράφεται σε HCL"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το Ansible συνδέεται μέσω SSH/NETCONF χωρίς agent και στέλνει (push) τις ρυθμίσεις."
+  },
+  {
+   "id": "automation-14",
+   "cat": "automation",
+   "q": "Ποιο εργαλείο είναι infrastructure-as-code με γλώσσα HCL και state file;",
+   "options": [
+    "Ansible",
+    "Terraform",
+    "Puppet",
+    "Python"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το Terraform (HashiCorp) περιγράφει declaratively την υποδομή σε HCL."
+  },
+  {
+   "id": "automation-15",
+   "cat": "automation",
+   "q": "Πώς μπορεί η predictive AI/ML να βοηθήσει στη λειτουργία ενός δικτύου;",
+   "options": [
+    "Αντικαθιστά τα routing protocols",
+    "Αναλύει telemetry για να εντοπίσει ανωμαλίες και να προβλέψει βλάβες",
+    "Κρυπτογραφεί την κίνηση",
+    "Αυξάνει το bandwidth"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το AIOps/ML εντοπίζει μοτίβα και ανωμαλίες στα δεδομένα για προληπτική αντιμετώπιση."
+  },
+  {
+   "id": "automation-16",
+   "cat": "automation",
+   "q": "Ποιος είναι σημαντικός κίνδυνος όταν χρησιμοποιείται generative AI για ρυθμίσεις δικτύου;",
+   "options": [
+    "Είναι πάντα σωστό",
+    "Μπορεί να παράγει λανθασμένες ρυθμίσεις, άρα χρειάζεται έλεγχος από άνθρωπο",
+    "Δεν μπορεί να παράγει κείμενο",
+    "Δουλεύει μόνο offline"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Τα GenAI μοντέλα μπορεί να κάνουν λάθη (hallucinations), οπότε τα αποτελέσματα πρέπει να επαληθεύονται."
+  }
+ ]
+}
