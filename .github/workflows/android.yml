@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -27,3 +29,15 @@ jobs:
           path: |
             app/build/outputs/apk/release/*.apk
             app/build/outputs/apk/debug/*.apk
+      - name: Rename APK
+        if: github.event_name == 'push'
+        run: cp app/build/outputs/apk/release/app-release.apk CCNA-Trainer.apk
+      - name: Publish APK to the "latest-apk" release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: CCNA Trainer (latest build)
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          files: CCNA-Trainer.apk
