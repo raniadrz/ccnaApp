@@ -17,6 +17,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,10 +55,13 @@ private fun tabOf(route: String?): String? = when {
 }
 
 @Composable
-fun CcnaApp(repo: ContentRepository, progress: ProgressStore) {
+fun CcnaApp(allContent: ContentRepository, progress: ProgressStore) {
+    val examVersion = progress.examVersion.value
+    val repo = remember(allContent, examVersion) { allContent.filtered(examVersion) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val widthClass = widthClassFor(maxWidth.value.toInt())
-        CompositionLocalProvider(LocalWidthClass provides widthClass) {
+        // Changing the exam version restarts navigation so no screen points at content of the other version.
+        CompositionLocalProvider(LocalWidthClass provides widthClass) { key(examVersion) {
             val nav = rememberNavController()
             val entry by nav.currentBackStackEntryAsState()
             val route = entry?.destination?.route
@@ -97,7 +102,7 @@ fun CcnaApp(repo: ContentRepository, progress: ProgressStore) {
                     }
                 }
             }
-        }
+        } }
     }
 }
 

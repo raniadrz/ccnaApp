@@ -38,4 +38,42 @@ class CliTest {
         sim.apply("end"); assertEquals("R1#", sim.prompt)
         sim.reset("SW1(config-if-range)#"); assertEquals("SW1(config-if-range)#", sim.prompt)
     }
+
+    @Test
+    fun shellAndOspfv3Prompts() {
+        val sh = PromptSim("netops@ansible$")
+        assertEquals("netops@ansible$", sh.prompt)
+        sh.apply("configure terminal"); assertEquals("netops@ansible$", sh.prompt)
+        val sim = PromptSim("R1(config)#")
+        sim.apply("ipv6 router ospf 1"); assertEquals("R1(config-rtr)#", sim.prompt)
+        sim.apply("exit"); assertEquals("R1(config)#", sim.prompt)
+        sim.apply("ipv6 nd raguard policy HOSTS"); assertEquals("R1(config-nd-raguard)#", sim.prompt)
+    }
+
+    @Test
+    fun defaultExamVersionFollowsDate() {
+        fun cal(y: Int, m: Int, d: Int) = java.util.Calendar.getInstance().apply { set(y, m - 1, d) }
+        assertEquals(ExamVersion.V1, ProgressStore.defaultExamVersion(cal(2027, 2, 2)))
+        assertEquals(ExamVersion.V2, ProgressStore.defaultExamVersion(cal(2027, 2, 3)))
+    }
+
+    @Test
+    fun versionFilteringUsesWeightsAndTags() {
+        val dir = listOf(java.io.File("src/main/assets"), java.io.File("app/src/main/assets")).first { it.exists() }
+        val all = ContentRepository(
+            java.io.File(dir, "theory.json").readText(),
+            java.io.File(dir, "questions.json").readText(),
+            java.io.File(dir, "labs.json").readText(),
+        )
+        for (v in ExamVersion.entries) {
+            val r = all.filtered(v)
+            assertEquals(100, r.categories.sumOf { it.weight })
+            val other = ExamVersion.entries.first { it != v }.tag
+            assertFalse(r.questions.any { it.ver == other })
+            assertFalse(r.labs.any { it.ver == other })
+            assertFalse(r.categories.any { c -> c.topics.any { it.ver == other } })
+        }
+        assertTrue(all.filtered(ExamVersion.V2).labs.any { it.id == "ospfv3" })
+        assertFalse(all.filtered(ExamVersion.V1).labs.any { it.id == "ospfv3" })
+    }
 }

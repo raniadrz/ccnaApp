@@ -50,8 +50,8 @@ private const val PRACTICE_QUESTIONS = 15
 @Composable
 fun QuizMenuScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHostController) {
     @Suppress("UNUSED_VARIABLE") val v = progress.version.intValue
-    val wrong = progress.wrongQuestions().size
-    ScreenScaffold("Τεστ αξιολόγησης", QuizBrush, subtitle = "${repo.questions.size} ερωτήσεις με εξηγήσεις") { pad ->
+    val wrong = repo.countQuestions(progress.wrongQuestions())
+    ScreenScaffold("Τεστ αξιολόγησης", QuizBrush, subtitle = "${repo.questions.size} ερωτήσεις με εξηγήσεις · ύλη ${repo.examVersion?.label ?: ""}") { pad ->
         val p = screenPadding()
         LazyVerticalGrid(
             columns = GridCells.Adaptive(if (LocalWidthClass.current.isWide) 300.dp else 320.dp),
@@ -70,7 +70,7 @@ fun QuizMenuScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHos
                         Column(Modifier.weight(1f)) {
                             Text("Προσομοίωση εξέτασης", color = Color.White, style = MaterialTheme.typography.headlineSmall)
                             Text(
-                                "$EXAM_QUESTIONS ερωτήσεις · $EXAM_MINUTES λεπτά · κατανομή όπως στην εξέταση",
+                                "$EXAM_QUESTIONS ερωτήσεις · $EXAM_MINUTES λεπτά · κατανομή όπως στη ${repo.examVersion?.label ?: ""}",
                                 color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyMedium,
                             )
                             ScoreLine(progress.bestScore("exam"), progress.lastScore("exam"), Color.White)

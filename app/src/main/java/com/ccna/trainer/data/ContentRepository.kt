@@ -4,24 +4,56 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Loads all study content from the JSON files in assets/. */
-class ContentRepository(theoryJson: String, questionsJson: String, labsJson: String) {
+/**
+ * All study content. The JSON constructor holds everything; [filtered] gives the view for one exam
+ * version (its topics, questions and labs, with that version's domain weights).
+ */
+class ContentRepository private constructor(
+    val categories: List<Category>,
+    val questions: List<Question>,
+    val labs: List<Lab>,
+    /** null = unfiltered (all versions). */
+    val examVersion: ExamVersion?,
+) {
+    constructor(theoryJson: String, questionsJson: String, labsJson: String) : this(
+        parseTheory(JSONObject(theoryJson)),
+        parseQuestions(JSONObject(questionsJson)),
+        parseLabs(JSONObject(labsJson)),
+        null,
+    )
 
-    val categories: List<Category> = parseTheory(JSONObject(theoryJson))
-    val questions: List<Question> = parseQuestions(JSONObject(questionsJson))
-    val labs: List<Lab> = parseLabs(JSONObject(labsJson))
+    fun filtered(version: ExamVersion): ContentRepository {
+        fun keep(ver: String?) = ver == null || ver == version.tag
+        return ContentRepository(
+            categories = categories.map { c ->
+                c.copy(
+                    weight = if (version == ExamVersion.V2) c.weight2 else c.weight,
+                    topics = c.topics.filter { keep(it.ver) },
+                )
+            },
+            questions = questions.filter { keep(it.ver) },
+            labs = labs.filter { keep(it.ver) },
+            examVersion = version,
+        )
+    }
+
+    /** True when the item exists only in the selected version and not in the other one (e.g. "new in v2.0"). */
+    fun isVersionOnly(ver: String?) = ver != null && ver == examVersion?.tag
+
+    private val questionIds by lazy { questions.mapTo(HashSet()) { it.id } }
+    private val labIds by lazy { labs.mapTo(HashSet()) { it.id } }
+
+    /** Number of topics in this view the user has marked as learned. */
+    fun learnedCount(isLearned: (String, String) -> Boolean) =
+        categories.sumOf { c -> c.topics.count { isLearned(c.id, it.id) } }
+    fun countQuestions(ids: Set<String>) = ids.count { it in questionIds }
+    fun countLabs(ids: Set<String>) = ids.count { it in labIds }
 
     companion object {
         fun fromAssets(context: Context): ContentRepository {
             fun read(name: String) = context.assets.open(name).bufferedReader(Charsets.UTF_8).use { it.readText() }
             return ContentRepository(read("theory.json"), read("questions.json"), read("labs.json"))
         }
-    }
-
-    fun category(id: String) = categories.first { it.id == id }
-    fun topic(categoryId: String, topicId: String) = category(categoryId).topics.first { it.id == topicId }
-    fun lab(id: String) = labs.first { it.id == id }
-    fun questionsFor(categoryId: String) = questions.filter { it.categoryId == categoryId }
 
     private fun JSONArray.strings(): List<String> = (0 until length()).map { getString(it) }
     private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
@@ -33,11 +65,13 @@ class ContentRepository(theoryJson: String, questionsJson: String, labsJson: Str
             title = c.getString("title"),
             icon = c.getString("icon"),
             weight = c.getInt("weight"),
+            weight2 = c.optInt("weight2", c.getInt("weight")),
             description = c.getString("description"),
             topics = c.getJSONArray("topics").objects().map { t ->
                 Topic(
                     id = t.getString("id"),
                     title = t.getString("title"),
+                    ver = t.optStr("ver"),
                     cards = t.getJSONArray("cards").objects().map { card ->
                         TheoryCard(
                             title = card.getString("title"),
@@ -59,6 +93,7 @@ class ContentRepository(theoryJson: String, questionsJson: String, labsJson: Str
             options = q.getJSONArray("options").strings(),
             answers = q.getJSONArray("answer").let { a -> (0 until a.length()).map { a.getInt(it) }.toSet() },
             explanation = q.getString("expl"),
+            ver = q.optStr("ver"),
         )
     }
 
@@ -76,9 +111,18 @@ class ContentRepository(theoryJson: String, questionsJson: String, labsJson: Str
                     prompt = s.getString("prompt"),
                     commands = s.getJSONArray("commands").strings(),
                     hint = s.optStr("hint"),
+                    output = s.optStr("output"),
                 )
             },
             verify = l.optJSONArray("verify")?.strings() ?: emptyList(),
+            ver = l.optStr("ver"),
+            trouble = l.optBoolean("trouble", false),
         )
     }
+    }
+
+    fun category(id: String) = categories.first { it.id == id }
+    fun topic(categoryId: String, topicId: String) = category(categoryId).topics.first { it.id == topicId }
+    fun lab(id: String) = labs.first { it.id == id }
+    fun questionsFor(categoryId: String) = questions.filter { it.categoryId == categoryId }
 }

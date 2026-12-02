@@ -83,7 +83,7 @@ fun LabsScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHostCon
                             Text(c.title, style = MaterialTheme.typography.titleMedium)
                         }
                     }
-                    items(labs) { lab -> LabCard(lab, lab.id in done) { nav.navigate("lab/${lab.id}") } }
+                    items(labs) { lab -> LabCard(repo, lab, lab.id in done) { nav.navigate("lab/${lab.id}") } }
                 }
             }
         }
@@ -91,7 +91,7 @@ fun LabsScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHostCon
 }
 
 @Composable
-private fun LabCard(lab: Lab, completed: Boolean, onClick: () -> Unit) {
+private fun LabCard(repo: ContentRepository, lab: Lab, completed: Boolean, onClick: () -> Unit) {
     AppCard(Modifier.fillMaxWidth(), onClick = onClick) {
         Row(Modifier.fillMaxWidth().background(TermBg).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -105,7 +105,9 @@ private fun LabCard(lab: Lab, completed: Boolean, onClick: () -> Unit) {
             Text(lab.objective, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, modifier = Modifier.padding(top = 4.dp))
             Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DifficultyPill(lab.difficulty)
-                Text("${lab.steps.size} βήματα · ${lab.steps.sumOf { it.commands.size }} εντολές", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (lab.trouble) TagPill("Βρες τη βλάβη", Danger)
+                VersionOnlyPill(repo, lab.ver)
+                Text("${lab.steps.size} βήματα", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         }
     }
@@ -152,6 +154,7 @@ fun LabScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHostCont
         lineIndex++
         input = ""
         if (lineIndex >= lab.steps[stepIndex].commands.size) {
+            lab.steps[stepIndex].output?.lines()?.forEach { log += TermLine(it, TermInfo) }
             log += TermLine("✔ Βήμα ${stepIndex + 1} ολοκληρώθηκε", TermOk)
             startStep(stepIndex + 1)
         }
@@ -189,7 +192,7 @@ fun LabScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHostCont
 
     ScreenScaffold(
         lab.title, LabBrush, nav,
-        subtitle = "${lab.difficulty} · ${lab.steps.size} βήματα",
+        subtitle = (if (lab.trouble) "Troubleshooting · " else "") + "${lab.difficulty} · ${lab.steps.size} βήματα",
         actions = { if (!wide) IconButton(onClick = { showBrief = !showBrief }) { Icon(if (showBrief) Icons.Filled.ExpandLess else Icons.Filled.Info, "Περιγραφή") } },
     ) { pad ->
         if (wide) {
@@ -340,11 +343,11 @@ private fun Terminal(
                 Box(Modifier.padding(end = 7.dp).size(11.dp).clip(CircleShape).background(it))
             }
             Spacer(Modifier.width(8.dp))
-            Text("${prompt.takeWhile { it != '>' && it != '#' && it != '(' }} — console", color = TermDim, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+            Text("${prompt.takeWhile { it != '>' && it != '#' && it != '(' && it != '$' }} — ${if (prompt.endsWith("$")) "ssh" else "console"}", color = TermDim, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
         }
         LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
             item {
-                Text("Cisco IOS Software · ${lab.title}", color = TermDim, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                Text("${if (lab.steps.first().prompt.endsWith("$")) "Linux shell" else "Cisco IOS Software"} · ${lab.title}", color = TermDim, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
                 if (log.isEmpty()) Text("Πληκτρολόγησε την πρώτη εντολή παρακάτω…", color = TermDim, fontFamily = FontFamily.Monospace, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
             }
             items(log.size) { i -> Text(log[i].text, color = log[i].color, fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 19.sp) }

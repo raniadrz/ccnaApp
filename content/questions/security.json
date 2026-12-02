@@ -20,5 +20,7 @@
 {"q":"Τι αντικαθιστά το PSK στο WPA3-Personal;","options":["TKIP","SAE","EAP-TLS","WEP"],"answer":[1],"expl":"Το SAE (Simultaneous Authentication of Equals) προστατεύει από offline dictionary attacks."},
 {"q":"Στο 802.1X, ποιος ρόλος είναι ο switch ή ο AP;","options":["Supplicant","Authenticator","Authentication server","Proxy"],"answer":[1],"expl":"Supplicant = client, Authenticator = switch/AP/WLC, Authentication server = RADIUS."},
 {"q":"Ποια κρυπτογράφηση χρησιμοποιεί το WPA2;","options":["RC4/TKIP","AES-CCMP","DES","GCMP-256"],"answer":[1],"expl":"Το WPA2 χρησιμοποιεί AES-CCMP. Το WPA3 χρησιμοποιεί GCMP."},
-{"q":"Ποιο από τα παρακάτω είναι μέτρο φυσικής ασφάλειας;","options":["Badge readers","Firewall","ACL","Antivirus"],"answer":[0],"expl":"Badges, κλειδαριές και κάμερες ελέγχουν τη φυσική πρόσβαση."}
+{"q":"Ποιο από τα παρακάτω είναι μέτρο φυσικής ασφάλειας;","options":["Badge readers","Firewall","ACL","Antivirus"],"answer":[0],"expl":"Badges, κλειδαριές και κάμερες ελέγχουν τη φυσική πρόσβαση."},
+{"q":"Ποια λειτουργία χρησιμοποιείται για να εμποδίσει ψεύτικους DHCPv6 servers;","options":["RA Guard","DHCPv6 Guard","Port security","Storm control"],"answer":[1],"expl":"Το DHCPv6 Guard μπλοκάρει DHCPv6 replies σε μη εξουσιοδοτημένες θύρες.","ver":"v2"},
+{"q":"Ποια μεταφορά αρχείων είναι κατάλληλη για backup ρυθμίσεων όταν απαιτείται εμπιστευτικότητα;","options":["TFTP","FTP","SCP","HTTP"],"answer":[2],"expl":"Το SCP κρυπτογραφεί μέσω SSH."}
 ]

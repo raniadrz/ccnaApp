@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.ccna.trainer.data.ContentRepository
+import com.ccna.trainer.data.ExamVersion
 import com.ccna.trainer.data.ProgressStore
 
 const val PASS_MARK = 82
@@ -34,7 +35,9 @@ fun HomeScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHostCon
     val wide = LocalWidthClass.current.isWide
 
     val totalTopics = repo.categories.sumOf { it.topics.size }
-    val learned = progress.learnedTopics().size
+    val learned = repo.learnedCount(progress::isLearned)
+    var chooseVersion by remember { mutableStateOf(false) }
+    val examVersion = progress.examVersion.value
     val labsDone = progress.completedLabs().count { id -> repo.labs.any { it.id == id } }
     val seen = progress.seenQuestions().count { id -> repo.questions.any { it.id == id } }
     val overall = listOf(
@@ -47,8 +50,19 @@ fun HomeScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHostCon
     ScreenScaffold(
         title = "CCNA Trainer",
         brush = BrandBrush,
-        subtitle = "Η προετοιμασία σου για το Cisco CCNA 200-301",
-        actions = { IconButton(onClick = { confirmReset = true }) { Icon(Icons.Filled.RestartAlt, "Επαναφορά") } },
+        subtitle = "Η προετοιμασία σου για το Cisco CCNA 200-301 ${examVersion.label}",
+        actions = {
+            Row(
+                Modifier.padding(end = 4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.18f))
+                    .clickableRow { chooseVersion = true }.padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.Tune, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(examVersion.label, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+            }
+            IconButton(onClick = { confirmReset = true }) { Icon(Icons.Filled.RestartAlt, "Επαναφορά") }
+        },
         headerExtra = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ProgressRing(overall, size = if (wide) 112.dp else 92.dp, stroke = 10.dp, brush = Brush.sweepGradient(listOf(Cyan, Success, Cyan))) {
@@ -79,7 +93,7 @@ fun HomeScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHostCon
                         }
                         Column(Modifier.weight(0.85f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             ExamCard(progress, nav)
-                            Mistakes(progress, nav)
+                            Mistakes(repo, progress, nav)
                             History(progress)
                         }
                     }
@@ -87,7 +101,7 @@ fun HomeScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHostCon
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         QuickActions(repo, nav, columns = 2)
                         ExamCard(progress, nav)
-                        Mistakes(progress, nav)
+                        Mistakes(repo, progress, nav)
                         Domains(repo, progress, nav)
                         History(progress)
                     }
@@ -108,6 +122,46 @@ fun HomeScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHostCon
         text = { Text("Θα διαγραφούν όλη η πρόοδος, οι βαθμολογίες και το ιστορικό.") },
         confirmButton = { TextButton(onClick = { progress.resetAll(); confirmReset = false }) { Text("Διαγραφή") } },
         dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Άκυρο") } },
+    )
+
+    if (chooseVersion) VersionDialog(examVersion, onDismiss = { chooseVersion = false }) {
+        chooseVersion = false
+        progress.setExamVersion(it)
+    }
+}
+
+@Composable
+private fun VersionDialog(current: ExamVersion, onDismiss: () -> Unit, onSelect: (ExamVersion) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Έκδοση εξέτασης") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Η θεωρία, τα τεστ, τα εργαστήρια και η προσομοίωση ακολουθούν την ύλη και τα βάρη της έκδοσης που επιλέγεις.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                listOf(
+                    ExamVersion.V1 to "Εξετάσεις έως 2 Φεβρουαρίου 2027",
+                    ExamVersion.V2 to "Εξετάσεις από 3 Φεβρουαρίου 2027 (OSPFv3, VRRP, storm control, RA Guard, Agentic AI, Ansible)",
+                ).forEach { (v, desc) ->
+                    val sel = v == current
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .background(if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                            .clickableRow { onSelect(v) }.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = sel, onClick = { onSelect(v) })
+                        Column(Modifier.weight(1f)) {
+                            Text("CCNA 200-301 ${v.label}", fontWeight = FontWeight.Bold)
+                            Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Κλείσιμο") } },
     )
 }
 
@@ -168,8 +222,8 @@ private fun ExamCard(progress: ProgressStore, nav: NavHostController) {
 }
 
 @Composable
-private fun Mistakes(progress: ProgressStore, nav: NavHostController) {
-    val wrong = progress.wrongQuestions().size
+private fun Mistakes(repo: ContentRepository, progress: ProgressStore, nav: NavHostController) {
+    val wrong = repo.countQuestions(progress.wrongQuestions())
     if (wrong == 0) return
     AppCard(Modifier.fillMaxWidth(), onClick = { nav.navigate("quizrun/wrong/all") }) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {

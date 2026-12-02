@@ -198,6 +198,24 @@ fun screenPadding(): Dp = when (LocalWidthClass.current) {
     WidthClass.Expanded -> 32.dp
 }
 
+/** Small colored label, e.g. "Νέο στη v2.0" or "Troubleshooting". */
+@Composable
+fun TagPill(text: String, color: Color, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        color = color,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Bold,
+        maxLines = 1,
+        modifier = modifier.clip(CircleShape).background(color.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 3.dp),
+    )
+}
+
+@Composable
+fun VersionOnlyPill(repo: com.ccna.trainer.data.ContentRepository, ver: String?, modifier: Modifier = Modifier) {
+    if (repo.isVersionOnly(ver)) TagPill(if (ver == "v2") "Νέο στη v2.0" else "Μόνο v1.1", if (ver == "v2") Violet else Amber, modifier)
+}
+
 @Composable
 fun DifficultyPill(text: String) {
     val c = when (text) {

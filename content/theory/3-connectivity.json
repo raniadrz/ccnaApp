@@ -3,6 +3,7 @@
   "title": "Συνδεσιμότητα IP (Routing)",
   "icon": "route",
   "weight": 25,
+  "weight2": 20,
   "description": "IP Connectivity: πίνακας δρομολόγησης, απόφαση προώθησης, στατική δρομολόγηση IPv4/IPv6, OSPFv2 single-area και First Hop Redundancy Protocols.",
   "topics": [
     {
@@ -65,6 +66,18 @@
             "Το floating static λειτουργεί όπως στο IPv4 (AD στο τέλος της εντολής)."
           ],
           "code": "R1(config)# ipv6 unicast-routing\nR1(config)# ipv6 route 2001:db8:2::/64 2001:db8:12::2\nR1(config)# ipv6 route ::/0 g0/0 fe80::1\nR1(config)# ipv6 route ::/0 2001:db8:99::1 200\n\nR1# show ipv6 route static"
+        },
+        {
+          "title": "Troubleshooting στατικών διαδρομών",
+          "points": [
+            "Λάθος next hop (διεύθυνση που δεν ανήκει σε συνδεδεμένο subnet): η διαδρομή δεν μπαίνει στον routing table.",
+            "Αν πέσει το exit interface, η στατική διαδρομή αφαιρείται από τον πίνακα.",
+            "Λάθος μάσκα: η διαδρομή καλύπτει λάθος εύρος, επιλέγεται άλλη (longest prefix match).",
+            "Floating route με AD μικρότερη από το δυναμικό πρωτόκολλο: θα χρησιμοποιηθεί πάντα, όχι μόνο ως εφεδρική.",
+            "Θυμήσου τη διαδρομή επιστροφής: ο απομακρυσμένος router χρειάζεται επίσης διαδρομή προς το δίκτυό σου.",
+            "Εργαλεία: show ip route, show ip route static, ping, traceroute."
+          ],
+          "code": "R1# show ip route static\nR1# show ip route 10.2.2.0\nR1# traceroute 10.2.2.10\nR1(config)# no ip route 10.2.2.0 255.255.255.0 10.0.13.3\nR1(config)# ip route 10.2.2.0 255.255.255.0 10.0.12.2"
         }
       ]
     },
@@ -123,6 +136,35 @@
       ]
     },
     {
+      "id": "ospfv3",
+      "title": "OSPFv3 (IPv6)",
+      "ver": "v2",
+      "cards": [
+        {
+          "title": "OSPFv3 βασικά",
+          "points": [
+            "Η έκδοση του OSPF για IPv6 (RFC 5340). Ίδια λογική: areas, LSAs, DR/BDR, κόστος, SPF.",
+            "Οι γείτονες επικοινωνούν με link-local διευθύνσεις. Multicast: FF02::5 (όλοι οι OSPF routers) και FF02::6 (DR/BDR).",
+            "Router ID: 32-bit σε μορφή IPv4. Αν ο router δεν έχει καμία IPv4 διεύθυνση, πρέπει να οριστεί χειροκίνητα με router-id.",
+            "Ενεργοποιείται απευθείας στο interface (όχι με network εντολές).",
+            "Απαιτείται ipv6 unicast-routing για να δρομολογεί ο router IPv6.",
+            "Νέα LSA τύπων: Link LSA (type 8) και Intra-Area Prefix LSA (type 9)."
+          ]
+        },
+        {
+          "title": "Ρύθμιση & επαλήθευση",
+          "points": [
+            "Δημιούργησε τη διεργασία με ipv6 router ospf <pid> και όρισε router-id.",
+            "Σε κάθε interface: ipv6 ospf <pid> area <area>.",
+            "passive-interface και auto-cost reference-bandwidth λειτουργούν όπως στο OSPFv2.",
+            "Οι εντολές επαλήθευσης είναι ίδιες με το OSPFv2 αλλά με ipv6 αντί για ip."
+          ],
+          "code": "R1(config)# ipv6 unicast-routing\nR1(config)# ipv6 router ospf 1\nR1(config-rtr)# router-id 1.1.1.1\nR1(config-rtr)# passive-interface g0/1\nR1(config)# interface g0/0\nR1(config-if)# ipv6 ospf 1 area 0\n\nR1# show ipv6 ospf neighbor\nR1# show ipv6 ospf interface brief\nR1# show ipv6 route ospf",
+          "tip": "Στον IPv6 routing table οι OSPF διαδρομές εμφανίζονται με O και next hop μια link-local (FE80::) διεύθυνση."
+        }
+      ]
+    },
+    {
       "id": "fhrp",
       "title": "First Hop Redundancy (FHRP)",
       "cards": [
@@ -144,6 +186,19 @@
             "Priority default 100. Κερδίζει η μεγαλύτερη priority (σε ισοπαλία η μεγαλύτερη IP)."
           ],
           "code": "R1(config)# interface g0/1\nR1(config-if)# standby version 2\nR1(config-if)# standby 1 ip 192.168.1.254\nR1(config-if)# standby 1 priority 110\nR1(config-if)# standby 1 preempt\n\nR1# show standby brief"
+        },
+        {
+          "title": "Ρύθμιση VRRP",
+          "points": [
+            "VRRP (RFC 5798) είναι ανοιχτό πρότυπο. Ρόλοι: Master (προωθεί) και Backup.",
+            "Η virtual IP μπορεί να είναι και η πραγματική IP του router (τότε αυτός είναι ο owner με priority 255).",
+            "Virtual MAC: 0000.5E00.01xx (xx = group σε hex).",
+            "Default priority 100. Preemption είναι ενεργό από προεπιλογή (στο HSRP όχι).",
+            "Advertisements κάθε 1 s στη multicast 224.0.0.18.",
+            "Σε νεότερα IOS-XE: fhrp version vrrp v3 και vrrp X address-family ipv4."
+          ],
+          "code": "R1(config)# interface g0/0\nR1(config-if)# ip address 192.168.1.2 255.255.255.0\nR1(config-if)# vrrp 10 ip 192.168.1.1\nR1(config-if)# vrrp 10 priority 120\nR1# show vrrp brief",
+          "tip": "HSRP: Active/Standby, 0000.0C07.ACxx, χωρίς preempt. VRRP: Master/Backup, 0000.5E00.01xx, με preempt."
         }
       ]
     }

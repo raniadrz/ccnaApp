@@ -3,6 +3,7 @@
   "title": "Βασικές αρχές δικτύων",
   "icon": "hub",
   "weight": 20,
+  "weight2": 25,
   "description": "Network Fundamentals: μοντέλα OSI/TCP-IP, συσκευές, τοπολογίες, καλωδίωση, TCP/UDP, IPv4/IPv6, subnetting, βασικά ασύρματων, virtualization και switching.",
   "topics": [
     {
@@ -139,7 +140,8 @@
             "Point-to-point: δύο συσκευές, π.χ. σειριακή σύνδεση WAN."
           ]
         }
-      ]
+      ],
+      "ver": "v1"
     },
     {
       "id": "cabling",
@@ -220,7 +222,8 @@
           ],
           "tip": "Τα ports εμφανίζονται συχνά σε ερωτήσεις ACL. Απομνημόνευσε τουλάχιστον 22, 23, 53, 67/68, 69, 80, 123, 161, 443, 514."
         }
-      ]
+      ],
+      "ver": "v1"
     },
     {
       "id": "ipv4",
@@ -423,6 +426,58 @@
             "ARP: βρίσκει τη MAC από μια γνωστή IP. Το request είναι broadcast (FFFF.FFFF.FFFF), το reply unicast.",
             "Για απομακρυσμένο προορισμό, ο host κάνει ARP για τη MAC του default gateway."
           ]
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Αντιμετώπιση προβλημάτων (troubleshooting)",
+      "cards": [
+        {
+          "title": "Μεθοδολογία",
+          "points": [
+            "1) Συλλογή πληροφοριών & ορισμός του προβλήματος, 2) υπόθεση αιτίας, 3) δοκιμή, 4) διόρθωση, 5) επιβεβαίωση, 6) τεκμηρίωση.",
+            "Bottom-up: ξεκινάς από το Layer 1 (καλώδιο, interface) και ανεβαίνεις. Top-down: από την εφαρμογή προς τα κάτω.",
+            "Divide-and-conquer: ξεκινάς από τη μέση (π.χ. ping) και κινείσαι πάνω ή κάτω ανάλογα με το αποτέλεσμα.",
+            "Follow-the-path: ακολουθείς τη διαδρομή του πακέτου hop-by-hop (traceroute, show ip route σε κάθε router).",
+            "Άλλαζε ένα πράγμα κάθε φορά και επιβεβαίωνε. Κράτα baseline (show running-config, show interfaces) για σύγκριση."
+          ]
+        },
+        {
+          "title": "Interface: status & σφάλματα",
+          "points": [
+            "up/up: όλα OK. administratively down/down: λείπει το no shutdown.",
+            "down/down: πρόβλημα L1 (καλώδιο, η άλλη πλευρά shutdown, SFP).",
+            "up/down: πρόβλημα L2 (encapsulation mismatch, keepalives, err-disabled σε κάποιες περιπτώσεις).",
+            "err-disabled: port security, BPDU Guard, DHCP snooping rate limit. Διόρθωση: shutdown / no shutdown ή errdisable recovery.",
+            "Duplex mismatch: late collisions στην half-duplex πλευρά, CRC/runts στην full. Ρύθμισε και τις δύο πλευρές ίδια ή auto.",
+            "Speed mismatch: συνήθως το link μένει down/down.",
+            "Αυξανόμενα CRC/input errors: κακό καλώδιο, παρεμβολές ή duplex mismatch."
+          ],
+          "code": "R1# show ip interface brief\nR1# show interfaces g0/1\nSW1# show interfaces status\nSW1# show interfaces status err-disabled"
+        },
+        {
+          "title": "Έλεγχος IP παραμέτρων client",
+          "points": [
+            "Έλεγξε IP, μάσκα, default gateway και DNS: ipconfig /all (Windows), ip addr / ip route (Linux), ifconfig (macOS).",
+            "169.254.x.x (APIPA): ο client δεν βρήκε DHCP server. Έλεγξε VLAN, ip helper-address, pool, DHCP snooping.",
+            "Ping στο 127.0.0.1 → στο δικό σου IP → στο gateway → σε απομακρυσμένο host → σε όνομα (DNS).",
+            "Λάθος μάσκα: ο host νομίζει ότι απομακρυσμένοι hosts είναι τοπικοί (ή το αντίστροφο).",
+            "Λάθος gateway: τοπικά OK, εκτός subnet αποτυγχάνει.",
+            "Ping σε IP λειτουργεί αλλά σε όνομα όχι → πρόβλημα DNS (nslookup)."
+          ],
+          "code": "C:\\> ipconfig /all\nC:\\> ipconfig /release\nC:\\> ipconfig /renew\nC:\\> nslookup www.cisco.com\n$ ip addr show\n$ ip route"
+        },
+        {
+          "title": "Troubleshooting DHCP",
+          "points": [
+            "Client σε άλλο subnet από τον server: χρειάζεται ip helper-address στο interface/SVI που βλέπει τους clients.",
+            "Έλεγξε ότι το network του pool ταιριάζει με το subnet του gateway interface.",
+            "Εξαντλημένο pool ή διευθύνσεις που δεν εξαιρέθηκαν (σύγκρουση με στατικές): show ip dhcp pool, show ip dhcp conflict.",
+            "Με DHCP snooping, η θύρα προς τον server/uplink πρέπει να είναι trusted.",
+            "Η access θύρα του client πρέπει να είναι στο σωστό VLAN."
+          ],
+          "code": "R1# show ip dhcp binding\nR1# show ip dhcp pool\nR1# show ip dhcp conflict\nR2# show running-config interface g0/0 | include helper\nR1# debug ip dhcp server events"
         }
       ]
     }

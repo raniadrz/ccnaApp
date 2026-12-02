@@ -96,14 +96,15 @@
     {
       "id": "stp",
       "cat": "access",
-      "title": "STP: root bridge, PortFast, BPDU Guard",
+      "title": "STP: root primary/secondary, PortFast, BPDU Guard",
       "difficulty": "Μέτριο",
-      "objective": "Κάνε τον SW1 root για το VLAN 10, ενεργοποίησε Rapid PVST+ και προστάτευσε τις access θύρες.",
-      "topology": "      [SW1] root VLAN 10\n      /    \\\n  [SW2]────[SW3]\n  G0/5 → PC",
+      "objective": "Κάνε τον SW1 root primary και τον SW3 root secondary για το VLAN 10, ενεργοποίησε Rapid PVST+ και προστάτευσε τις access θύρες.",
+      "topology": "      [SW1] root primary\n      /    \\\n  [SW2]────[SW3] root secondary\n  G0/5 → PC",
       "steps": [
         {"task": "Στον SW1 ενεργοποίησε Rapid PVST+ και κάνε τον root primary για το VLAN 10.", "prompt": "SW1#", "commands": ["configure terminal", "spanning-tree mode rapid-pvst", "spanning-tree vlan 10 root primary", "end"]},
+        {"task": "Στον SW3 ενεργοποίησε Rapid PVST+ και κάνε τον root secondary για το VLAN 10 (εφεδρικός root).", "prompt": "SW3#", "commands": ["configure terminal", "spanning-tree mode rapid-pvst", "spanning-tree vlan 10 root secondary", "end"], "hint": "Το root secondary θέτει priority 28672."},
         {"task": "Στον SW2 ενεργοποίησε PortFast και BPDU Guard στη θύρα G0/5 προς το PC.", "prompt": "SW2#", "commands": ["configure terminal", "spanning-tree mode rapid-pvst", "interface GigabitEthernet0/5", "switchport mode access", "spanning-tree portfast", "spanning-tree bpduguard enable", "end"]},
-        {"task": "Έλεγξε το spanning tree για το VLAN 10.", "prompt": "SW2#", "commands": ["show spanning-tree vlan 10"]}
+        {"task": "Έλεγξε το spanning tree για το VLAN 10.", "prompt": "SW2#", "commands": ["show spanning-tree vlan 10"], "output": "VLAN0010\n  Spanning tree enabled protocol rstp\n  Root ID    Priority    24586\n             Address     5254.0011.1111\n  Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)\n\nInterface        Role Sts Cost      Prio.Nbr Type\n---------------- ---- --- --------- -------- ----------------\nGi0/1            Root FWD 4         128.1    P2p\nGi0/2            Altn BLK 4         128.2    P2p\nGi0/5            Desg FWD 4         128.5    P2p Edge"}
       ],
       "verify": ["show spanning-tree vlan 10", "show spanning-tree summary"]
     },
@@ -302,6 +303,165 @@
         {"task": "Δες τον πίνακα bindings.", "prompt": "SW1#", "commands": ["show ip dhcp snooping binding"]}
       ],
       "verify": ["show ip dhcp snooping", "show ip arp inspection vlan 10"]
+    },
+    {
+      "id": "ospfv3",
+      "cat": "connectivity",
+      "ver": "v2",
+      "title": "OSPFv3 για IPv6",
+      "difficulty": "Μέτριο",
+      "objective": "Ρύθμισε OSPFv3 area 0 ανάμεσα στους R1 και R2 ώστε να ανταλλάσσουν τα IPv6 LAN τους.",
+      "topology": "LAN 2001:DB8:1::/64 ─ G0/1 [R1] G0/0 ── 2001:DB8:12::/64 ── G0/0 [R2] G0/1 ─ LAN 2001:DB8:2::/64",
+      "steps": [
+        {"task": "Στον R1 ενεργοποίησε IPv6 routing και δημιούργησε τη διεργασία OSPFv3 1 με router-id 1.1.1.1.", "prompt": "R1#", "commands": ["configure terminal", "ipv6 unicast-routing", "ipv6 router ospf 1", "router-id 1.1.1.1", "exit"], "hint": "Χωρίς IPv4 διευθύνσεις το router-id είναι υποχρεωτικό."},
+        {"task": "Ενεργοποίησε OSPFv3 area 0 στα G0/0 και G0/1 του R1.", "prompt": "R1(config)#", "commands": ["interface GigabitEthernet0/0", "ipv6 ospf 1 area 0", "interface GigabitEthernet0/1", "ipv6 ospf 1 area 0", "end"]},
+        {"task": "Στον R2 κάνε το ίδιο με router-id 2.2.2.2.", "prompt": "R2#", "commands": ["configure terminal", "ipv6 unicast-routing", "ipv6 router ospf 1", "router-id 2.2.2.2", "exit", "interface GigabitEthernet0/0", "ipv6 ospf 1 area 0", "interface GigabitEthernet0/1", "ipv6 ospf 1 area 0", "end"]},
+        {"task": "Επαλήθευσε τη γειτνίαση στον R1.", "prompt": "R1#", "commands": ["show ipv6 ospf neighbor"], "output": "Neighbor ID     Pri   State           Dead Time   Interface ID    Interface\n2.2.2.2           1   FULL/DR         00:00:35    3               GigabitEthernet0/0"},
+        {"task": "Δες τις OSPFv3 διαδρομές.", "prompt": "R1#", "commands": ["show ipv6 route ospf"], "output": "O   2001:DB8:2::/64 [110/2]\n     via FE80::2, GigabitEthernet0/0"}
+      ],
+      "verify": ["show ipv6 ospf neighbor", "show ipv6 ospf interface brief", "show ipv6 route ospf"]
+    },
+    {
+      "id": "vrrp",
+      "cat": "connectivity",
+      "title": "VRRP: εφεδρικό gateway",
+      "difficulty": "Μέτριο",
+      "objective": "Οι R1 και R2 μοιράζονται το virtual gateway 192.168.1.1 με VRRP group 10. Ο R1 είναι Master.",
+      "topology": "        PCs (GW 192.168.1.1)\n            │\n        [SW1]\n        /     \\\n G0/0 .2[R1]   [R2].3 G0/0",
+      "steps": [
+        {"task": "Στον R1 ρύθμισε VRRP group 10 με virtual IP 192.168.1.1 και priority 120.", "prompt": "R1#", "commands": ["configure terminal", "interface GigabitEthernet0/0", "vrrp 10 ip 192.168.1.1", "vrrp 10 priority 120", "end"]},
+        {"task": "Στον R2 ρύθμισε VRRP group 10 με την ίδια virtual IP (default priority).", "prompt": "R2#", "commands": ["configure terminal", "interface GigabitEthernet0/0", "vrrp 10 ip 192.168.1.1", "end"]},
+        {"task": "Επαλήθευσε στον R1.", "prompt": "R1#", "commands": ["show vrrp brief"], "output": "Interface          Grp Pri Time  Own Pre State   Master addr     Group addr\nGi0/0              10  120 3531       Y  Master  192.168.1.2     192.168.1.1"}
+      ],
+      "verify": ["show vrrp brief", "show vrrp"]
+    },
+    {
+      "id": "storm-raguard",
+      "cat": "security",
+      "ver": "v2",
+      "title": "Storm control & IPv6 RA Guard",
+      "difficulty": "Μέτριο",
+      "objective": "Περιόρισε τα broadcasts στις θύρες χρηστών και μπλόκαρε ψεύτικα IPv6 Router Advertisements.",
+      "topology": "[R1] ── G0/24 [SW1] G0/1-10 ── PCs",
+      "steps": [
+        {"task": "Στις θύρες G0/1-10 όρισε storm control για broadcast στο 10% και ενέργεια trap.", "prompt": "SW1#", "commands": ["configure terminal", "interface range GigabitEthernet0/1 - 10", "storm-control broadcast level 10", "storm-control action trap", "exit"]},
+        {"task": "Δημιούργησε RA Guard policy HOSTS με ρόλο host.", "prompt": "SW1(config)#", "commands": ["ipv6 nd raguard policy HOSTS", "device-role host", "exit"]},
+        {"task": "Εφάρμοσε την πολιτική στις θύρες χρηστών.", "prompt": "SW1(config)#", "commands": ["interface range GigabitEthernet0/1 - 10", "ipv6 nd raguard attach-policy HOSTS", "end"]},
+        {"task": "Έλεγξε το storm control.", "prompt": "SW1#", "commands": ["show storm-control broadcast"], "output": "Interface  Filter State   Upper        Lower        Current\n---------  -------------  -----------  -----------  ----------\nGi0/1      Forwarding      10.00%       10.00%        0.00%\nGi0/2      Forwarding      10.00%       10.00%        0.00%"}
+      ],
+      "verify": ["show storm-control", "show ipv6 nd raguard policy HOSTS"]
+    },
+    {
+      "id": "scp-backup",
+      "cat": "services",
+      "title": "Ασφαλής μεταφορά αρχείων με SCP",
+      "difficulty": "Μέτριο",
+      "objective": "Ενεργοποίησε τον R1 ως SCP server και κράτα backup της ρύθμισης σε απομακρυσμένο server με SCP.",
+      "topology": "[R1] 10.0.0.1 ──── 10.0.0.50 [Backup server (SSH)]",
+      "steps": [
+        {"task": "Ενεργοποίησε AAA με τοπική βάση για login και exec authorization.", "prompt": "R1#", "commands": ["configure terminal", "aaa new-model", "aaa authentication login default local", "aaa authorization exec default local"], "hint": "Το SSH (hostname, domain, RSA κλειδιά, local user) υποθέτουμε ότι είναι ήδη ρυθμισμένο."},
+        {"task": "Ενεργοποίησε τον SCP server.", "prompt": "R1(config)#", "commands": ["ip scp server enable", "end"]},
+        {"task": "Αντέγραψε τη running-config στον server 10.0.0.50 ως χρήστης admin.", "prompt": "R1#", "commands": ["copy running-config scp://admin@10.0.0.50/r1.cfg"], "output": "Address or name of remote host [10.0.0.50]?\nDestination username [admin]?\nDestination filename [r1.cfg]?\nPassword:\n!\n2871 bytes copied in 1.204 secs"}
+      ],
+      "verify": ["show running-config | include scp", "dir flash:"]
+    },
+    {
+      "id": "ansible",
+      "cat": "automation",
+      "ver": "v2",
+      "title": "Ansible: VLANs με playbook",
+      "difficulty": "Μέτριο",
+      "objective": "Από τον control node εκτέλεσε ένα playbook που δημιουργεί VLANs στους switches, πρώτα σε dry run.",
+      "topology": "[ansible control node] ──SSH── [sw1] [sw2]",
+      "steps": [
+        {"task": "Δες το inventory.", "prompt": "netops@ansible$", "commands": ["cat inventory.yml"], "output": "all:\n  children:\n    switches:\n      hosts:\n        sw1: {ansible_host: 10.0.0.11}\n        sw2: {ansible_host: 10.0.0.12}\n      vars:\n        ansible_network_os: cisco.ios.ios\n        ansible_connection: ansible.netcommon.network_cli"},
+        {"task": "Τρέξε το vlans.yml σε check mode (dry run).", "prompt": "netops@ansible$", "commands": ["ansible-playbook -i inventory.yml vlans.yml --check"], "output": "PLAY [Ρύθμιση VLANs] *****************************\nTASK [VLAN 10 και 20] ****************************\nchanged: [sw1]\nchanged: [sw2]\nPLAY RECAP ***************************************\nsw1 : ok=1 changed=1 unreachable=0 failed=0\nsw2 : ok=1 changed=1 unreachable=0 failed=0"},
+        {"task": "Εφάρμοσε το playbook κανονικά.", "prompt": "netops@ansible$", "commands": ["ansible-playbook -i inventory.yml vlans.yml"], "output": "PLAY RECAP ***************************************\nsw1 : ok=1 changed=1 unreachable=0 failed=0\nsw2 : ok=1 changed=1 unreachable=0 failed=0"},
+        {"task": "Τρέξε το ξανά για να δεις το idempotency.", "prompt": "netops@ansible$", "commands": ["ansible-playbook -i inventory.yml vlans.yml"], "output": "PLAY RECAP ***************************************\nsw1 : ok=1 changed=0 unreachable=0 failed=0\nsw2 : ok=1 changed=0 unreachable=0 failed=0", "hint": "changed=0: οι switches είναι ήδη στη ζητούμενη κατάσταση."}
+      ],
+      "verify": ["ansible switches -i inventory.yml -m cisco.ios.ios_command -a \"commands='show vlan brief'\""]
+    },
+    {
+      "id": "ts-dhcp",
+      "cat": "services",
+      "trouble": true,
+      "title": "Βλάβη: οι clients παίρνουν 169.254.x.x",
+      "difficulty": "Μέτριο",
+      "objective": "Οι PCs στο 192.168.20.0/24 δεν παίρνουν διεύθυνση. Ο DHCP server είναι ο R1 (10.0.12.1). Βρες και διόρθωσε τη βλάβη.",
+      "topology": "[R1] DHCP 10.0.12.1 ──── 10.0.12.2 [R2] G0/1 192.168.20.1 ── PCs",
+      "steps": [
+        {"task": "Στον R1 έλεγξε ότι υπάρχει pool για το 192.168.20.0/24.", "prompt": "R1#", "commands": ["show ip dhcp pool"], "output": "Pool VLAN20 :\n Utilization mark (high/low)    : 100 / 0\n Total addresses                : 254\n Leased addresses               : 0\n Current index        IP address range                    Leased addresses\n 192.168.20.11        192.168.20.1     - 192.168.20.254    0"},
+        {"task": "Το pool υπάρχει αλλά κανένα lease. Έλεγξε τη ρύθμιση του G0/1 στον R2 (gateway των clients).", "prompt": "R2#", "commands": ["show running-config interface GigabitEthernet0/1"], "output": "interface GigabitEthernet0/1\n ip address 192.168.20.1 255.255.255.0\n duplex auto\n speed auto\nend", "hint": "Τι χρειάζεται για να περάσουν τα DHCP broadcasts στον R1;"},
+        {"task": "Λείπει το DHCP relay. Πρόσθεσέ το στο G0/1 του R2.", "prompt": "R2#", "commands": ["configure terminal", "interface GigabitEthernet0/1", "ip helper-address 10.0.12.1", "end"]},
+        {"task": "Επιβεβαίωσε στον R1 ότι μοιράζονται διευθύνσεις.", "prompt": "R1#", "commands": ["show ip dhcp binding"], "output": "IP address      Client-ID/              Lease expiration        Type\n                Hardware address\n192.168.20.11   0100.5079.6668.01       Dec 03 2026 10:15 AM    Automatic\n192.168.20.12   0100.5079.6668.02       Dec 03 2026 10:15 AM    Automatic"}
+      ],
+      "verify": ["show ip dhcp binding", "ipconfig /renew στο PC"]
+    },
+    {
+      "id": "ts-ospf",
+      "cat": "connectivity",
+      "trouble": true,
+      "title": "Βλάβη: OSPF γείτονες δεν σχηματίζονται",
+      "difficulty": "Δύσκολο",
+      "objective": "Οι R1 και R2 δεν γίνονται OSPF γείτονες στο link 10.0.12.0/30. Βρες τη διαφορά και διόρθωσέ την.",
+      "topology": "[R1] G0/0 10.0.12.1 ──── 10.0.12.2 G0/0 [R2]",
+      "steps": [
+        {"task": "Στον R1 έλεγξε τους γείτονες.", "prompt": "R1#", "commands": ["show ip ospf neighbor"]},
+        {"task": "Κανένας γείτονας. Δες τις OSPF παραμέτρους του G0/0 στον R1.", "prompt": "R1#", "commands": ["show ip ospf interface GigabitEthernet0/0"], "output": "GigabitEthernet0/0 is up, line protocol is up\n  Internet Address 10.0.12.1/30, Area 0\n  Process ID 1, Router ID 1.1.1.1, Network Type BROADCAST, Cost: 1\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5"},
+        {"task": "Κάνε το ίδιο στον R2 και σύγκρινε.", "prompt": "R2#", "commands": ["show ip ospf interface GigabitEthernet0/0"], "output": "GigabitEthernet0/0 is up, line protocol is up\n  Internet Address 10.0.12.2/30, Area 0\n  Process ID 1, Router ID 2.2.2.2, Network Type BROADCAST, Cost: 1\n  Timer intervals configured, Hello 5, Dead 20, Wait 20, Retransmit 5", "hint": "Οι hello/dead timers πρέπει να ταιριάζουν."},
+        {"task": "Επανέφερε τους default timers στο G0/0 του R2.", "prompt": "R2#", "commands": ["configure terminal", "interface GigabitEthernet0/0", "no ip ospf hello-interval", "no ip ospf dead-interval", "end"]},
+        {"task": "Επιβεβαίωσε τη γειτνίαση.", "prompt": "R2#", "commands": ["show ip ospf neighbor"], "output": "Neighbor ID     Pri   State           Dead Time   Address         Interface\n1.1.1.1           1   FULL/BDR        00:00:38    10.0.12.1       GigabitEthernet0/0"}
+      ],
+      "verify": ["show ip ospf neighbor", "show ip ospf interface brief"]
+    },
+    {
+      "id": "ts-trunk",
+      "cat": "access",
+      "trouble": true,
+      "title": "Βλάβη: native VLAN mismatch στο trunk",
+      "difficulty": "Μέτριο",
+      "objective": "Ο SW1 εμφανίζει CDP μηνύματα για native VLAN mismatch στο G0/1 και hosts του VLAN 20 δεν επικοινωνούν. Διόρθωσέ το.",
+      "topology": "[SW1] G0/1 ═══ trunk ═══ G0/1 [SW2]",
+      "steps": [
+        {"task": "Στον SW1 δες την κατάσταση των trunks.", "prompt": "SW1#", "commands": ["show interfaces trunk"], "output": "Port        Mode         Encapsulation  Status        Native vlan\nGi0/1       on           802.1q         trunking      99\n\nPort        Vlans allowed on trunk\nGi0/1       10,99"},
+        {"task": "Κάνε το ίδιο στον SW2.", "prompt": "SW2#", "commands": ["show interfaces trunk"], "output": "Port        Mode         Encapsulation  Status        Native vlan\nGi0/1       on           802.1q         trunking      1\n\nPort        Vlans allowed on trunk\nGi0/1       10,20,99", "hint": "Δύο προβλήματα: native VLAN και allowed VLANs."},
+        {"task": "Στον SW2 όρισε native VLAN 99.", "prompt": "SW2#", "commands": ["configure terminal", "interface GigabitEthernet0/1", "switchport trunk native vlan 99", "end"]},
+        {"task": "Στον SW1 πρόσθεσε το VLAN 20 στα allowed χωρίς να σβήσεις τα υπάρχοντα.", "prompt": "SW1#", "commands": ["configure terminal", "interface GigabitEthernet0/1", "switchport trunk allowed vlan add 20", "end"], "hint": "Χωρίς το add, η λίστα αντικαθίσταται."},
+        {"task": "Επιβεβαίωσε.", "prompt": "SW1#", "commands": ["show interfaces trunk"], "output": "Port        Mode         Encapsulation  Status        Native vlan\nGi0/1       on           802.1q         trunking      99\n\nPort        Vlans allowed on trunk\nGi0/1       10,20,99"}
+      ],
+      "verify": ["show interfaces trunk", "show cdp neighbors detail"]
+    },
+    {
+      "id": "ts-interface",
+      "cat": "fundamentals",
+      "trouble": true,
+      "title": "Βλάβη: αργό link με late collisions",
+      "difficulty": "Μέτριο",
+      "objective": "Οι χρήστες πίσω από τον SW1 G0/2 παραπονιούνται για αργή σύνδεση. Εντόπισε το duplex mismatch και διόρθωσέ το.",
+      "topology": "[SW1] G0/2 ──── G0/0 [R1]",
+      "steps": [
+        {"task": "Δες τα counters του G0/2 στον SW1.", "prompt": "SW1#", "commands": ["show interfaces GigabitEthernet0/2"], "output": "GigabitEthernet0/2 is up, line protocol is up (connected)\n  Half-duplex, 100Mb/s, media type is 10/100/1000BaseTX\n     5 minute input rate 1203000 bits/sec\n     0 input errors, 0 CRC, 0 frame\n     1834 collisions, 0 interface resets\n     912 late collision, 0 deferred", "hint": "Half-duplex + late collisions. Τι έχει η άλλη πλευρά;"},
+        {"task": "Δες το R1 G0/0.", "prompt": "R1#", "commands": ["show interfaces GigabitEthernet0/0"], "output": "GigabitEthernet0/0 is up, line protocol is up\n  Full Duplex, 100Mbps, media type is RJ45\n     412 input errors, 398 CRC, 0 frame\n     87 runts, 0 giants"},
+        {"task": "Ο R1 είναι hard-coded full. Ρύθμισε και το G0/2 του SW1 σε speed 100 / full duplex.", "prompt": "SW1#", "commands": ["configure terminal", "interface GigabitEthernet0/2", "speed 100", "duplex full", "end"]},
+        {"task": "Μηδένισε τους counters και επιβεβαίωσε.", "prompt": "SW1#", "commands": ["clear counters GigabitEthernet0/2", "show interfaces GigabitEthernet0/2"], "output": "GigabitEthernet0/2 is up, line protocol is up (connected)\n  Full-duplex, 100Mb/s, media type is 10/100/1000BaseTX\n     0 input errors, 0 CRC, 0 frame\n     0 collisions, 0 interface resets\n     0 late collision, 0 deferred"}
+      ],
+      "verify": ["show interfaces status", "show interfaces counters errors"]
+    },
+    {
+      "id": "ts-static",
+      "cat": "connectivity",
+      "trouble": true,
+      "title": "Βλάβη: λάθος next hop σε στατική διαδρομή",
+      "difficulty": "Μέτριο",
+      "objective": "Ο R1 δεν φτάνει το 10.2.2.0/24 πίσω από τον R2. Βρες τη λάθος στατική διαδρομή και διόρθωσέ την.",
+      "topology": "[R1] G0/0 10.0.12.1 ──── 10.0.12.2 [R2] ── LAN 10.2.2.0/24",
+      "steps": [
+        {"task": "Δες τις στατικές διαδρομές του R1.", "prompt": "R1#", "commands": ["show ip route static"], "output": "Gateway of last resort is not set", "hint": "Η διαδρομή δεν μπήκε καν στον πίνακα. Δες τη ρύθμιση."},
+        {"task": "Δες τι έχει ρυθμιστεί.", "prompt": "R1#", "commands": ["show running-config | include ip route"], "output": "ip route 10.2.2.0 255.255.255.0 10.0.21.2"},
+        {"task": "Το next hop 10.0.21.2 δεν ανήκει σε συνδεδεμένο δίκτυο (typo). Σβήσε τη λάθος διαδρομή και βάλε τη σωστή μέσω 10.0.12.2.", "prompt": "R1#", "commands": ["configure terminal", "no ip route 10.2.2.0 255.255.255.0 10.0.21.2", "ip route 10.2.2.0 255.255.255.0 10.0.12.2", "end"]},
+        {"task": "Επιβεβαίωσε.", "prompt": "R1#", "commands": ["show ip route static"], "output": "S        10.2.2.0/24 [1/0] via 10.0.12.2"}
+      ],
+      "verify": ["show ip route static", "ping 10.2.2.10"]
     }
   ]
 }

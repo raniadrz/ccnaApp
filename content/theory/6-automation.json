@@ -3,6 +3,7 @@
   "title": "Αυτοματοποίηση & Προγραμματισμός",
   "icon": "code",
   "weight": 10,
+  "weight2": 10,
   "description": "Automation & Programmability: SDN, controllers, Catalyst Center, REST APIs, JSON, Ansible/Terraform και AI/ML στη διαχείριση δικτύων.",
   "topics": [
     {
@@ -72,7 +73,8 @@
           ],
           "code": "GET https://dnac/dna/intent/api/v1/network-device\nHeaders:\n  X-Auth-Token: eyJ0eXAi...\n  Accept: application/json\n→ 200 OK"
         }
-      ]
+      ],
+      "ver": "v1"
     },
     {
       "id": "json",
@@ -98,7 +100,8 @@
             "Σύγκριση με XML (tags) και YAML (indentation, χρησιμοποιείται στο Ansible)."
           ]
         }
-      ]
+      ],
+      "ver": "v1"
     },
     {
       "id": "config-mgmt",
@@ -137,6 +140,78 @@
             "Κεντρική εικόνα πολλών sites, αυτόματες ενημερώσεις, analytics.",
             "Το management traffic πηγαίνει στο cloud, ενώ τα δεδομένα των χρηστών μένουν στο τοπικό δίκτυο."
           ]
+        }
+      ]
+    },
+    {
+      "id": "agentic-ai",
+      "title": "Agentic AI & prompts",
+      "ver": "v2",
+      "cards": [
+        {
+          "title": "Τι είναι το Agentic AI",
+          "points": [
+            "Generative AI: απαντά σε ένα prompt (κείμενο, κώδικας, ρυθμίσεις).",
+            "Agentic AI: ένα LLM που σχεδιάζει βήματα, καλεί εργαλεία (APIs, CLI, show εντολές), αξιολογεί το αποτέλεσμα και συνεχίζει μέχρι να πετύχει τον στόχο.",
+            "Δομικά στοιχεία: μοντέλο (LLM), εργαλεία (tools), μνήμη/context, βρόχος σκέψη → ενέργεια → παρατήρηση.",
+            "Το Model Context Protocol (MCP) είναι ανοιχτό πρότυπο που συνδέει agents με εργαλεία και πηγές δεδομένων.",
+            "Στα δίκτυα: αυτόματη συλλογή show outputs, ανάλυση αιτίας βλάβης, πρόταση και (με έγκριση) εφαρμογή διόρθωσης.",
+            "Παράδειγμα Cisco: AI Assistant / AI Canvas που συνεργάζονται με το Catalyst Center και το Meraki."
+          ]
+        },
+        {
+          "title": "Κίνδυνοι & guardrails",
+          "points": [
+            "Hallucinations: το μοντέλο μπορεί να εφεύρει εντολές ή παραμέτρους που δεν υπάρχουν.",
+            "Human-in-the-loop: ένας άνθρωπος εγκρίνει αλλαγές πριν εφαρμοστούν στην παραγωγή.",
+            "Least privilege: ο agent έχει μόνο τα δικαιώματα που χρειάζεται (π.χ. read-only για διάγνωση).",
+            "Μην βάζεις κωδικούς, κλειδιά ή ευαίσθητα δεδομένα σε δημόσια μοντέλα.",
+            "Δοκιμή σε lab/sandbox, καταγραφή (audit log) κάθε ενέργειας και δυνατότητα rollback.",
+            "Prompt injection: κακόβουλο κείμενο σε δεδομένα (π.χ. σε description interface) μπορεί να προσπαθήσει να αλλάξει τις οδηγίες του agent."
+          ]
+        },
+        {
+          "title": "Επιλογή & σύνταξη prompts",
+          "points": [
+            "Δώσε ρόλο και πλαίσιο: «Είσαι μηχανικός δικτύων Cisco IOS-XE».",
+            "Γίνε συγκεκριμένος: πλατφόρμα, έκδοση, τοπολογία, διευθύνσεις, τι ακριβώς θέλεις.",
+            "Όρισε μορφή εξόδου: «Δώσε μόνο εντολές IOS», «απάντησε σε JSON», «πίνακας».",
+            "Δώσε παραδείγματα (few-shot) και περιορισμούς: «μην αλλάξεις το VLAN 1».",
+            "Σπάσε σύνθετες εργασίες σε βήματα και ζήτα αιτιολόγηση και επαλήθευση (show εντολές).",
+            "Ασαφές prompt: «φτιάξε OSPF». Καλό prompt: «Δώσε IOS-XE εντολές για OSPFv2 process 1, area 0, στα G0/0 και G0/1 του R1 (10.0.12.1/30, 10.0.13.1/30), router-id 1.1.1.1, passive στο G0/2»."
+          ],
+          "tip": "Πάντα επαλήθευε την έξοδο ενός AI πριν την εφαρμόσεις. Το AI βοηθά, δεν αντικαθιστά τον μηχανικό."
+        }
+      ]
+    },
+    {
+      "id": "ansible-practice",
+      "title": "Ansible στην πράξη",
+      "ver": "v2",
+      "cards": [
+        {
+          "title": "Δομή Ansible",
+          "points": [
+            "Agentless: συνδέεται στις συσκευές με SSH (ή NETCONF/API). Push μοντέλο από τον control node.",
+            "Inventory: λίστα συσκευών και ομάδων (INI ή YAML) με μεταβλητές όπως ansible_network_os.",
+            "Playbook (YAML): ένα ή περισσότερα plays. Κάθε play στοχεύει hosts και εκτελεί tasks.",
+            "Task: καλεί ένα module (π.χ. cisco.ios.ios_vlans, ios_config, ios_command).",
+            "Idempotency: αν η συσκευή είναι ήδη στη ζητούμενη κατάσταση, δεν γίνεται αλλαγή (changed=0).",
+            "Templates με Jinja2 και μεταβλητές για επαναχρησιμοποίηση."
+          ],
+          "code": "# inventory.yml\nall:\n  children:\n    switches:\n      hosts:\n        sw1: {ansible_host: 10.0.0.11}\n      vars:\n        ansible_network_os: cisco.ios.ios\n        ansible_connection: ansible.netcommon.network_cli"
+        },
+        {
+          "title": "Playbook & εκτέλεση",
+          "points": [
+            "Εκτέλεση: ansible-playbook -i inventory.yml playbook.yml.",
+            "--check (dry run): δείχνει τι θα άλλαζε χωρίς να εφαρμόσει.",
+            "--limit sw1: εκτέλεση μόνο σε συγκεκριμένους hosts.",
+            "PLAY RECAP: ok, changed, unreachable, failed για κάθε host.",
+            "Ad-hoc: ansible switches -m cisco.ios.ios_command -a \"commands='show version'\"."
+          ],
+          "code": "# vlans.yml\n- name: Ρύθμιση VLANs\n  hosts: switches\n  gather_facts: false\n  tasks:\n    - name: VLAN 10 και 20\n      cisco.ios.ios_vlans:\n        config:\n          - vlan_id: 10\n            name: USERS\n          - vlan_id: 20\n            name: VOICE\n        state: merged",
+          "tip": "Ansible = YAML, agentless, push. Puppet/Chef = agents, pull. Terraform = HCL, state file."
         }
       ]
     }

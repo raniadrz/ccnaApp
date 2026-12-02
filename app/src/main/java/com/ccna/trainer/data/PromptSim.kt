@@ -4,7 +4,7 @@ package com.ccna.trainer.data
 class PromptSim(initialPrompt: String) {
     var host: String = "Router"
         private set
-    /** "user", "priv", "config" or a sub-mode such as "config-if". */
+    /** "user", "priv", "config", a sub-mode such as "config-if", or "shell" for a Linux prompt. */
     var mode: String = "priv"
         private set
 
@@ -15,6 +15,7 @@ class PromptSim(initialPrompt: String) {
         val paren = p.indexOf('(')
         when {
             paren > 0 -> { host = p.substring(0, paren); mode = p.substring(paren + 1, p.indexOf(')').coerceAtLeast(paren + 1)) }
+            p.endsWith("$") -> { host = p.dropLast(1); mode = "shell" }
             p.endsWith(">") -> { host = p.dropLast(1); mode = "user" }
             p.endsWith("#") -> { host = p.dropLast(1); mode = "priv" }
             else -> { host = p; mode = "priv" }
@@ -25,6 +26,7 @@ class PromptSim(initialPrompt: String) {
         get() = when (mode) {
             "user" -> "$host>"
             "priv" -> "$host#"
+            "shell" -> "$host$"
             else -> "$host($mode)#"
         }
 
@@ -34,6 +36,7 @@ class PromptSim(initialPrompt: String) {
         val lc = c.lowercase()
         val inConfig = mode.startsWith("config") || mode == "dhcp-config"
         when {
+            mode == "shell" -> Unit
             lc == "enable" -> mode = "priv"
             lc == "disable" -> mode = "user"
             lc == "configure terminal" -> mode = "config"
@@ -47,7 +50,9 @@ class PromptSim(initialPrompt: String) {
             lc.startsWith("hostname ") -> host = c.substringAfter(' ').trim()
             lc.startsWith("interface range ") -> mode = "config-if-range"
             lc.startsWith("interface ") -> mode = if (lc.contains('.')) "config-subif" else "config-if"
-            lc.startsWith("router ") || lc.startsWith("ipv6 router ") -> mode = "config-router"
+            lc.startsWith("router ") -> mode = "config-router"
+            lc.startsWith("ipv6 router ") -> mode = "config-rtr"
+            lc.startsWith("ipv6 nd raguard policy ") -> mode = "config-nd-raguard"
             lc.startsWith("line ") -> mode = "config-line"
             lc.startsWith("vlan ") && mode == "config" -> mode = "config-vlan"
             lc.startsWith("ip access-list standard ") -> mode = "config-std-nacl"

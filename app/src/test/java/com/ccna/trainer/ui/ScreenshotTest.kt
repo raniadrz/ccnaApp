@@ -55,11 +55,12 @@ class ScreenshotTest(private val deviceName: String, device: DeviceConfig) {
             File(dir, "theory.json").readText(),
             File(dir, "questions.json").readText(),
             File(dir, "labs.json").readText(),
-        )
+        ).filtered(com.ccna.trainer.data.ExamVersion.V2)
     }
 
     private fun seededProgress(): ProgressStore {
         val p = ProgressStore(FakePrefs())
+        p.setExamVersion(com.ccna.trainer.data.ExamVersion.V2)
         repo.categories.forEachIndexed { ci, c ->
             c.topics.take(c.topics.size * (ci + 2) / 8).forEach { p.setLearned(c.id, it.id, true) }
         }
@@ -100,6 +101,7 @@ class ScreenshotTest(private val deviceName: String, device: DeviceConfig) {
     @Test fun quizMenu() { val p = seededProgress(); shot("5_quiz") { Wrap { QuizMenuScreen(repo, p, rememberNavController()) } } }
     @Test fun quizRun() { val p = seededProgress(); shot("6_quizrun") { Wrap { QuizRunScreen(repo, p, rememberNavController(), "cat", "fundamentals") } } }
     @Test fun labs() { val p = seededProgress(); shot("7_labs") { Wrap { LabsScreen(repo, p, rememberNavController()) } } }
+    @Test fun troubleLab() { val p = seededProgress(); shot("9_tslab") { Wrap { LabScreen(repo, p, rememberNavController(), "ts-ospf") } } }
     @Test fun lab() { val p = seededProgress(); shot("8_lab") { Wrap { LabScreen(repo, p, rememberNavController(), "ospf") } } }
 }
 

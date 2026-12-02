@@ -3,6 +3,7 @@
   "title": "Πρόσβαση στο δίκτυο",
   "icon": "lan",
   "weight": 20,
+  "weight2": 25,
   "description": "Network Access: VLANs, trunking, CDP/LLDP, EtherChannel, Spanning Tree, ασύρματες αρχιτεκτονικές, WLC και τρόποι διαχείρισης.",
   "topics": [
     {
@@ -179,6 +180,49 @@
             "Loop Guard: προστασία από μονόδρομες αποτυχίες συνδέσμων."
           ],
           "code": "SW1(config)# spanning-tree mode rapid-pvst\nSW1(config)# spanning-tree vlan 10 root primary\nSW1(config)# spanning-tree vlan 10 priority 4096\nSW1(config-if)# spanning-tree portfast\nSW1(config-if)# spanning-tree bpduguard enable\nSW1(config)# spanning-tree portfast default\n\nSW1# show spanning-tree vlan 10"
+        },
+        {
+          "title": "Root secondary & BPDU Filter",
+          "points": [
+            "spanning-tree vlan X root primary: θέτει priority 24576 (ή 4096 κάτω από το τρέχον root αν χρειάζεται).",
+            "spanning-tree vlan X root secondary: θέτει priority 28672, ώστε ο switch να γίνει root αν πέσει ο primary.",
+            "Η priority πρέπει να είναι πολλαπλάσιο του 4096 (0 έως 61440).",
+            "BPDU Filter σε επίπεδο interface: η θύρα ούτε στέλνει ούτε επεξεργάζεται BPDUs, ουσιαστικά απενεργοποιεί STP στη θύρα (κίνδυνος loop).",
+            "BPDU Filter global (spanning-tree portfast bpdufilter default): εφαρμόζεται μόνο σε PortFast θύρες. Αν λάβουν BPDU, χάνουν το PortFast και λειτουργούν κανονικά.",
+            "BPDU Guard vs Filter: το Guard απενεργοποιεί (err-disabled) τη θύρα, το Filter απλώς αγνοεί/φιλτράρει τα BPDUs."
+          ],
+          "code": "SW2(config)# spanning-tree vlan 10 root secondary\nSW2(config)# spanning-tree portfast bpdufilter default\nSW2(config-if)# spanning-tree bpdufilter enable\nSW2# show spanning-tree interface g0/5 detail",
+          "tip": "Στις εξετάσεις: Guard = shutdown (err-disabled), Filter = σιωπή. Μην ενεργοποιείς BPDU Filter σε θύρες προς switches."
+        }
+      ]
+    },
+    {
+      "id": "storm-raguard",
+      "title": "Storm control & IPv6 RA Guard",
+      "ver": "v2",
+      "cards": [
+        {
+          "title": "Storm control",
+          "points": [
+            "Προστατεύει από broadcast, multicast ή unknown unicast storms (π.χ. από loop ή χαλασμένη NIC).",
+            "Ορίζεις κατώφλι ανά interface: ποσοστό του bandwidth (level), bps ή pps.",
+            "Όταν η κίνηση ξεπεράσει το rising threshold, τα επιπλέον frames του τύπου απορρίπτονται μέχρι να πέσει κάτω από το falling threshold.",
+            "Ενέργεια (action): προεπιλογή drop. Με action shutdown η θύρα γίνεται err-disabled, με action trap στέλνεται SNMP trap.",
+            "Μετριέται ανά 1 s διάστημα."
+          ],
+          "code": "SW1(config)# interface g0/1\nSW1(config-if)# storm-control broadcast level 20.00 10.00\nSW1(config-if)# storm-control multicast level 30.00\nSW1(config-if)# storm-control action trap\nSW1# show storm-control g0/1 broadcast"
+        },
+        {
+          "title": "IPv6 RA Guard",
+          "points": [
+            "Οι routers στέλνουν Router Advertisements (ICMPv6 type 134) με prefix και default gateway για SLAAC.",
+            "Ένας κακόβουλος ή λάθος ρυθμισμένος host μπορεί να στείλει ψεύτικα RAs και να γίνει default gateway (MITM).",
+            "Το RA Guard επιτρέπει RAs μόνο σε θύρες όπου υπάρχει πραγματικός router και τα μπλοκάρει στις θύρες των hosts.",
+            "Ρυθμίζεται με policy: device-role host (μπλοκάρει RAs) ή device-role router (τα επιτρέπει).",
+            "Αντίστοιχες IPv6 first-hop security λειτουργίες: DHCPv6 Guard, IPv6 Source Guard, ND inspection."
+          ],
+          "code": "SW1(config)# ipv6 nd raguard policy HOSTS\nSW1(config-nd-raguard)# device-role host\nSW1(config-nd-raguard)# exit\nSW1(config)# interface range g0/1 - 24\nSW1(config-if-range)# ipv6 nd raguard attach-policy HOSTS",
+          "tip": "Το RA Guard είναι το IPv6 ανάλογο της λογικής του DHCP snooping: εμπιστεύεσαι μόνο τις θύρες προς routers."
         }
       ]
     },

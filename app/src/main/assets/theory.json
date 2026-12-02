@@ -5,6 +5,7 @@
    "title": "Βασικές αρχές δικτύων",
    "icon": "hub",
    "weight": 20,
+   "weight2": 25,
    "description": "Network Fundamentals: μοντέλα OSI/TCP-IP, συσκευές, τοπολογίες, καλωδίωση, TCP/UDP, IPv4/IPv6, subnetting, βασικά ασύρματων, virtualization και switching.",
    "topics": [
     {
@@ -141,7 +142,8 @@
         "Point-to-point: δύο συσκευές, π.χ. σειριακή σύνδεση WAN."
        ]
       }
-     ]
+     ],
+     "ver": "v1"
     },
     {
      "id": "cabling",
@@ -222,7 +224,8 @@
        ],
        "tip": "Τα ports εμφανίζονται συχνά σε ερωτήσεις ACL. Απομνημόνευσε τουλάχιστον 22, 23, 53, 67/68, 69, 80, 123, 161, 443, 514."
       }
-     ]
+     ],
+     "ver": "v1"
     },
     {
      "id": "ipv4",
@@ -427,6 +430,58 @@
        ]
       }
      ]
+    },
+    {
+     "id": "troubleshooting",
+     "title": "Αντιμετώπιση προβλημάτων (troubleshooting)",
+     "cards": [
+      {
+       "title": "Μεθοδολογία",
+       "points": [
+        "1) Συλλογή πληροφοριών & ορισμός του προβλήματος, 2) υπόθεση αιτίας, 3) δοκιμή, 4) διόρθωση, 5) επιβεβαίωση, 6) τεκμηρίωση.",
+        "Bottom-up: ξεκινάς από το Layer 1 (καλώδιο, interface) και ανεβαίνεις. Top-down: από την εφαρμογή προς τα κάτω.",
+        "Divide-and-conquer: ξεκινάς από τη μέση (π.χ. ping) και κινείσαι πάνω ή κάτω ανάλογα με το αποτέλεσμα.",
+        "Follow-the-path: ακολουθείς τη διαδρομή του πακέτου hop-by-hop (traceroute, show ip route σε κάθε router).",
+        "Άλλαζε ένα πράγμα κάθε φορά και επιβεβαίωνε. Κράτα baseline (show running-config, show interfaces) για σύγκριση."
+       ]
+      },
+      {
+       "title": "Interface: status & σφάλματα",
+       "points": [
+        "up/up: όλα OK. administratively down/down: λείπει το no shutdown.",
+        "down/down: πρόβλημα L1 (καλώδιο, η άλλη πλευρά shutdown, SFP).",
+        "up/down: πρόβλημα L2 (encapsulation mismatch, keepalives, err-disabled σε κάποιες περιπτώσεις).",
+        "err-disabled: port security, BPDU Guard, DHCP snooping rate limit. Διόρθωση: shutdown / no shutdown ή errdisable recovery.",
+        "Duplex mismatch: late collisions στην half-duplex πλευρά, CRC/runts στην full. Ρύθμισε και τις δύο πλευρές ίδια ή auto.",
+        "Speed mismatch: συνήθως το link μένει down/down.",
+        "Αυξανόμενα CRC/input errors: κακό καλώδιο, παρεμβολές ή duplex mismatch."
+       ],
+       "code": "R1# show ip interface brief\nR1# show interfaces g0/1\nSW1# show interfaces status\nSW1# show interfaces status err-disabled"
+      },
+      {
+       "title": "Έλεγχος IP παραμέτρων client",
+       "points": [
+        "Έλεγξε IP, μάσκα, default gateway και DNS: ipconfig /all (Windows), ip addr / ip route (Linux), ifconfig (macOS).",
+        "169.254.x.x (APIPA): ο client δεν βρήκε DHCP server. Έλεγξε VLAN, ip helper-address, pool, DHCP snooping.",
+        "Ping στο 127.0.0.1 → στο δικό σου IP → στο gateway → σε απομακρυσμένο host → σε όνομα (DNS).",
+        "Λάθος μάσκα: ο host νομίζει ότι απομακρυσμένοι hosts είναι τοπικοί (ή το αντίστροφο).",
+        "Λάθος gateway: τοπικά OK, εκτός subnet αποτυγχάνει.",
+        "Ping σε IP λειτουργεί αλλά σε όνομα όχι → πρόβλημα DNS (nslookup)."
+       ],
+       "code": "C:\\> ipconfig /all\nC:\\> ipconfig /release\nC:\\> ipconfig /renew\nC:\\> nslookup www.cisco.com\n$ ip addr show\n$ ip route"
+      },
+      {
+       "title": "Troubleshooting DHCP",
+       "points": [
+        "Client σε άλλο subnet από τον server: χρειάζεται ip helper-address στο interface/SVI που βλέπει τους clients.",
+        "Έλεγξε ότι το network του pool ταιριάζει με το subnet του gateway interface.",
+        "Εξαντλημένο pool ή διευθύνσεις που δεν εξαιρέθηκαν (σύγκρουση με στατικές): show ip dhcp pool, show ip dhcp conflict.",
+        "Με DHCP snooping, η θύρα προς τον server/uplink πρέπει να είναι trusted.",
+        "Η access θύρα του client πρέπει να είναι στο σωστό VLAN."
+       ],
+       "code": "R1# show ip dhcp binding\nR1# show ip dhcp pool\nR1# show ip dhcp conflict\nR2# show running-config interface g0/0 | include helper\nR1# debug ip dhcp server events"
+      }
+     ]
     }
    ]
   },
@@ -435,6 +490,7 @@
    "title": "Πρόσβαση στο δίκτυο",
    "icon": "lan",
    "weight": 20,
+   "weight2": 25,
    "description": "Network Access: VLANs, trunking, CDP/LLDP, EtherChannel, Spanning Tree, ασύρματες αρχιτεκτονικές, WLC και τρόποι διαχείρισης.",
    "topics": [
     {
@@ -611,6 +667,49 @@
         "Loop Guard: προστασία από μονόδρομες αποτυχίες συνδέσμων."
        ],
        "code": "SW1(config)# spanning-tree mode rapid-pvst\nSW1(config)# spanning-tree vlan 10 root primary\nSW1(config)# spanning-tree vlan 10 priority 4096\nSW1(config-if)# spanning-tree portfast\nSW1(config-if)# spanning-tree bpduguard enable\nSW1(config)# spanning-tree portfast default\n\nSW1# show spanning-tree vlan 10"
+      },
+      {
+       "title": "Root secondary & BPDU Filter",
+       "points": [
+        "spanning-tree vlan X root primary: θέτει priority 24576 (ή 4096 κάτω από το τρέχον root αν χρειάζεται).",
+        "spanning-tree vlan X root secondary: θέτει priority 28672, ώστε ο switch να γίνει root αν πέσει ο primary.",
+        "Η priority πρέπει να είναι πολλαπλάσιο του 4096 (0 έως 61440).",
+        "BPDU Filter σε επίπεδο interface: η θύρα ούτε στέλνει ούτε επεξεργάζεται BPDUs, ουσιαστικά απενεργοποιεί STP στη θύρα (κίνδυνος loop).",
+        "BPDU Filter global (spanning-tree portfast bpdufilter default): εφαρμόζεται μόνο σε PortFast θύρες. Αν λάβουν BPDU, χάνουν το PortFast και λειτουργούν κανονικά.",
+        "BPDU Guard vs Filter: το Guard απενεργοποιεί (err-disabled) τη θύρα, το Filter απλώς αγνοεί/φιλτράρει τα BPDUs."
+       ],
+       "code": "SW2(config)# spanning-tree vlan 10 root secondary\nSW2(config)# spanning-tree portfast bpdufilter default\nSW2(config-if)# spanning-tree bpdufilter enable\nSW2# show spanning-tree interface g0/5 detail",
+       "tip": "Στις εξετάσεις: Guard = shutdown (err-disabled), Filter = σιωπή. Μην ενεργοποιείς BPDU Filter σε θύρες προς switches."
+      }
+     ]
+    },
+    {
+     "id": "storm-raguard",
+     "title": "Storm control & IPv6 RA Guard",
+     "ver": "v2",
+     "cards": [
+      {
+       "title": "Storm control",
+       "points": [
+        "Προστατεύει από broadcast, multicast ή unknown unicast storms (π.χ. από loop ή χαλασμένη NIC).",
+        "Ορίζεις κατώφλι ανά interface: ποσοστό του bandwidth (level), bps ή pps.",
+        "Όταν η κίνηση ξεπεράσει το rising threshold, τα επιπλέον frames του τύπου απορρίπτονται μέχρι να πέσει κάτω από το falling threshold.",
+        "Ενέργεια (action): προεπιλογή drop. Με action shutdown η θύρα γίνεται err-disabled, με action trap στέλνεται SNMP trap.",
+        "Μετριέται ανά 1 s διάστημα."
+       ],
+       "code": "SW1(config)# interface g0/1\nSW1(config-if)# storm-control broadcast level 20.00 10.00\nSW1(config-if)# storm-control multicast level 30.00\nSW1(config-if)# storm-control action trap\nSW1# show storm-control g0/1 broadcast"
+      },
+      {
+       "title": "IPv6 RA Guard",
+       "points": [
+        "Οι routers στέλνουν Router Advertisements (ICMPv6 type 134) με prefix και default gateway για SLAAC.",
+        "Ένας κακόβουλος ή λάθος ρυθμισμένος host μπορεί να στείλει ψεύτικα RAs και να γίνει default gateway (MITM).",
+        "Το RA Guard επιτρέπει RAs μόνο σε θύρες όπου υπάρχει πραγματικός router και τα μπλοκάρει στις θύρες των hosts.",
+        "Ρυθμίζεται με policy: device-role host (μπλοκάρει RAs) ή device-role router (τα επιτρέπει).",
+        "Αντίστοιχες IPv6 first-hop security λειτουργίες: DHCPv6 Guard, IPv6 Source Guard, ND inspection."
+       ],
+       "code": "SW1(config)# ipv6 nd raguard policy HOSTS\nSW1(config-nd-raguard)# device-role host\nSW1(config-nd-raguard)# exit\nSW1(config)# interface range g0/1 - 24\nSW1(config-if-range)# ipv6 nd raguard attach-policy HOSTS",
+       "tip": "Το RA Guard είναι το IPv6 ανάλογο της λογικής του DHCP snooping: εμπιστεύεσαι μόνο τις θύρες προς routers."
       }
      ]
     },
@@ -677,6 +776,7 @@
    "title": "Συνδεσιμότητα IP (Routing)",
    "icon": "route",
    "weight": 25,
+   "weight2": 20,
    "description": "IP Connectivity: πίνακας δρομολόγησης, απόφαση προώθησης, στατική δρομολόγηση IPv4/IPv6, OSPFv2 single-area και First Hop Redundancy Protocols.",
    "topics": [
     {
@@ -739,6 +839,18 @@
         "Το floating static λειτουργεί όπως στο IPv4 (AD στο τέλος της εντολής)."
        ],
        "code": "R1(config)# ipv6 unicast-routing\nR1(config)# ipv6 route 2001:db8:2::/64 2001:db8:12::2\nR1(config)# ipv6 route ::/0 g0/0 fe80::1\nR1(config)# ipv6 route ::/0 2001:db8:99::1 200\n\nR1# show ipv6 route static"
+      },
+      {
+       "title": "Troubleshooting στατικών διαδρομών",
+       "points": [
+        "Λάθος next hop (διεύθυνση που δεν ανήκει σε συνδεδεμένο subnet): η διαδρομή δεν μπαίνει στον routing table.",
+        "Αν πέσει το exit interface, η στατική διαδρομή αφαιρείται από τον πίνακα.",
+        "Λάθος μάσκα: η διαδρομή καλύπτει λάθος εύρος, επιλέγεται άλλη (longest prefix match).",
+        "Floating route με AD μικρότερη από το δυναμικό πρωτόκολλο: θα χρησιμοποιηθεί πάντα, όχι μόνο ως εφεδρική.",
+        "Θυμήσου τη διαδρομή επιστροφής: ο απομακρυσμένος router χρειάζεται επίσης διαδρομή προς το δίκτυό σου.",
+        "Εργαλεία: show ip route, show ip route static, ping, traceroute."
+       ],
+       "code": "R1# show ip route static\nR1# show ip route 10.2.2.0\nR1# traceroute 10.2.2.10\nR1(config)# no ip route 10.2.2.0 255.255.255.0 10.0.13.3\nR1(config)# ip route 10.2.2.0 255.255.255.0 10.0.12.2"
       }
      ]
     },
@@ -797,6 +909,35 @@
      ]
     },
     {
+     "id": "ospfv3",
+     "title": "OSPFv3 (IPv6)",
+     "ver": "v2",
+     "cards": [
+      {
+       "title": "OSPFv3 βασικά",
+       "points": [
+        "Η έκδοση του OSPF για IPv6 (RFC 5340). Ίδια λογική: areas, LSAs, DR/BDR, κόστος, SPF.",
+        "Οι γείτονες επικοινωνούν με link-local διευθύνσεις. Multicast: FF02::5 (όλοι οι OSPF routers) και FF02::6 (DR/BDR).",
+        "Router ID: 32-bit σε μορφή IPv4. Αν ο router δεν έχει καμία IPv4 διεύθυνση, πρέπει να οριστεί χειροκίνητα με router-id.",
+        "Ενεργοποιείται απευθείας στο interface (όχι με network εντολές).",
+        "Απαιτείται ipv6 unicast-routing για να δρομολογεί ο router IPv6.",
+        "Νέα LSA τύπων: Link LSA (type 8) και Intra-Area Prefix LSA (type 9)."
+       ]
+      },
+      {
+       "title": "Ρύθμιση & επαλήθευση",
+       "points": [
+        "Δημιούργησε τη διεργασία με ipv6 router ospf <pid> και όρισε router-id.",
+        "Σε κάθε interface: ipv6 ospf <pid> area <area>.",
+        "passive-interface και auto-cost reference-bandwidth λειτουργούν όπως στο OSPFv2.",
+        "Οι εντολές επαλήθευσης είναι ίδιες με το OSPFv2 αλλά με ipv6 αντί για ip."
+       ],
+       "code": "R1(config)# ipv6 unicast-routing\nR1(config)# ipv6 router ospf 1\nR1(config-rtr)# router-id 1.1.1.1\nR1(config-rtr)# passive-interface g0/1\nR1(config)# interface g0/0\nR1(config-if)# ipv6 ospf 1 area 0\n\nR1# show ipv6 ospf neighbor\nR1# show ipv6 ospf interface brief\nR1# show ipv6 route ospf",
+       "tip": "Στον IPv6 routing table οι OSPF διαδρομές εμφανίζονται με O και next hop μια link-local (FE80::) διεύθυνση."
+      }
+     ]
+    },
+    {
      "id": "fhrp",
      "title": "First Hop Redundancy (FHRP)",
      "cards": [
@@ -818,6 +959,19 @@
         "Priority default 100. Κερδίζει η μεγαλύτερη priority (σε ισοπαλία η μεγαλύτερη IP)."
        ],
        "code": "R1(config)# interface g0/1\nR1(config-if)# standby version 2\nR1(config-if)# standby 1 ip 192.168.1.254\nR1(config-if)# standby 1 priority 110\nR1(config-if)# standby 1 preempt\n\nR1# show standby brief"
+      },
+      {
+       "title": "Ρύθμιση VRRP",
+       "points": [
+        "VRRP (RFC 5798) είναι ανοιχτό πρότυπο. Ρόλοι: Master (προωθεί) και Backup.",
+        "Η virtual IP μπορεί να είναι και η πραγματική IP του router (τότε αυτός είναι ο owner με priority 255).",
+        "Virtual MAC: 0000.5E00.01xx (xx = group σε hex).",
+        "Default priority 100. Preemption είναι ενεργό από προεπιλογή (στο HSRP όχι).",
+        "Advertisements κάθε 1 s στη multicast 224.0.0.18.",
+        "Σε νεότερα IOS-XE: fhrp version vrrp v3 και vrrp X address-family ipv4."
+       ],
+       "code": "R1(config)# interface g0/0\nR1(config-if)# ip address 192.168.1.2 255.255.255.0\nR1(config-if)# vrrp 10 ip 192.168.1.1\nR1(config-if)# vrrp 10 priority 120\nR1# show vrrp brief",
+       "tip": "HSRP: Active/Standby, 0000.0C07.ACxx, χωρίς preempt. VRRP: Master/Backup, 0000.5E00.01xx, με preempt."
       }
      ]
     }
@@ -828,6 +982,7 @@
    "title": "Υπηρεσίες IP",
    "icon": "dns",
    "weight": 10,
+   "weight2": 8,
    "description": "IP Services: NAT/PAT, NTP, DHCP, DNS, SNMP, Syslog, QoS, SSH, TFTP/FTP.",
    "topics": [
     {
@@ -886,7 +1041,8 @@
        ],
        "code": "R1(config)# ntp server 10.0.0.100\nR1(config)# clock timezone EET 2\nR2(config)# ntp master 3\n\nR1# show ntp associations\nR1# show ntp status\nR1# show clock"
       }
-     ]
+     ],
+     "ver": "v1"
     },
     {
      "id": "dhcp-dns",
@@ -982,7 +1138,8 @@
         "Shaping: καθυστερεί την επιπλέον κίνηση σε buffer. Ομαλότερη ροή, outbound."
        ]
       }
-     ]
+     ],
+     "ver": "v1"
     },
     {
      "id": "ssh-ftp",
@@ -1007,6 +1164,18 @@
         "Αναβάθμιση IOS: copy tftp flash, μετά boot system flash:image.bin και reload."
        ],
        "code": "R1# copy running-config tftp:\nR1# copy tftp: flash:\nR1(config)# ip ftp username cisco\nR1(config)# ip ftp password cisco\nR1# copy ftp: flash:\nR1# show flash"
+      },
+      {
+       "title": "SFTP & SCP",
+       "points": [
+        "Το FTP (TCP 20/21) και το TFTP (UDP 69) στέλνουν δεδομένα (και κωδικούς στο FTP) χωρίς κρυπτογράφηση.",
+        "SCP (Secure Copy): αντιγραφή αρχείων πάνω από SSH (TCP 22). Απαιτεί ρυθμισμένο SSH και AAA authorization.",
+        "SFTP (SSH File Transfer Protocol): πλήρης διαχείριση αρχείων πάνω από SSH (TCP 22). Δεν είναι FTP πάνω από TLS (αυτό είναι FTPS).",
+        "Χρήση: μεταφορά IOS images, backups ρυθμίσεων, αναβαθμίσεις με ασφάλεια.",
+        "Ο router ως SCP server: ip scp server enable. Ως client: copy scp:// ή copy sftp://."
+       ],
+       "code": "R1(config)# aaa new-model\nR1(config)# aaa authentication login default local\nR1(config)# aaa authorization exec default local\nR1(config)# ip scp server enable\n\nR1# copy running-config scp://admin@10.0.0.50/r1-backup.cfg\nR1# copy sftp://admin@10.0.0.50/c1100.bin flash:",
+       "tip": "Ασφαλής μεταφορά = SCP ή SFTP (και τα δύο TCP 22 μέσω SSH)."
       }
      ]
     }
@@ -1017,6 +1186,7 @@
    "title": "Βασικές αρχές ασφάλειας",
    "icon": "security",
    "weight": 15,
+   "weight2": 12,
    "description": "Security Fundamentals: απειλές και αντίμετρα, κωδικοί, AAA, VPN, ACLs, Layer 2 security (port security, DHCP snooping, DAI) και ασύρματη ασφάλεια.",
    "topics": [
     {
@@ -1200,6 +1370,7 @@
    "title": "Αυτοματοποίηση & Προγραμματισμός",
    "icon": "code",
    "weight": 10,
+   "weight2": 10,
    "description": "Automation & Programmability: SDN, controllers, Catalyst Center, REST APIs, JSON, Ansible/Terraform και AI/ML στη διαχείριση δικτύων.",
    "topics": [
     {
@@ -1269,7 +1440,8 @@
        ],
        "code": "GET https://dnac/dna/intent/api/v1/network-device\nHeaders:\n  X-Auth-Token: eyJ0eXAi...\n  Accept: application/json\n→ 200 OK"
       }
-     ]
+     ],
+     "ver": "v1"
     },
     {
      "id": "json",
@@ -1295,7 +1467,8 @@
         "Σύγκριση με XML (tags) και YAML (indentation, χρησιμοποιείται στο Ansible)."
        ]
       }
-     ]
+     ],
+     "ver": "v1"
     },
     {
      "id": "config-mgmt",
@@ -1334,6 +1507,78 @@
         "Κεντρική εικόνα πολλών sites, αυτόματες ενημερώσεις, analytics.",
         "Το management traffic πηγαίνει στο cloud, ενώ τα δεδομένα των χρηστών μένουν στο τοπικό δίκτυο."
        ]
+      }
+     ]
+    },
+    {
+     "id": "agentic-ai",
+     "title": "Agentic AI & prompts",
+     "ver": "v2",
+     "cards": [
+      {
+       "title": "Τι είναι το Agentic AI",
+       "points": [
+        "Generative AI: απαντά σε ένα prompt (κείμενο, κώδικας, ρυθμίσεις).",
+        "Agentic AI: ένα LLM που σχεδιάζει βήματα, καλεί εργαλεία (APIs, CLI, show εντολές), αξιολογεί το αποτέλεσμα και συνεχίζει μέχρι να πετύχει τον στόχο.",
+        "Δομικά στοιχεία: μοντέλο (LLM), εργαλεία (tools), μνήμη/context, βρόχος σκέψη → ενέργεια → παρατήρηση.",
+        "Το Model Context Protocol (MCP) είναι ανοιχτό πρότυπο που συνδέει agents με εργαλεία και πηγές δεδομένων.",
+        "Στα δίκτυα: αυτόματη συλλογή show outputs, ανάλυση αιτίας βλάβης, πρόταση και (με έγκριση) εφαρμογή διόρθωσης.",
+        "Παράδειγμα Cisco: AI Assistant / AI Canvas που συνεργάζονται με το Catalyst Center και το Meraki."
+       ]
+      },
+      {
+       "title": "Κίνδυνοι & guardrails",
+       "points": [
+        "Hallucinations: το μοντέλο μπορεί να εφεύρει εντολές ή παραμέτρους που δεν υπάρχουν.",
+        "Human-in-the-loop: ένας άνθρωπος εγκρίνει αλλαγές πριν εφαρμοστούν στην παραγωγή.",
+        "Least privilege: ο agent έχει μόνο τα δικαιώματα που χρειάζεται (π.χ. read-only για διάγνωση).",
+        "Μην βάζεις κωδικούς, κλειδιά ή ευαίσθητα δεδομένα σε δημόσια μοντέλα.",
+        "Δοκιμή σε lab/sandbox, καταγραφή (audit log) κάθε ενέργειας και δυνατότητα rollback.",
+        "Prompt injection: κακόβουλο κείμενο σε δεδομένα (π.χ. σε description interface) μπορεί να προσπαθήσει να αλλάξει τις οδηγίες του agent."
+       ]
+      },
+      {
+       "title": "Επιλογή & σύνταξη prompts",
+       "points": [
+        "Δώσε ρόλο και πλαίσιο: «Είσαι μηχανικός δικτύων Cisco IOS-XE».",
+        "Γίνε συγκεκριμένος: πλατφόρμα, έκδοση, τοπολογία, διευθύνσεις, τι ακριβώς θέλεις.",
+        "Όρισε μορφή εξόδου: «Δώσε μόνο εντολές IOS», «απάντησε σε JSON», «πίνακας».",
+        "Δώσε παραδείγματα (few-shot) και περιορισμούς: «μην αλλάξεις το VLAN 1».",
+        "Σπάσε σύνθετες εργασίες σε βήματα και ζήτα αιτιολόγηση και επαλήθευση (show εντολές).",
+        "Ασαφές prompt: «φτιάξε OSPF». Καλό prompt: «Δώσε IOS-XE εντολές για OSPFv2 process 1, area 0, στα G0/0 και G0/1 του R1 (10.0.12.1/30, 10.0.13.1/30), router-id 1.1.1.1, passive στο G0/2»."
+       ],
+       "tip": "Πάντα επαλήθευε την έξοδο ενός AI πριν την εφαρμόσεις. Το AI βοηθά, δεν αντικαθιστά τον μηχανικό."
+      }
+     ]
+    },
+    {
+     "id": "ansible-practice",
+     "title": "Ansible στην πράξη",
+     "ver": "v2",
+     "cards": [
+      {
+       "title": "Δομή Ansible",
+       "points": [
+        "Agentless: συνδέεται στις συσκευές με SSH (ή NETCONF/API). Push μοντέλο από τον control node.",
+        "Inventory: λίστα συσκευών και ομάδων (INI ή YAML) με μεταβλητές όπως ansible_network_os.",
+        "Playbook (YAML): ένα ή περισσότερα plays. Κάθε play στοχεύει hosts και εκτελεί tasks.",
+        "Task: καλεί ένα module (π.χ. cisco.ios.ios_vlans, ios_config, ios_command).",
+        "Idempotency: αν η συσκευή είναι ήδη στη ζητούμενη κατάσταση, δεν γίνεται αλλαγή (changed=0).",
+        "Templates με Jinja2 και μεταβλητές για επαναχρησιμοποίηση."
+       ],
+       "code": "# inventory.yml\nall:\n  children:\n    switches:\n      hosts:\n        sw1: {ansible_host: 10.0.0.11}\n      vars:\n        ansible_network_os: cisco.ios.ios\n        ansible_connection: ansible.netcommon.network_cli"
+      },
+      {
+       "title": "Playbook & εκτέλεση",
+       "points": [
+        "Εκτέλεση: ansible-playbook -i inventory.yml playbook.yml.",
+        "--check (dry run): δείχνει τι θα άλλαζε χωρίς να εφαρμόσει.",
+        "--limit sw1: εκτέλεση μόνο σε συγκεκριμένους hosts.",
+        "PLAY RECAP: ok, changed, unreachable, failed για κάθε host.",
+        "Ad-hoc: ansible switches -m cisco.ios.ios_command -a \"commands='show version'\"."
+       ],
+       "code": "# vlans.yml\n- name: Ρύθμιση VLANs\n  hosts: switches\n  gather_facts: false\n  tasks:\n    - name: VLAN 10 και 20\n      cisco.ios.ios_vlans:\n        config:\n          - vlan_id: 10\n            name: USERS\n          - vlan_id: 20\n            name: VOICE\n        state: merged",
+       "tip": "Ansible = YAML, agentless, push. Puppet/Chef = agents, pull. Terraform = HCL, state file."
       }
      ]
     }

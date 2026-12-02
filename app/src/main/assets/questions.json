@@ -134,7 +134,8 @@
    "answer": [
     1
    ],
-   "expl": "Ο client στέλνει SYN, ο server απαντά SYN-ACK και ο client ολοκληρώνει με ACK."
+   "expl": "Ο client στέλνει SYN, ο server απαντά SYN-ACK και ο client ολοκληρώνει με ACK.",
+   "ver": "v1"
   },
   {
    "id": "fundamentals-10",
@@ -150,7 +151,8 @@
     1,
     3
    ],
-   "expl": "TFTP (UDP 69) και SNMP (UDP 161/162). Τα SSH και HTTP είναι πάνω από TCP."
+   "expl": "TFTP (UDP 69) και SNMP (UDP 161/162). Τα SSH και HTTP είναι πάνω από TCP.",
+   "ver": "v1"
   },
   {
    "id": "fundamentals-11",
@@ -165,7 +167,8 @@
    "answer": [
     1
    ],
-   "expl": "Το HTTPS χρησιμοποιεί TCP 443 (το HTTP/3 χρησιμοποιεί UDP/QUIC, αλλά η κλασική απάντηση είναι TCP 443)."
+   "expl": "Το HTTPS χρησιμοποιεί TCP 443 (το HTTP/3 χρησιμοποιεί UDP/QUIC, αλλά η κλασική απάντηση είναι TCP 443).",
+   "ver": "v1"
   },
   {
    "id": "fundamentals-12",
@@ -378,7 +381,8 @@
    "answer": [
     2
    ],
-   "expl": "Στο spine-leaf κάθε leaf συνδέεται σε κάθε spine, άρα η καθυστέρηση μεταξύ servers είναι προβλέψιμη."
+   "expl": "Στο spine-leaf κάθε leaf συνδέεται σε κάθε spine, άρα η καθυστέρηση μεταξύ servers είναι προβλέψιμη.",
+   "ver": "v1"
   },
   {
    "id": "fundamentals-26",
@@ -393,7 +397,8 @@
    "answer": [
     1
    ],
-   "expl": "Servers, firewalls και άλλες συσκευές συνδέονται μόνο στα leaves."
+   "expl": "Servers, firewalls και άλλες συσκευές συνδέονται μόνο στα leaves.",
+   "ver": "v1"
   },
   {
    "id": "fundamentals-27",
@@ -499,6 +504,81 @@
     2
    ],
    "expl": "Στο SaaS ο πάροχος διαχειρίζεται τα πάντα και ο χρήστης απλώς χρησιμοποιεί την εφαρμογή."
+  },
+  {
+   "id": "fundamentals-34",
+   "cat": "fundamentals",
+   "q": "Ένα interface εμφανίζει 'up/down' στο show ip interface brief. Πού είναι πιθανότατα το πρόβλημα;",
+   "options": [
+    "Layer 1, καλώδιο",
+    "Layer 2, π.χ. encapsulation ή keepalives",
+    "Λείπει το no shutdown",
+    "Λάθος IP διεύθυνση"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Status up (L1 OK) αλλά protocol down → πρόβλημα στο Layer 2. Το administratively down σημαίνει shutdown."
+  },
+  {
+   "id": "fundamentals-35",
+   "cat": "fundamentals",
+   "q": "Ποια μέθοδος troubleshooting ξεκινά από το Layer 1 και ανεβαίνει στα ανώτερα επίπεδα;",
+   "options": [
+    "Top-down",
+    "Bottom-up",
+    "Divide-and-conquer",
+    "Follow-the-path"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Bottom-up: φυσικό επίπεδο πρώτα, μετά data link, network κ.ο.κ."
+  },
+  {
+   "id": "fundamentals-36",
+   "cat": "fundamentals",
+   "q": "Ένας χρήστης κάνει ping στο 8.8.8.8 αλλά όχι στο www.cisco.com. Ποια είναι η πιθανότερη αιτία;",
+   "options": [
+    "Λάθος default gateway",
+    "Λάθος μάσκα",
+    "Πρόβλημα DNS",
+    "Duplex mismatch"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Η IP συνδεσιμότητα λειτουργεί, άρα αποτυγχάνει μόνο η επίλυση ονομάτων (DNS)."
+  },
+  {
+   "id": "fundamentals-37",
+   "cat": "fundamentals",
+   "q": "Ένας host επικοινωνεί με hosts του ίδιου subnet αλλά όχι με άλλα δίκτυα. Τι ελέγχεις πρώτα;",
+   "options": [
+    "Τον DNS server",
+    "Το default gateway του host",
+    "Το MAC table του switch",
+    "Το NTP"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Τοπικά λειτουργεί, απομακρυσμένα όχι → λάθος ή απουσία default gateway."
+  },
+  {
+   "id": "fundamentals-38",
+   "cat": "fundamentals",
+   "q": "Ποια εντολή σε Windows δείχνει IP, μάσκα, gateway, DNS και MAC;",
+   "options": [
+    "ipconfig",
+    "ipconfig /all",
+    "netstat -r",
+    "arp -a"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το ipconfig /all δείχνει όλες τις παραμέτρους, μαζί με DNS servers και φυσική διεύθυνση."
   },
   {
    "id": "access-1",
@@ -954,6 +1034,130 @@
    "expl": "Το encapsulation dot1Q 30 συνδέει το subinterface με το VLAN 30."
   },
   {
+   "id": "access-31",
+   "cat": "access",
+   "q": "Ποια priority θέτει η εντολή spanning-tree vlan 10 root secondary;",
+   "options": [
+    "24576",
+    "28672",
+    "32768",
+    "4096"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το root secondary θέτει 28672, ώστε ο switch να είναι ο επόμενος υποψήφιος root μετά τον primary (24576)."
+  },
+  {
+   "id": "access-32",
+   "cat": "access",
+   "q": "Τι συμβαίνει όταν μια θύρα με BPDU Guard λάβει BPDU;",
+   "options": [
+    "Αγνοεί το BPDU",
+    "Γίνεται err-disabled",
+    "Γίνεται root port",
+    "Χάνει μόνο το PortFast"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το BPDU Guard κλείνει τη θύρα (err-disabled)."
+  },
+  {
+   "id": "access-33",
+   "cat": "access",
+   "q": "Τι κάνει το BPDU Filter όταν ενεργοποιηθεί απευθείας σε ένα interface;",
+   "options": [
+    "Κλείνει τη θύρα αν λάβει BPDU",
+    "Η θύρα δεν στέλνει και αγνοεί τα BPDUs",
+    "Κάνει τη θύρα root",
+    "Ενεργοποιεί PortFast"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Σε επίπεδο interface το BPDU Filter ουσιαστικά απενεργοποιεί το STP στη θύρα, με κίνδυνο loop."
+  },
+  {
+   "id": "access-34",
+   "cat": "access",
+   "q": "Μια PortFast θύρα με global spanning-tree portfast bpdufilter default λαμβάνει BPDU. Τι συμβαίνει;",
+   "options": [
+    "Γίνεται err-disabled",
+    "Χάνει την PortFast κατάσταση και συμμετέχει κανονικά στο STP",
+    "Το BPDU αγνοείται για πάντα",
+    "Ο switch γίνεται root"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Στη global μορφή, μόλις ληφθεί BPDU η θύρα παύει να είναι PortFast και το filter δεν εφαρμόζεται."
+  },
+  {
+   "id": "access-35",
+   "cat": "access",
+   "q": "Ποια λειτουργία περιορίζει τα broadcast frames μιας θύρας σε ποσοστό του bandwidth;",
+   "options": [
+    "Port security",
+    "Storm control",
+    "DHCP snooping",
+    "Root guard"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το storm control απορρίπτει broadcast/multicast/unknown unicast κίνηση πάνω από το κατώφλι.",
+   "ver": "v2"
+  },
+  {
+   "id": "access-36",
+   "cat": "access",
+   "q": "Ποια είναι η προεπιλεγμένη ενέργεια του storm control όταν ξεπεραστεί το κατώφλι;",
+   "options": [
+    "Shutdown της θύρας",
+    "Απόρριψη της επιπλέον κίνησης (drop)",
+    "Αποστολή μόνο SNMP trap",
+    "Μεταφορά σε άλλο VLAN"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Default: τα frames πάνω από το όριο απορρίπτονται. Με action shutdown ή trap αλλάζει η συμπεριφορά.",
+   "ver": "v2"
+  },
+  {
+   "id": "access-37",
+   "cat": "access",
+   "q": "Από ποια επίθεση προστατεύει το IPv6 RA Guard;",
+   "options": [
+    "MAC flooding",
+    "Ψεύτικα Router Advertisements από host",
+    "VLAN hopping",
+    "ARP spoofing"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Μπλοκάρει RAs σε θύρες hosts, ώστε ένας επιτιθέμενος να μη γίνει default gateway μέσω SLAAC.",
+   "ver": "v2"
+  },
+  {
+   "id": "access-38",
+   "cat": "access",
+   "q": "Ποιο device-role χρησιμοποιείται σε RA Guard policy για τις θύρες των τελικών χρηστών;",
+   "options": [
+    "router",
+    "host",
+    "monitor",
+    "switch"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "device-role host: τα εισερχόμενα RAs απορρίπτονται.",
+   "ver": "v2"
+  },
+  {
    "id": "connectivity-1",
    "cat": "connectivity",
    "q": "Τι σημαίνει ο κωδικός 'L' στο show ip route;",
@@ -1392,6 +1596,116 @@
    "expl": "Default 100. Ο μεγαλύτερος γίνεται active, αλλά χρειάζεται preempt για να ξαναπάρει τον ρόλο."
   },
   {
+   "id": "connectivity-30",
+   "cat": "connectivity",
+   "q": "Ποια multicast διεύθυνση χρησιμοποιεί το OSPFv3 για όλους τους OSPF routers;",
+   "options": [
+    "224.0.0.5",
+    "FF02::5",
+    "FF02::6",
+    "FF02::A"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "FF02::5 όλοι οι OSPFv3 routers, FF02::6 οι DR/BDR. Το FF02::A είναι EIGRP.",
+   "ver": "v2"
+  },
+  {
+   "id": "connectivity-31",
+   "cat": "connectivity",
+   "q": "Πώς ενεργοποιείται το OSPFv3 σε ένα interface;",
+   "options": [
+    "network 2001:db8::/64 area 0",
+    "ipv6 ospf 1 area 0",
+    "ospfv3 enable",
+    "ipv6 router ospf 1 area 0"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το OSPFv3 ενεργοποιείται απευθείας στο interface με ipv6 ospf <pid> area <id>.",
+   "ver": "v2"
+  },
+  {
+   "id": "connectivity-32",
+   "cat": "connectivity",
+   "q": "Ένας router χωρίς καμία IPv4 διεύθυνση δεν σηκώνει OSPFv3. Τι λείπει;",
+   "options": [
+    "ipv6 enable",
+    "Χειροκίνητο router-id",
+    "Ένα loopback IPv6",
+    "Η εντολή network"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το router ID είναι 32-bit. Χωρίς IPv4 διεύθυνση πρέπει να οριστεί με router-id.",
+   "ver": "v2"
+  },
+  {
+   "id": "connectivity-33",
+   "cat": "connectivity",
+   "q": "Ποια διεύθυνση εμφανίζεται συνήθως ως next hop στις OSPFv3 διαδρομές;",
+   "options": [
+    "Η global unicast του γείτονα",
+    "Η link-local του γείτονα",
+    "FF02::5",
+    "::/0"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το OSPFv3 χρησιμοποιεί link-local διευθύνσεις για γειτνίαση και next hop.",
+   "ver": "v2"
+  },
+  {
+   "id": "connectivity-34",
+   "cat": "connectivity",
+   "q": "Ποια είναι η virtual MAC του VRRP group 10;",
+   "options": [
+    "0000.0C07.AC0A",
+    "0000.5E00.010A",
+    "0007.B400.0A01",
+    "0000.0C9F.F00A"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "VRRP: 0000.5E00.01xx (xx = group σε hex). Το 0000.0C07.ACxx είναι HSRPv1."
+  },
+  {
+   "id": "connectivity-35",
+   "cat": "connectivity",
+   "q": "Ποιο ισχύει για το VRRP σε σχέση με το HSRP;",
+   "options": [
+    "Είναι Cisco proprietary",
+    "Το preemption είναι ενεργό από προεπιλογή",
+    "Οι ρόλοι λέγονται Active/Standby",
+    "Χρησιμοποιεί UDP 1985"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το VRRP είναι ανοιχτό πρότυπο με ρόλους Master/Backup και preempt ενεργό by default."
+  },
+  {
+   "id": "connectivity-36",
+   "cat": "connectivity",
+   "q": "Μια στατική διαδρομή δεν εμφανίζεται στο show ip route. Ποια είναι πιθανή αιτία; (Επίλεξε 2)",
+   "options": [
+    "Το exit interface είναι down",
+    "Το next hop δεν είναι προσβάσιμο από συνδεδεμένο δίκτυο",
+    "Η AD είναι 1",
+    "Η διαδρομή είναι /32"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "expl": "Η στατική διαδρομή μπαίνει στον πίνακα μόνο αν το exit interface είναι up και το next hop επιλύεται."
+  },
+  {
    "id": "services-1",
    "cat": "services",
    "q": "Στη NAT ορολογία, πώς λέγεται η ιδιωτική IP ενός εσωτερικού host;",
@@ -1479,7 +1793,8 @@
    "answer": [
     1
    ],
-   "expl": "Μικρότερο stratum = πιο κοντά στην πηγή χρόνου. Το stratum 16 σημαίνει μη συγχρονισμένο."
+   "expl": "Μικρότερο stratum = πιο κοντά στην πηγή χρόνου. Το stratum 16 σημαίνει μη συγχρονισμένο.",
+   "ver": "v1"
   },
   {
    "id": "services-7",
@@ -1494,7 +1809,8 @@
    "answer": [
     1
    ],
-   "expl": "Το ntp server ορίζει την πηγή. Το ntp master κάνει τον router πηγή χρόνου."
+   "expl": "Το ntp server ορίζει την πηγή. Το ntp master κάνει τον router πηγή χρόνου.",
+   "ver": "v1"
   },
   {
    "id": "services-8",
@@ -1629,7 +1945,8 @@
    "answer": [
     2
    ],
-   "expl": "EF (Expedited Forwarding, DSCP 46) για φωνή."
+   "expl": "EF (Expedited Forwarding, DSCP 46) για φωνή.",
+   "ver": "v1"
   },
   {
    "id": "services-17",
@@ -1644,7 +1961,8 @@
    "answer": [
     1
    ],
-   "expl": "Το shaping καθυστερεί (buffer) την κίνηση. Το policing κόβει ό,τι υπερβαίνει το όριο."
+   "expl": "Το shaping καθυστερεί (buffer) την κίνηση. Το policing κόβει ό,τι υπερβαίνει το όριο.",
+   "ver": "v1"
   },
   {
    "id": "services-18",
@@ -1659,7 +1977,8 @@
    "answer": [
     2
    ],
-   "expl": "Το LLQ προσθέτει priority queue στο CBWFQ."
+   "expl": "Το LLQ προσθέτει priority queue στο CBWFQ.",
+   "ver": "v1"
   },
   {
    "id": "services-19",
@@ -1674,7 +1993,8 @@
    "answer": [
     0
    ],
-   "expl": "Συνήθως ορίζεται στο IP phone ή στο access switch."
+   "expl": "Συνήθως ορίζεται στο IP phone ή στο access switch.",
+   "ver": "v1"
   },
   {
    "id": "services-20",
@@ -1721,6 +2041,67 @@
     2
    ],
    "expl": "Το TFTP είναι απλό και χρησιμοποιεί UDP 69, χωρίς authentication."
+  },
+  {
+   "id": "services-23",
+   "cat": "services",
+   "q": "Ποια πρωτόκολλα μεταφέρουν αρχεία με κρυπτογράφηση πάνω από SSH; (Επίλεξε 2)",
+   "options": [
+    "TFTP",
+    "SCP",
+    "FTP",
+    "SFTP"
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "expl": "Τα SCP και SFTP χρησιμοποιούν SSH (TCP 22). FTP και TFTP στέλνουν δεδομένα χωρίς κρυπτογράφηση."
+  },
+  {
+   "id": "services-24",
+   "cat": "services",
+   "q": "Ποια θύρα χρησιμοποιούν SCP και SFTP;",
+   "options": [
+    "TCP 21",
+    "UDP 69",
+    "TCP 22",
+    "TCP 990"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Και τα δύο τρέχουν πάνω από SSH, TCP 22."
+  },
+  {
+   "id": "services-25",
+   "cat": "services",
+   "q": "Ποια εντολή ενεργοποιεί τον router ως SCP server;",
+   "options": [
+    "ip ssh server",
+    "ip scp server enable",
+    "scp enable",
+    "ip sftp server"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "ip scp server enable, μαζί με SSH και AAA authentication/authorization."
+  },
+  {
+   "id": "services-26",
+   "cat": "services",
+   "q": "Οι clients ενός VLAN παίρνουν 169.254.x.x. Ο DHCP server είναι σε άλλο subnet. Τι λείπει πιθανότατα;",
+   "options": [
+    "ip helper-address στο SVI/gateway των clients",
+    "dns-server στο pool",
+    "ip dhcp snooping trust στους clients",
+    "ip nat inside"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Χωρίς relay, τα DHCP broadcasts δεν περνούν τον router."
   },
   {
    "id": "security-1",
@@ -2054,6 +2435,37 @@
    "expl": "Badges, κλειδαριές και κάμερες ελέγχουν τη φυσική πρόσβαση."
   },
   {
+   "id": "security-23",
+   "cat": "security",
+   "q": "Ποια λειτουργία χρησιμοποιείται για να εμποδίσει ψεύτικους DHCPv6 servers;",
+   "options": [
+    "RA Guard",
+    "DHCPv6 Guard",
+    "Port security",
+    "Storm control"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το DHCPv6 Guard μπλοκάρει DHCPv6 replies σε μη εξουσιοδοτημένες θύρες.",
+   "ver": "v2"
+  },
+  {
+   "id": "security-24",
+   "cat": "security",
+   "q": "Ποια μεταφορά αρχείων είναι κατάλληλη για backup ρυθμίσεων όταν απαιτείται εμπιστευτικότητα;",
+   "options": [
+    "TFTP",
+    "FTP",
+    "SCP",
+    "HTTP"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Το SCP κρυπτογραφεί μέσω SSH."
+  },
+  {
    "id": "automation-1",
    "cat": "automation",
    "q": "Ποιο plane λαμβάνει τις αποφάσεις δρομολόγησης (π.χ. OSPF);",
@@ -2157,7 +2569,8 @@
    "answer": [
     1
    ],
-   "expl": "Create=POST, Read=GET, Update=PUT/PATCH, Delete=DELETE."
+   "expl": "Create=POST, Read=GET, Update=PUT/PATCH, Delete=DELETE.",
+   "ver": "v1"
   },
   {
    "id": "automation-8",
@@ -2172,7 +2585,8 @@
    "answer": [
     1
    ],
-   "expl": "201 Created. 200 OK, 204 No Content, 404 Not Found."
+   "expl": "201 Created. 200 OK, 204 No Content, 404 Not Found.",
+   "ver": "v1"
   },
   {
    "id": "automation-9",
@@ -2187,7 +2601,8 @@
    "answer": [
     1
    ],
-   "expl": "401 Unauthorized = δεν έγινε authentication. 403 Forbidden = έγινε, αλλά δεν έχεις δικαίωμα."
+   "expl": "401 Unauthorized = δεν έγινε authentication. 403 Forbidden = έγινε, αλλά δεν έχεις δικαίωμα.",
+   "ver": "v1"
   },
   {
    "id": "automation-10",
@@ -2202,7 +2617,8 @@
    "answer": [
     3
    ],
-   "expl": "Το REST είναι stateless: κάθε request περιέχει όλη την απαραίτητη πληροφορία."
+   "expl": "Το REST είναι stateless: κάθε request περιέχει όλη την απαραίτητη πληροφορία.",
+   "ver": "v1"
   },
   {
    "id": "automation-11",
@@ -2217,7 +2633,8 @@
    "answer": [
     2
    ],
-   "expl": "Στο JSON τα keys και τα strings θέλουν διπλά εισαγωγικά και δεν επιτρέπεται κόμμα μετά το τελευταίο στοιχείο."
+   "expl": "Στο JSON τα keys και τα strings θέλουν διπλά εισαγωγικά και δεν επιτρέπεται κόμμα μετά το τελευταίο στοιχείο.",
+   "ver": "v1"
   },
   {
    "id": "automation-12",
@@ -2232,7 +2649,8 @@
    "answer": [
     1
    ],
-   "expl": "Οι αγκύλες [ ] ορίζουν array. Τα άγκιστρα { } ορίζουν object."
+   "expl": "Οι αγκύλες [ ] ορίζουν array. Τα άγκιστρα { } ορίζουν object.",
+   "ver": "v1"
   },
   {
    "id": "automation-13",
@@ -2293,6 +2711,135 @@
     1
    ],
    "expl": "Τα GenAI μοντέλα μπορεί να κάνουν λάθη (hallucinations), οπότε τα αποτελέσματα πρέπει να επαληθεύονται."
+  },
+  {
+   "id": "automation-17",
+   "cat": "automation",
+   "q": "Τι διακρίνει ένα agentic AI σύστημα από ένα απλό chatbot;",
+   "options": [
+    "Χρησιμοποιεί μόνο κανόνες if/else",
+    "Σχεδιάζει βήματα και καλεί εργαλεία για να πετύχει έναν στόχο",
+    "Δεν χρησιμοποιεί LLM",
+    "Λειτουργεί μόνο offline"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Ο agent εκτελεί βρόχο σκέψη → ενέργεια (εργαλείο) → παρατήρηση μέχρι να ολοκληρώσει την εργασία.",
+   "ver": "v2"
+  },
+  {
+   "id": "automation-18",
+   "cat": "automation",
+   "q": "Ποιο prompt είναι το καταλληλότερο για να πάρεις σωστές ρυθμίσεις από ένα LLM;",
+   "options": [
+    "«Φτιάξε OSPF»",
+    "«Ρύθμισε το δίκτυο»",
+    "«Δώσε IOS-XE εντολές για OSPFv2 process 1, area 0 στα G0/0 και G0/1 του R1, router-id 1.1.1.1, μόνο εντολές»",
+    "«Τι είναι το OSPF;»"
+   ],
+   "answer": [
+    2
+   ],
+   "expl": "Καλό prompt: πλατφόρμα, παράμετροι, περιορισμοί και μορφή εξόδου.",
+   "ver": "v2"
+  },
+  {
+   "id": "automation-19",
+   "cat": "automation",
+   "q": "Ποιες πρακτικές μειώνουν τον κίνδυνο όταν ένας AI agent κάνει αλλαγές στο δίκτυο; (Επίλεξε 2)",
+   "options": [
+    "Human-in-the-loop έγκριση",
+    "Πλήρη admin δικαιώματα στον agent",
+    "Least privilege δικαιώματα",
+    "Αποστολή κωδικών στο prompt"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "expl": "Έγκριση από άνθρωπο και ελάχιστα δικαιώματα. Ποτέ μυστικά σε prompts.",
+   "ver": "v2"
+  },
+  {
+   "id": "automation-20",
+   "cat": "automation",
+   "q": "Τι είναι το prompt injection;",
+   "options": [
+    "Γρήγορη πληκτρολόγηση εντολών",
+    "Κακόβουλο κείμενο σε δεδομένα που προσπαθεί να αλλάξει τις οδηγίες του AI",
+    "Μέθοδος συμπίεσης",
+    "Τύπος SNMP trap"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Π.χ. ένα interface description με οδηγίες που ο agent διαβάζει και ίσως εκτελέσει.",
+   "ver": "v2"
+  },
+  {
+   "id": "automation-21",
+   "cat": "automation",
+   "q": "Ποιο πρότυπο συνδέει AI agents με εξωτερικά εργαλεία και πηγές δεδομένων;",
+   "options": [
+    "MCP (Model Context Protocol)",
+    "NETCONF",
+    "LLDP",
+    "SNMPv3"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Το MCP είναι ανοιχτό πρωτόκολλο για σύνδεση LLM agents με εργαλεία.",
+   "ver": "v2"
+  },
+  {
+   "id": "automation-22",
+   "cat": "automation",
+   "q": "Τι κάνει η επιλογή --check στο ansible-playbook;",
+   "options": [
+    "Ελέγχει τη σύνταξη YAML μόνο",
+    "Dry run: δείχνει τι θα άλλαζε χωρίς εφαρμογή",
+    "Ελέγχει τις άδειες χρήσης",
+    "Κάνει reload τις συσκευές"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το check mode προσομοιώνει την εκτέλεση.",
+   "ver": "v2"
+  },
+  {
+   "id": "automation-23",
+   "cat": "automation",
+   "q": "Σε ποιο αρχείο ορίζονται οι συσκευές και οι ομάδες που διαχειρίζεται το Ansible;",
+   "options": [
+    "Playbook",
+    "Inventory",
+    "Role",
+    "ansible.cfg μόνο"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το inventory (INI ή YAML) περιέχει hosts, groups και μεταβλητές.",
+   "ver": "v2"
+  },
+  {
+   "id": "automation-24",
+   "cat": "automation",
+   "q": "Ένα playbook τρέχει δεύτερη φορά και το PLAY RECAP δείχνει changed=0. Τι σημαίνει;",
+   "options": [
+    "Απέτυχε",
+    "Idempotency: η συσκευή ήταν ήδη στη ζητούμενη κατάσταση",
+    "Ο host ήταν unreachable",
+    "Το inventory είναι κενό"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Τα modules είναι idempotent: δεν κάνουν αλλαγές αν δεν χρειάζεται.",
+   "ver": "v2"
   }
  ]
 }

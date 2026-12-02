@@ -51,7 +51,7 @@ import kotlin.math.absoluteValue
 fun TheoryScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHostController) {
     @Suppress("UNUSED_VARIABLE") val v = progress.version.intValue
     val total = repo.categories.sumOf { it.topics.size }
-    val learned = progress.learnedTopics().size
+    val learned = repo.learnedCount(progress::isLearned)
     ScreenScaffold(
         title = "Θεωρία",
         brush = TheoryBrush,
@@ -129,7 +129,7 @@ fun CategoryScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHos
     ) { pad ->
         if (wide) {
             Row(Modifier.padding(pad).fillMaxSize().padding(screenPadding()), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                TopicList(cat, progress, Modifier.weight(0.36f).fillMaxHeight(), selected) { selected = it }
+                TopicList(repo, cat, progress, Modifier.weight(0.36f).fillMaxHeight(), selected) { selected = it }
                 Box(Modifier.weight(0.64f).fillMaxHeight()) {
                     AnimatedContent(selected, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "topic") { tid ->
                         TopicCardsPane(repo, progress, catId, tid, onLearned = {
@@ -147,14 +147,14 @@ fun CategoryScreen(repo: ContentRepository, progress: ProgressStore, nav: NavHos
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
                 )
-                TopicList(cat, progress, Modifier.fillMaxSize().padding(16.dp), null) { nav.navigate("topic/$catId/$it") }
+                TopicList(repo, cat, progress, Modifier.fillMaxSize().padding(16.dp), null) { nav.navigate("topic/$catId/$it") }
             }
         }
     }
 }
 
 @Composable
-private fun TopicList(cat: com.ccna.trainer.data.Category, progress: ProgressStore, modifier: Modifier, selected: String?, onClick: (String) -> Unit) {
+private fun TopicList(repo: ContentRepository, cat: com.ccna.trainer.data.Category, progress: ProgressStore, modifier: Modifier, selected: String?, onClick: (String) -> Unit) {
     val color = categoryColor(cat.id)
     LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         itemsIndexed(cat.topics) { i, t ->
@@ -177,6 +177,7 @@ private fun TopicList(cat: com.ccna.trainer.data.Category, progress: ProgressSto
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(t.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        VersionOnlyPill(repo, t.ver, Modifier.padding(vertical = 3.dp))
                         Text(
                             if (learned) "Ολοκληρώθηκε · ${t.cards.size} κάρτες" else "${t.cards.size} κάρτες",
                             style = MaterialTheme.typography.bodySmall,

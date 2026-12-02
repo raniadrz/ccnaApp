@@ -3,6 +3,8 @@ package com.ccna.trainer.data
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import java.util.Calendar
 
 /** Persists study progress in SharedPreferences. */
 class ProgressStore(private val prefs: SharedPreferences) {
@@ -10,6 +12,24 @@ class ProgressStore(private val prefs: SharedPreferences) {
 
     /** Bumped on each change so Compose screens re-read progress. */
     val version = mutableIntStateOf(0)
+
+    /** Exam blueprint the user studies for. Defaults to the version in force on the current date. */
+    val examVersion = mutableStateOf(
+        ExamVersion.fromTag(prefs.getString("exam_version", null)) ?: defaultExamVersion(Calendar.getInstance())
+    )
+    fun setExamVersion(v: ExamVersion) {
+        prefs.edit().putString("exam_version", v.tag).apply()
+        examVersion.value = v
+    }
+
+    companion object {
+        /** v2.0 exams start on 3 February 2027 (as yyyymmdd). */
+        const val V2_START = 20270203
+        fun defaultExamVersion(today: Calendar): ExamVersion {
+            val ymd = today.get(Calendar.YEAR) * 10000 + (today.get(Calendar.MONTH) + 1) * 100 + today.get(Calendar.DAY_OF_MONTH)
+            return if (ymd < V2_START) ExamVersion.V1 else ExamVersion.V2
+        }
+    }
 
     private fun set(key: String): Set<String> = prefs.getStringSet(key, emptySet())!!.toSet()
     private fun putSet(key: String, value: Set<String>) {
@@ -66,7 +86,8 @@ class ProgressStore(private val prefs: SharedPreferences) {
         prefs.getString("exam_history", "")!!.split(',').mapNotNull { it.toIntOrNull() }
 
     fun resetAll() {
-        prefs.edit().clear().apply()
+        val keepVersion = prefs.getString("exam_version", null)
+        prefs.edit().clear().apply { if (keepVersion != null) putString("exam_version", keepVersion) }.apply()
         version.intValue++
     }
 }

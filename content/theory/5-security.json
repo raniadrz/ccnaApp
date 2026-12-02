@@ -3,6 +3,7 @@
   "title": "Βασικές αρχές ασφάλειας",
   "icon": "security",
   "weight": 15,
+  "weight2": 12,
   "description": "Security Fundamentals: απειλές και αντίμετρα, κωδικοί, AAA, VPN, ACLs, Layer 2 security (port security, DHCP snooping, DAI) και ασύρματη ασφάλεια.",
   "topics": [
     {

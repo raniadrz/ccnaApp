@@ -3,6 +3,7 @@
   "title": "Υπηρεσίες IP",
   "icon": "dns",
   "weight": 10,
+  "weight2": 8,
   "description": "IP Services: NAT/PAT, NTP, DHCP, DNS, SNMP, Syslog, QoS, SSH, TFTP/FTP.",
   "topics": [
     {
@@ -61,7 +62,8 @@
           ],
           "code": "R1(config)# ntp server 10.0.0.100\nR1(config)# clock timezone EET 2\nR2(config)# ntp master 3\n\nR1# show ntp associations\nR1# show ntp status\nR1# show clock"
         }
-      ]
+      ],
+      "ver": "v1"
     },
     {
       "id": "dhcp-dns",
@@ -157,7 +159,8 @@
             "Shaping: καθυστερεί την επιπλέον κίνηση σε buffer. Ομαλότερη ροή, outbound."
           ]
         }
-      ]
+      ],
+      "ver": "v1"
     },
     {
       "id": "ssh-ftp",
@@ -182,6 +185,18 @@
             "Αναβάθμιση IOS: copy tftp flash, μετά boot system flash:image.bin και reload."
           ],
           "code": "R1# copy running-config tftp:\nR1# copy tftp: flash:\nR1(config)# ip ftp username cisco\nR1(config)# ip ftp password cisco\nR1# copy ftp: flash:\nR1# show flash"
+        },
+        {
+          "title": "SFTP & SCP",
+          "points": [
+            "Το FTP (TCP 20/21) και το TFTP (UDP 69) στέλνουν δεδομένα (και κωδικούς στο FTP) χωρίς κρυπτογράφηση.",
+            "SCP (Secure Copy): αντιγραφή αρχείων πάνω από SSH (TCP 22). Απαιτεί ρυθμισμένο SSH και AAA authorization.",
+            "SFTP (SSH File Transfer Protocol): πλήρης διαχείριση αρχείων πάνω από SSH (TCP 22). Δεν είναι FTP πάνω από TLS (αυτό είναι FTPS).",
+            "Χρήση: μεταφορά IOS images, backups ρυθμίσεων, αναβαθμίσεις με ασφάλεια.",
+            "Ο router ως SCP server: ip scp server enable. Ως client: copy scp:// ή copy sftp://."
+          ],
+          "code": "R1(config)# aaa new-model\nR1(config)# aaa authentication login default local\nR1(config)# aaa authorization exec default local\nR1(config)# ip scp server enable\n\nR1# copy running-config scp://admin@10.0.0.50/r1-backup.cfg\nR1# copy sftp://admin@10.0.0.50/c1100.bin flash:",
+          "tip": "Ασφαλής μεταφορά = SCP ή SFTP (και τα δύο TCP 22 μέσω SSH)."
         }
       ]
     }

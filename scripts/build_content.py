@@ -28,7 +28,10 @@ def build():
         if not os.path.exists(qpath):
             continue
         for i, q in enumerate(load(qpath), start=1):
-            questions.append({"id": q.get("id", f"{c['id']}-{i}"), "cat": c["id"], **{k: q[k] for k in ("q", "options", "answer", "expl")}})
+            item = {"id": q.get("id", f"{c['id']}-{i}"), "cat": c["id"], **{k: q[k] for k in ("q", "options", "answer", "expl")}}
+            if "ver" in q:
+                item["ver"] = q["ver"]
+            questions.append(item)
     labs = load(os.path.join(CONTENT, "labs.json"))
     return {"theory.json": {"categories": categories}, "questions.json": {"questions": questions}, "labs.json": labs}
 
@@ -43,6 +46,8 @@ class PromptSim:
         p = p.strip()
         if "(" in p:
             self.host, self.mode = p[: p.index("(")], p[p.index("(") + 1 : p.index(")")]
+        elif p.endswith("$"):
+            self.host, self.mode = p[:-1], "shell"
         elif p.endswith(">"):
             self.host, self.mode = p[:-1], "user"
         else:
@@ -50,13 +55,14 @@ class PromptSim:
 
     @property
     def prompt(self):
-        return {"user": f"{self.host}>", "priv": f"{self.host}#"}.get(self.mode, f"{self.host}({self.mode})#")
+        return {"user": f"{self.host}>", "priv": f"{self.host}#", "shell": f"{self.host}$"}.get(self.mode, f"{self.host}({self.mode})#")
 
     def apply(self, c):
         c = c.strip()
         lc = c.lower()
         in_cfg = self.mode.startswith("config") or self.mode == "dhcp-config"
-        if lc == "enable": self.mode = "priv"
+        if self.mode == "shell": pass
+        elif lc == "enable": self.mode = "priv"
         elif lc == "disable": self.mode = "user"
         elif lc == "configure terminal": self.mode = "config"
         elif lc == "end": self.mode = "priv"
@@ -67,7 +73,9 @@ class PromptSim:
         elif lc.startswith("hostname "): self.host = c.split(" ", 1)[1].strip()
         elif lc.startswith("interface range "): self.mode = "config-if-range"
         elif lc.startswith("interface "): self.mode = "config-subif" if "." in lc else "config-if"
-        elif lc.startswith("router ") or lc.startswith("ipv6 router "): self.mode = "config-router"
+        elif lc.startswith("router "): self.mode = "config-router"
+        elif lc.startswith("ipv6 router "): self.mode = "config-rtr"
+        elif lc.startswith("ipv6 nd raguard policy "): self.mode = "config-nd-raguard"
         elif lc.startswith("line "): self.mode = "config-line"
         elif lc.startswith("vlan ") and self.mode == "config": self.mode = "config-vlan"
         elif lc.startswith("ip access-list standard "): self.mode = "config-std-nacl"
@@ -80,14 +88,17 @@ def validate(files):
     errors = []
     cats = files["theory.json"]["categories"]
     cat_ids = [c["id"] for c in cats]
-    if sum(c["weight"] for c in cats) != 100:
-        errors.append("category weights do not sum to 100")
+    for key in ("weight", "weight2"):
+        if sum(c.get(key, 0) for c in cats) != 100:
+            errors.append(f"category {key} values do not sum to 100")
+    vers = (None, "v1", "v2")
     for c in cats:
         for key in ("id", "title", "icon", "weight", "description", "topics"):
             if key not in c: errors.append(f"category {c.get('id')} missing {key}")
         tids = [t["id"] for t in c["topics"]]
         if len(set(tids)) != len(tids): errors.append(f"duplicate topic ids in {c['id']}")
         for t in c["topics"]:
+            if t.get("ver") not in vers: errors.append(f"topic {c['id']}/{t['id']}: bad ver")
             if not t["cards"]: errors.append(f"topic {c['id']}/{t['id']} has no cards")
             for card in t["cards"]:
                 if not card.get("title") or not (card.get("points") or card.get("code")):
@@ -97,6 +108,7 @@ def validate(files):
     for q in qs:
         n = len(q["options"])
         if q["cat"] not in cat_ids: errors.append(f"{q['id']}: unknown category")
+        if q.get("ver") not in vers: errors.append(f"{q['id']}: bad ver")
         if n < 2 or len(set(q["options"])) != n: errors.append(f"{q['id']}: bad options")
         if not q["answer"] or any(a < 0 or a >= n for a in q["answer"]) or len(set(q["answer"])) != len(q["answer"]):
             errors.append(f"{q['id']}: bad answer indexes")
@@ -106,9 +118,12 @@ def validate(files):
     if len({l["id"] for l in labs}) != len(labs): errors.append("duplicate lab ids")
     for lab in labs:
         if lab["cat"] not in cat_ids: errors.append(f"lab {lab['id']}: unknown category")
+        if lab.get("ver") not in vers: errors.append(f"lab {lab['id']}: bad ver")
         sim = PromptSim(lab["steps"][0]["prompt"])
         for i, step in enumerate(lab["steps"], start=1):
             if not step["commands"]: errors.append(f"lab {lab['id']} step {i}: no commands")
+            if "output" in step and not (isinstance(step["output"], str) and step["output"].strip()):
+                errors.append(f"lab {lab['id']} step {i}: empty output")
             expected = step["prompt"]
             if expected != sim.prompt and PromptSim(expected).host == sim.host:
                 errors.append(f"lab {lab['id']} step {i}: prompt {expected!r} but simulator is at {sim.prompt!r}")
