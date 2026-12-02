@@ -38,11 +38,14 @@ class ProgressStore(private val prefs: SharedPreferences) {
     }
 
     // Theory
+    // Stored as "category/topic". Topic ids are unique, and a topic can sit in a different domain
+    // in v1.1 and v2.0, so lookups match on the topic id only.
     fun learnedTopics(): Set<String> = set("learned")
-    fun isLearned(catId: String, topicId: String) = "$catId/$topicId" in learnedTopics()
+    @Suppress("UNUSED_PARAMETER")
+    fun isLearned(catId: String, topicId: String) = learnedTopics().any { it.substringAfter('/') == topicId }
     fun setLearned(catId: String, topicId: String, learned: Boolean) {
-        val s = learnedTopics().toMutableSet()
-        if (learned) s += "$catId/$topicId" else s -= "$catId/$topicId"
+        val s = learnedTopics().filterTo(mutableSetOf()) { it.substringAfter('/') != topicId }
+        if (learned) s += "$catId/$topicId"
         putSet("learned", s)
     }
 

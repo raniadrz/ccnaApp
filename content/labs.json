@@ -368,7 +368,6 @@
     {
       "id": "ansible",
       "cat": "automation",
-      "ver": "v2",
       "title": "Ansible: VLANs με playbook",
       "difficulty": "Μέτριο",
       "objective": "Από τον control node εκτέλεσε ένα playbook που δημιουργεί VLANs στους switches, πρώτα σε dry run.",

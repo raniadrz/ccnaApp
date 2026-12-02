@@ -142,8 +142,8 @@ private fun VersionDialog(current: ExamVersion, onDismiss: () -> Unit, onSelect:
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 listOf(
-                    ExamVersion.V1 to "Εξετάσεις έως 2 Φεβρουαρίου 2027",
-                    ExamVersion.V2 to "Εξετάσεις από 3 Φεβρουαρίου 2027 (OSPFv3, VRRP, storm control, RA Guard, Agentic AI, Ansible)",
+                    ExamVersion.V1 to "Εξετάσεις έως 2 Φεβρουαρίου 2027 · 6 ενότητες",
+                    ExamVersion.V2 to "Εξετάσεις από 3 Φεβρουαρίου 2027 · 5 ενότητες, με έμφαση σε troubleshooting, OSPFv3, Layer 2 ασφάλεια και AI",
                 ).forEach { (v, desc) ->
                     val sel = v == current
                     Row(

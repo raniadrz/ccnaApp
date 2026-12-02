@@ -3,7 +3,6 @@
   "title": "Αυτοματοποίηση & Προγραμματισμός",
   "icon": "code",
   "weight": 10,
-  "weight2": 10,
   "description": "Automation & Programmability: SDN, controllers, Catalyst Center, REST APIs, JSON, Ansible/Terraform και AI/ML στη διαχείριση δικτύων.",
   "topics": [
     {
@@ -35,7 +34,8 @@
             "Overlay: εικονικά tunnels πάνω από το underlay (VXLAN, LISP, GRE, IPsec).",
             "Fabric: underlay + overlay μαζί, που διαχειρίζονται ως ένα σύνολο.",
             "Cisco SD-Access: Catalyst Center + ISE. Control plane LISP, data plane VXLAN, policy με SGTs (TrustSec)."
-          ]
+          ],
+          "ver": "v1"
         },
         {
           "title": "Παραδοσιακή vs Catalyst Center διαχείριση",
@@ -46,6 +46,23 @@
             "Παρέχει REST API (Intent API) για εξωτερικά εργαλεία.",
             "Cloud-managed (Meraki): διαχείριση μέσω dashboard στο cloud."
           ]
+        }
+      ]
+    },
+    {
+      "id": "mgmt-approaches",
+      "title": "Τρόποι διαχείρισης δικτύου",
+      "cards": [
+        {
+          "title": "Device, cloud, controller, automation, IaC",
+          "points": [
+            "Device-based: κάθε συσκευή χωριστά με CLI (SSH/console) ή GUI. Απλό, αλλά αργό και επιρρεπές σε λάθη σε μεγάλα δίκτυα.",
+            "Cloud-based: διαχείριση από cloud dashboard (π.χ. Meraki). Οι συσκευές συνδέονται στο cloud. Εύκολο για πολλά απομακρυσμένα sites.",
+            "Controller-based: κεντρικός controller (π.χ. Catalyst Center, WLC) με intent, templates, assurance. Northbound API προς εφαρμογές, southbound προς συσκευές.",
+            "Automation-based: scripts και εργαλεία (Python, Ansible) που εκτελούν εντολές ή αλλαγές σε πολλές συσκευές.",
+            "Infrastructure as Code (IaC): η επιθυμητή κατάσταση γράφεται σε αρχεία (YAML, HCL) σε Git, με review, έκδοσεις και αυτόματη εφαρμογή (π.χ. Terraform, Ansible)."
+          ],
+          "tip": "Όσο προχωράς από device-based προς IaC, κερδίζεις συνέπεια, ταχύτητα και ιστορικό αλλαγών."
         }
       ]
     },
@@ -173,6 +190,8 @@
         {
           "title": "Επιλογή & σύνταξη prompts",
           "points": [
+            "Τα συστατικά ενός prompt: persona (ρόλος), instructions (τι να κάνει), context/δεδομένα, output format, και data classification.",
+            "Data classification: έλεγξε αν τα δεδομένα είναι δημόσια, εσωτερικά ή εμπιστευτικά. Αφαίρεσε κωδικούς, κλειδιά, SNMP communities και προσωπικά δεδομένα πριν τα στείλεις.",
             "Δώσε ρόλο και πλαίσιο: «Είσαι μηχανικός δικτύων Cisco IOS-XE».",
             "Γίνε συγκεκριμένος: πλατφόρμα, έκδοση, τοπολογία, διευθύνσεις, τι ακριβώς θέλεις.",
             "Όρισε μορφή εξόδου: «Δώσε μόνο εντολές IOS», «απάντησε σε JSON», «πίνακας».",
@@ -187,7 +206,6 @@
     {
       "id": "ansible-practice",
       "title": "Ansible στην πράξη",
-      "ver": "v2",
       "cards": [
         {
           "title": "Δομή Ansible",

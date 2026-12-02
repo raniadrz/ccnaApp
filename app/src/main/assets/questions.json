@@ -458,7 +458,8 @@
    "answer": [
     0
    ],
-   "expl": "Το Virtual Routing and Forwarding δημιουργεί ξεχωριστά routing tables, οπότε επιτρέπονται και επικαλυπτόμενες IP."
+   "expl": "Το Virtual Routing and Forwarding δημιουργεί ξεχωριστά routing tables, οπότε επιτρέπονται και επικαλυπτόμενες IP.",
+   "ver": "v1"
   },
   {
    "id": "fundamentals-31",
@@ -503,7 +504,8 @@
    "answer": [
     2
    ],
-   "expl": "Στο SaaS ο πάροχος διαχειρίζεται τα πάντα και ο χρήστης απλώς χρησιμοποιεί την εφαρμογή."
+   "expl": "Στο SaaS ο πάροχος διαχειρίζεται τα πάντα και ο χρήστης απλώς χρησιμοποιεί την εφαρμογή.",
+   "ver": "v1"
   },
   {
    "id": "fundamentals-34",
@@ -579,6 +581,67 @@
     1
    ],
    "expl": "Το ipconfig /all δείχνει όλες τις παραμέτρους, μαζί με DNS servers και φυσική διεύθυνση."
+  },
+  {
+   "id": "fundamentals-39",
+   "cat": "fundamentals",
+   "q": "Ένα SFP link σε ίνα παρουσιάζει CRC errors και χαμηλό Rx power. Ποια είναι πιθανή αιτία;",
+   "options": [
+    "Λάθος VLAN",
+    "Βρώμικος connector ή υπερβολική απόσταση",
+    "Λάθος default gateway",
+    "Duplex mismatch σε UTP"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Χαμηλή στάθμη σήματος (dBm) οφείλεται σε βρωμιά, κάμψη, απόσταση ή λάθος τύπο ίνας/transceiver."
+  },
+  {
+   "id": "fundamentals-40",
+   "cat": "fundamentals",
+   "q": "Ποιος hypervisor τρέχει απευθείας στο υλικό χωρίς λειτουργικό από κάτω;",
+   "options": [
+    "Type 2",
+    "Type 1 (bare-metal)",
+    "Container runtime",
+    "Guest OS"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Type 1: ESXi, Hyper-V, KVM. Type 2: VirtualBox, VMware Workstation."
+  },
+  {
+   "id": "fundamentals-41",
+   "cat": "fundamentals",
+   "q": "Ποιες πηγές προκαλούν παρεμβολές στα 2.4 GHz; (Επίλεξε 2)",
+   "options": [
+    "Φούρνος μικροκυμάτων",
+    "Οπτική ίνα",
+    "Bluetooth συσκευές",
+    "PoE switch"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "expl": "Μικροκύματα και Bluetooth λειτουργούν στη ζώνη 2.4 GHz."
+  },
+  {
+   "id": "fundamentals-42",
+   "cat": "fundamentals",
+   "q": "Τι προκαλεί co-channel interference;",
+   "options": [
+    "Γειτονικά APs στο ίδιο κανάλι",
+    "Λάθος SSID",
+    "Λάθος VLAN στο AP",
+    "Πολύ ισχυρό WPA3"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "APs στο ίδιο κανάλι μοιράζονται τον χρόνο εκπομπής και μειώνεται η απόδοση."
   },
   {
    "id": "access-1",
@@ -986,7 +1049,8 @@
    "answer": [
     3
    ],
-   "expl": "Platinum = voice, Gold = video, Silver = best effort, Bronze = background."
+   "expl": "Platinum = voice, Gold = video, Silver = best effort, Bronze = background.",
+   "ver": "v1"
   },
   {
    "id": "access-28",
@@ -1001,7 +1065,8 @@
    "answer": [
     0
    ],
-   "expl": "Πρώτα δημιουργείται το dynamic interface (VLAN/IP) και μετά δένεται με το WLAN."
+   "expl": "Πρώτα δημιουργείται το dynamic interface (VLAN/IP) και μετά δένεται με το WLAN.",
+   "ver": "v1"
   },
   {
    "id": "access-29",
@@ -1076,7 +1141,8 @@
    "answer": [
     1
    ],
-   "expl": "Σε επίπεδο interface το BPDU Filter ουσιαστικά απενεργοποιεί το STP στη θύρα, με κίνδυνο loop."
+   "expl": "Σε επίπεδο interface το BPDU Filter ουσιαστικά απενεργοποιεί το STP στη θύρα, με κίνδυνο loop.",
+   "ver": "v1"
   },
   {
    "id": "access-34",
@@ -1091,7 +1157,8 @@
    "answer": [
     1
    ],
-   "expl": "Στη global μορφή, μόλις ληφθεί BPDU η θύρα παύει να είναι PortFast και το filter δεν εφαρμόζεται."
+   "expl": "Στη global μορφή, μόλις ληφθεί BPDU η θύρα παύει να είναι PortFast και το filter δεν εφαρμόζεται.",
+   "ver": "v1"
   },
   {
    "id": "access-35",
@@ -1156,6 +1223,126 @@
    ],
    "expl": "device-role host: τα εισερχόμενα RAs απορρίπτονται.",
    "ver": "v2"
+  },
+  {
+   "id": "access-39",
+   "cat": "access",
+   "q": "Ποια εντολή ορίζει το VLAN της φωνής σε θύρα με IP τηλέφωνο και PC;",
+   "options": [
+    "switchport access vlan voice 20",
+    "switchport voice vlan 20",
+    "voice-vlan 20",
+    "switchport trunk voice 20"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Η θύρα μένει access για τα δεδομένα, με voice VLAN για το τηλέφωνο."
+  },
+  {
+   "id": "access-40",
+   "cat": "access",
+   "q": "Μια SVI (interface vlan 10) είναι up/down. Ποια είναι πιθανή αιτία;",
+   "options": [
+    "Δεν υπάρχει ενεργή θύρα στο VLAN 10",
+    "Λείπει το ip routing",
+    "Η SVI έχει λάθος μάσκα",
+    "Το VTP είναι transparent"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Η SVI ανεβαίνει όταν υπάρχει το VLAN και τουλάχιστον μία ενεργή θύρα σε αυτό."
+  },
+  {
+   "id": "access-41",
+   "cat": "access",
+   "q": "Πώς ρυθμίζεται συνήθως η θύρα switch προς έναν virtualization host με VMs σε πολλά VLANs;",
+   "options": [
+    "Access θύρα στο VLAN 1",
+    "Trunk με τα VLANs των VMs",
+    "Routed θύρα",
+    "Shutdown"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Ο vSwitch του hypervisor κάνει tagging, άρα χρειάζεται trunk (συχνά σε LACP port-channel)."
+  },
+  {
+   "id": "access-42",
+   "cat": "access",
+   "q": "Ένα extended ping με source το LAN interface αποτυγχάνει, ενώ το απλό ping πετυχαίνει. Τι δείχνει αυτό;",
+   "options": [
+    "Πρόβλημα DNS",
+    "Λείπει διαδρομή επιστροφής προς το LAN δίκτυο",
+    "Λάθος MTU στο loopback",
+    "Το ICMP είναι πάντα μπλοκαρισμένο"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το απλό ping χρησιμοποιεί το IP του εξερχόμενου interface. Με άλλο source, ο απομακρυσμένος router χρειάζεται διαδρομή προς εκείνο το δίκτυο."
+  },
+  {
+   "id": "access-43",
+   "cat": "access",
+   "q": "Σε packet capture βλέπεις TCP SYN προς τον server χωρίς καμία απάντηση. Ποια είναι πιθανή αιτία;",
+   "options": [
+    "Ο server απάντησε με RST",
+    "Η κίνηση φιλτράρεται από ACL ή firewall",
+    "Λάθος DNS",
+    "Το TCP έκανε επιτυχές handshake"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Χωρίς απάντηση → κάτι κόβει τα πακέτα. Με RST θα ήξερες ότι η υπηρεσία δεν ακούει."
+  },
+  {
+   "id": "access-44",
+   "cat": "access",
+   "q": "Τι σημαίνει το μήνυμα %LINK-3-UPDOWN στο show logging;",
+   "options": [
+    "Severity 3 (error), αλλαγή κατάστασης interface",
+    "Severity 3 (informational), νέος χρήστης",
+    "OSPF γείτονας χάθηκε",
+    "Αλλαγή STP root"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Μορφή: %FACILITY-SEVERITY-MNEMONIC. Το 3 είναι errors."
+  },
+  {
+   "id": "access-45",
+   "cat": "access",
+   "q": "Ποια εντολή δείχνει τους CDP γείτονες μαζί με IP διαχείρισης και έκδοση IOS;",
+   "options": [
+    "show cdp neighbors",
+    "show cdp neighbors detail",
+    "show cdp interface",
+    "show lldp"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το detail δείχνει διευθύνσεις, πλατφόρμα και έκδοση λογισμικού."
+  },
+  {
+   "id": "access-46",
+   "cat": "access",
+   "q": "Τι κάνει το Loop Guard;",
+   "options": [
+    "Κλείνει θύρες που λαμβάνουν BPDU",
+    "Βάζει τη θύρα σε loop-inconsistent αν σταματήσουν τα BPDUs σε non-designated θύρα",
+    "Εμποδίζει μια θύρα να γίνει root port",
+    "Περιορίζει τα broadcasts"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Προστατεύει από μονόδρομες αποτυχίες που θα έκαναν μια blocked θύρα forwarding."
   },
   {
    "id": "connectivity-1",
@@ -1706,6 +1893,36 @@
    "expl": "Η στατική διαδρομή μπαίνει στον πίνακα μόνο αν το exit interface είναι up και το next hop επιλύεται."
   },
   {
+   "id": "connectivity-37",
+   "cat": "connectivity",
+   "q": "Στο show standby brief και οι δύο routers εμφανίζονται Active. Ποια είναι πιθανή αιτία;",
+   "options": [
+    "Ίδια priority",
+    "Δεν επικοινωνούν μεταξύ τους (L2 πρόβλημα ή διαφορετικό group)",
+    "Ενεργό preempt",
+    "Λάθος virtual MAC"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Αν δεν λαμβάνουν hellos ο ένας του άλλου, και οι δύο θεωρούν ότι είναι Active."
+  },
+  {
+   "id": "connectivity-38",
+   "cat": "connectivity",
+   "q": "Ο R1 έχει priority 120 και ο R2 100 στο HSRP, αλλά ο R2 είναι Active. Τι λείπει;",
+   "options": [
+    "standby 1 preempt στον R1",
+    "standby 1 track",
+    "Μεγαλύτερη priority στον R2",
+    "vrrp 1 ip"
+   ],
+   "answer": [
+    0
+   ],
+   "expl": "Στο HSRP το preempt είναι απενεργοποιημένο by default."
+  },
+  {
    "id": "services-1",
    "cat": "services",
    "q": "Στη NAT ορολογία, πώς λέγεται η ιδιωτική IP ενός εσωτερικού host;",
@@ -2040,7 +2257,8 @@
    "answer": [
     2
    ],
-   "expl": "Το TFTP είναι απλό και χρησιμοποιεί UDP 69, χωρίς authentication."
+   "expl": "Το TFTP είναι απλό και χρησιμοποιεί UDP 69, χωρίς authentication.",
+   "ver": "v1"
   },
   {
    "id": "services-23",
@@ -2104,6 +2322,51 @@
    "expl": "Χωρίς relay, τα DHCP broadcasts δεν περνούν τον router."
   },
   {
+   "id": "services-27",
+   "cat": "services",
+   "q": "Ποιο DNS record δείχνει τον mail server ενός domain;",
+   "options": [
+    "A",
+    "MX",
+    "PTR",
+    "NS"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "MX με προτεραιότητα. Το όνομα που δείχνει πρέπει να έχει A/AAAA record."
+  },
+  {
+   "id": "services-28",
+   "cat": "services",
+   "q": "Ποιο DNS record χρησιμοποιείται για αντίστροφη αναζήτηση (IP → όνομα);",
+   "options": [
+    "CNAME",
+    "PTR",
+    "AAAA",
+    "MX"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το PTR βρίσκεται στις ζώνες in-addr.arpa / ip6.arpa."
+  },
+  {
+   "id": "services-29",
+   "cat": "services",
+   "q": "Το www.example.com πρέπει να δείχνει στο ίδιο όνομα με το web01.example.com. Ποιο record χρησιμοποιείς;",
+   "options": [
+    "A",
+    "CNAME",
+    "NS",
+    "PTR"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το CNAME είναι ψευδώνυμο προς άλλο όνομα."
+  },
+  {
    "id": "security-1",
    "cat": "security",
    "q": "Ένας επιτιθέμενος στέλνει email που μοιάζει να είναι από την τράπεζα, για να κλέψει κωδικούς. Τι επίθεση είναι;",
@@ -2116,7 +2379,8 @@
    "answer": [
     0
    ],
-   "expl": "Phishing: μαζικά παραπλανητικά μηνύματα. Spear phishing: στοχευμένα σε συγκεκριμένα άτομα. Whaling: σε στελέχη."
+   "expl": "Phishing: μαζικά παραπλανητικά μηνύματα. Spear phishing: στοχευμένα σε συγκεκριμένα άτομα. Whaling: σε στελέχη.",
+   "ver": "v1"
   },
   {
    "id": "security-2",
@@ -2131,7 +2395,8 @@
    "answer": [
     1
    ],
-   "expl": "Το worm διαδίδεται μόνο του. Ο virus χρειάζεται host αρχείο και ενέργεια του χρήστη."
+   "expl": "Το worm διαδίδεται μόνο του. Ο virus χρειάζεται host αρχείο και ενέργεια του χρήστη.",
+   "ver": "v1"
   },
   {
    "id": "security-3",
@@ -2147,7 +2412,8 @@
     1,
     2
    ],
-   "expl": "Το MFA απαιτεί διαφορετικές κατηγορίες: γνώση, κατοχή, βιομετρικά. Κωδικός και PIN είναι και τα δύο γνώση."
+   "expl": "Το MFA απαιτεί διαφορετικές κατηγορίες: γνώση, κατοχή, βιομετρικά. Κωδικός και PIN είναι και τα δύο γνώση.",
+   "ver": "v1"
   },
   {
    "id": "security-4",
@@ -2432,7 +2698,8 @@
    "answer": [
     0
    ],
-   "expl": "Badges, κλειδαριές και κάμερες ελέγχουν τη φυσική πρόσβαση."
+   "expl": "Badges, κλειδαριές και κάμερες ελέγχουν τη φυσική πρόσβαση.",
+   "ver": "v1"
   },
   {
    "id": "security-23",
@@ -2464,6 +2731,66 @@
     2
    ],
    "expl": "Το SCP κρυπτογραφεί μέσω SSH."
+  },
+  {
+   "id": "security-25",
+   "cat": "security",
+   "q": "Ποιο πρωτόκολλο AAA κρυπτογραφεί μόνο τον κωδικό και χρησιμοποιεί UDP;",
+   "options": [
+    "TACACS+",
+    "RADIUS",
+    "LDAP",
+    "Kerberos"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "RADIUS: UDP 1812/1813, κρυπτογραφεί μόνο τον κωδικό. TACACS+: TCP 49, όλο το payload."
+  },
+  {
+   "id": "security-26",
+   "cat": "security",
+   "q": "Γιατί προσθέτουμε local στο aaa authentication login default group tacacs+ local;",
+   "options": [
+    "Για να αγνοείται ο TACACS+ server",
+    "Ως fallback αν ο server δεν είναι διαθέσιμος",
+    "Για accounting",
+    "Για κρυπτογράφηση"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Αν ο AAA server δεν απαντά, χρησιμοποιείται η τοπική βάση χρηστών."
+  },
+  {
+   "id": "security-27",
+   "cat": "security",
+   "q": "Ποιο IPsec mode προσθέτει νέα IP κεφαλίδα και χρησιμοποιείται σε site-to-site VPN μεταξύ gateways;",
+   "options": [
+    "Transport mode",
+    "Tunnel mode",
+    "Aggressive mode",
+    "Main mode"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Tunnel mode ενθυλακώνει όλο το αρχικό πακέτο. Transport προστατεύει μόνο το payload."
+  },
+  {
+   "id": "security-28",
+   "cat": "security",
+   "q": "Ποιο IPsec πρωτόκολλο παρέχει κρυπτογράφηση;",
+   "options": [
+    "AH",
+    "ESP",
+    "IKE",
+    "GRE"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Το ESP (IP 50) κρυπτογραφεί. Το AH (IP 51) δεν κρυπτογραφεί."
   },
   {
    "id": "automation-1",
@@ -2524,7 +2851,8 @@
     0,
     1
    ],
-   "expl": "Southbound: OpenFlow, NETCONF, RESTCONF, OpFlex, SSH, SNMP."
+   "expl": "Southbound: OpenFlow, NETCONF, RESTCONF, OpFlex, SSH, SNMP.",
+   "ver": "v1"
   },
   {
    "id": "automation-5",
@@ -2539,7 +2867,8 @@
    "answer": [
     1
    ],
-   "expl": "Στο SD-Access: control plane LISP, data plane VXLAN, policy με TrustSec/SGT."
+   "expl": "Στο SD-Access: control plane LISP, data plane VXLAN, policy με TrustSec/SGT.",
+   "ver": "v1"
   },
   {
    "id": "automation-6",
@@ -2806,8 +3135,7 @@
    "answer": [
     1
    ],
-   "expl": "Το check mode προσομοιώνει την εκτέλεση.",
-   "ver": "v2"
+   "expl": "Το check mode προσομοιώνει την εκτέλεση."
   },
   {
    "id": "automation-23",
@@ -2822,8 +3150,7 @@
    "answer": [
     1
    ],
-   "expl": "Το inventory (INI ή YAML) περιέχει hosts, groups και μεταβλητές.",
-   "ver": "v2"
+   "expl": "Το inventory (INI ή YAML) περιέχει hosts, groups και μεταβλητές."
   },
   {
    "id": "automation-24",
@@ -2838,7 +3165,69 @@
    "answer": [
     1
    ],
-   "expl": "Τα modules είναι idempotent: δεν κάνουν αλλαγές αν δεν χρειάζεται.",
+   "expl": "Τα modules είναι idempotent: δεν κάνουν αλλαγές αν δεν χρειάζεται."
+  },
+  {
+   "id": "automation-25",
+   "cat": "automation",
+   "q": "Ποιος τρόπος διαχείρισης χρησιμοποιεί cloud dashboard για συσκευές σε πολλά sites (π.χ. Meraki);",
+   "options": [
+    "Device-based",
+    "Cloud-based",
+    "Controller-based on-premises",
+    "Console"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Οι συσκευές συνδέονται στο cloud και διαχειρίζονται από εκεί."
+  },
+  {
+   "id": "automation-26",
+   "cat": "automation",
+   "q": "Τι χαρακτηρίζει το Infrastructure as Code;",
+   "options": [
+    "Ρυθμίσεις με χειροκίνητο CLI σε κάθε συσκευή",
+    "Η επιθυμητή κατάσταση γράφεται σε αρχεία με έλεγχο εκδόσεων και εφαρμόζεται αυτόματα",
+    "Χρήση μόνο SNMP",
+    "Μόνο cloud dashboards"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Αρχεία (YAML/HCL) σε Git, review, αυτόματη εφαρμογή (Terraform, Ansible)."
+  },
+  {
+   "id": "automation-27",
+   "cat": "automation",
+   "q": "Πριν στείλεις show running-config σε δημόσιο generative AI, τι πρέπει να κάνεις;",
+   "options": [
+    "Τίποτα",
+    "Να αφαιρέσεις κωδικούς, κλειδιά και communities (data classification)",
+    "Να το μετατρέψεις σε PDF",
+    "Να το στείλεις δύο φορές"
+   ],
+   "answer": [
+    1
+   ],
+   "expl": "Τα ευαίσθητα δεδομένα δεν πρέπει να φεύγουν προς μη εγκεκριμένα συστήματα.",
+   "ver": "v2"
+  },
+  {
+   "id": "automation-28",
+   "cat": "automation",
+   "q": "Ποια συστατικά βελτιώνουν ένα prompt για network operations; (Επίλεξε 2)",
+   "options": [
+    "Persona (ρόλος)",
+    "Τυχαία κεφαλαία γράμματα",
+    "Συγκεκριμένη μορφή εξόδου",
+    "Όσο το δυνατόν πιο σύντομο, χωρίς context"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "expl": "Persona, instructions, context, output format και data classification.",
    "ver": "v2"
   }
  ]

@@ -5,6 +5,7 @@ data class TheoryCard(
     val points: List<String>,
     val code: String?,
     val tip: String?,
+    val ver: String? = null,
 )
 
 /** CCNA 200-301 blueprint version. Content tagged with a version exists only in that one. */
@@ -29,7 +30,6 @@ data class Category(
     val title: String,
     val icon: String,
     val weight: Int,
-    val weight2: Int,
     val description: String,
     val topics: List<Topic>,
 )
@@ -68,3 +68,25 @@ data class Lab(
     /** "Find the fault" troubleshooting lab. */
     val trouble: Boolean = false,
 )
+
+/** A domain of the v2.0 blueprint and the topics (as "category/topic") it groups. */
+data class DomainDef(
+    val id: String,
+    val title: String,
+    val icon: String,
+    val weight: Int,
+    val description: String,
+    val topicRefs: List<String>,
+)
+
+/** How the content maps onto the five v2.0 exam domains. */
+data class V2Layout(
+    val domains: List<DomainDef>,
+    /** Default domain for items of a v1.1 category, when it differs from the category id. */
+    val catMap: Map<String, String>,
+    val questionDomain: Map<String, String>,
+    val labDomain: Map<String, String>,
+) {
+    fun domainOfQuestion(q: Question) = questionDomain[q.id] ?: catMap[q.categoryId] ?: q.categoryId
+    fun domainOfLab(l: Lab) = labDomain[l.id] ?: catMap[l.categoryId] ?: l.categoryId
+}

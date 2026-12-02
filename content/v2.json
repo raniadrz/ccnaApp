@@ -1,0 +1,109 @@
+{
+  "source": "Implementing and Administering Cisco Solutions (200-301 CCNA) v2.0 Exam Topics",
+  "domains": [
+    {
+      "id": "fundamentals",
+      "title": "Υποδομή & συνδεσιμότητα δικτύου",
+      "icon": "hub",
+      "weight": 25,
+      "description": "1.0 Network Infrastructure and Connectivity: καλώδια και interfaces, hypervisors/VMs/containers, IPv4/IPv6 troubleshooting, ασύρματες αρχές, troubleshooting clients και DHCPv4.",
+      "topics": [
+        "fundamentals/osi",
+        "fundamentals/devices",
+        "fundamentals/cabling",
+        "fundamentals/virtualization",
+        "fundamentals/ipv4",
+        "fundamentals/ipv6",
+        "fundamentals/hostip",
+        "fundamentals/wireless",
+        "security/wlan-sec",
+        "fundamentals/troubleshooting"
+      ]
+    },
+    {
+      "id": "access",
+      "title": "Switching & πρόσβαση στο δίκτυο",
+      "icon": "lan",
+      "weight": 25,
+      "description": "2.0 Switching and Network Access: interfaces, trunks, EtherChannel, SVI, θύρες τελικών συσκευών, CDP/LLDP, εργαλεία troubleshooting και Rapid PVST+.",
+      "topics": [
+        "fundamentals/switching",
+        "access/vlans",
+        "access/edge-ports",
+        "access/trunking",
+        "access/etherchannel",
+        "access/discovery",
+        "access/verify-tools",
+        "access/stp",
+        "access/wlan-arch"
+      ]
+    },
+    {
+      "id": "connectivity",
+      "title": "IP Routing",
+      "icon": "route",
+      "weight": 20,
+      "description": "3.0 IP Routing: πίνακας δρομολόγησης, troubleshooting στατικών διαδρομών IPv4/IPv6, OSPFv2 και OSPFv3 single area, κατάσταση HSRP και VRRP.",
+      "topics": [
+        "connectivity/routing-table",
+        "connectivity/static",
+        "connectivity/ospf",
+        "connectivity/ospfv3",
+        "connectivity/fhrp"
+      ]
+    },
+    {
+      "id": "services",
+      "title": "Υπηρεσίες & ασφάλεια δικτύου",
+      "icon": "security",
+      "weight": 20,
+      "description": "4.0 Network Services and Security: AAA (TACACS+/RADIUS), SFTP/SCP, NAT/PAT, DNS records, IPsec VPN, ACLs και Layer 2 ασφάλεια (DHCP snooping, DAI, storm control, RA guard, port security).",
+      "topics": [
+        "security/device-access",
+        "services/ssh-ftp",
+        "services/nat",
+        "security/vpn",
+        "services/dhcp-dns",
+        "security/acl",
+        "security/l2sec",
+        "access/storm-raguard"
+      ]
+    },
+    {
+      "id": "automation",
+      "title": "AI & λειτουργία δικτύου",
+      "icon": "code",
+      "weight": 10,
+      "description": "5.0 AI, and Network Operations and Management: agentic AI, prompts για generative AI, τρόποι διαχείρισης, SNMP, Ansible και syslog.",
+      "topics": [
+        "automation/agentic-ai",
+        "automation/ai",
+        "automation/mgmt-approaches",
+        "automation/sdn",
+        "automation/config-mgmt",
+        "automation/ansible-practice",
+        "services/snmp-syslog"
+      ]
+    }
+  ],
+  "catMap": {
+    "security": "services"
+  },
+  "questions": {
+    "fundamentals-27": "access",
+    "fundamentals-28": "access",
+    "fundamentals-31": "access",
+    "fundamentals-32": "access",
+    "services-26": "fundamentals",
+    "services-12": "automation",
+    "services-13": "automation",
+    "services-14": "automation",
+    "services-15": "automation",
+    "security-19": "fundamentals",
+    "security-21": "fundamentals"
+  },
+  "labs": {
+    "ts-dhcp": "fundamentals",
+    "mgmt-services": "automation"
+  }
+}

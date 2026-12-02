@@ -73,7 +73,14 @@ class CliTest {
             assertFalse(r.labs.any { it.ver == other })
             assertFalse(r.categories.any { c -> c.topics.any { it.ver == other } })
         }
-        assertTrue(all.filtered(ExamVersion.V2).labs.any { it.id == "ospfv3" })
+        val v2 = all.filtered(ExamVersion.V2)
+        assertEquals(5, v2.categories.size)
+        val domainIds = v2.categories.map { it.id }.toSet()
+        assertTrue(v2.questions.all { it.categoryId in domainIds })
+        assertTrue(v2.labs.all { it.categoryId in domainIds })
+        assertTrue(v2.categories.all { c -> c.topics.all { t -> t.cards.isNotEmpty() && t.cards.none { it.ver == "v1" } } })
+        assertTrue(v2.labs.any { it.id == "ospfv3" })
+        assertEquals(6, all.filtered(ExamVersion.V1).categories.size)
         assertFalse(all.filtered(ExamVersion.V1).labs.any { it.id == "ospfv3" })
     }
 }

@@ -3,7 +3,6 @@
   "title": "Συνδεσιμότητα IP (Routing)",
   "icon": "route",
   "weight": 25,
-  "weight2": 20,
   "description": "IP Connectivity: πίνακας δρομολόγησης, απόφαση προώθησης, στατική δρομολόγηση IPv4/IPv6, OSPFv2 single-area και First Hop Redundancy Protocols.",
   "topics": [
     {
@@ -199,6 +198,17 @@
           ],
           "code": "R1(config)# interface g0/0\nR1(config-if)# ip address 192.168.1.2 255.255.255.0\nR1(config-if)# vrrp 10 ip 192.168.1.1\nR1(config-if)# vrrp 10 priority 120\nR1# show vrrp brief",
           "tip": "HSRP: Active/Standby, 0000.0C07.ACxx, χωρίς preempt. VRRP: Master/Backup, 0000.5E00.01xx, με preempt."
+        },
+        {
+          "title": "Ερμηνεία κατάστασης HSRP/VRRP",
+          "points": [
+            "show standby brief: group, priority, P (preempt), state (Active/Standby/Listen), Active και Standby router, virtual IP.",
+            "show vrrp brief: group, priority, Own, Pre, state (Master/Backup), master address, group (virtual) address.",
+            "Και οι δύο Active/Master: δεν βλέπουν ο ένας τον άλλον (L2 πρόβλημα, VLAN, ACL) ή λάθος group/authentication.",
+            "Ο router με τη μεγαλύτερη priority δεν είναι Active: λείπει το preempt (HSRP).",
+            "Με interface tracking η priority μειώνεται όταν πέσει το uplink, ώστε να αναλάβει ο άλλος router."
+          ],
+          "code": "R1# show standby brief\nInterface   Grp  Pri P State   Active          Standby         Virtual IP\nGi0/0       1    110 P Active  local           192.168.1.3     192.168.1.1"
         }
       ]
     }

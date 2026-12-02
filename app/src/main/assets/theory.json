@@ -5,7 +5,6 @@
    "title": "Βασικές αρχές δικτύων",
    "icon": "hub",
    "weight": 20,
-   "weight2": 25,
    "description": "Network Fundamentals: μοντέλα OSI/TCP-IP, συσκευές, τοπολογίες, καλωδίωση, TCP/UDP, IPv4/IPv6, subnetting, βασικά ασύρματων, virtualization και switching.",
    "topics": [
     {
@@ -188,6 +187,17 @@
         "Κατάσταση: 'up/up' λειτουργεί. 'administratively down' σημαίνει shutdown. 'down/down' σημαίνει πρόβλημα καλωδίου ή L1. 'up/down' σημαίνει πρόβλημα L2 (encapsulation, keepalives)."
        ],
        "code": "R1# show interfaces g0/0\nGigabitEthernet0/0 is up, line protocol is up\n  ... 0 runts, 0 giants\n  12 input errors, 12 CRC\n  0 collisions, 0 late collision"
+      },
+      {
+       "title": "Ίνα: σήμα, απόσταση & pinout",
+       "points": [
+        "Οπτικά προβλήματα: χαμηλή στάθμη σήματος (Rx power σε dBm), βρώμικοι connectors, υπερβολική απόσταση, λάθος τύπος ίνας ή transceiver (SMF με MMF).",
+        "show interfaces transceiver detail: δείχνει Tx/Rx power και θερμοκρασία του SFP (σε υποστηριζόμενα modules).",
+        "Χαλκός: 100 m μέγιστο για UTP. Πέρα από αυτό: CRC, input errors ή link down.",
+        "Pinout: straight-through (T568B και στις δύο άκρες) για διαφορετικές συσκευές, crossover (T568A/T568B) για όμοιες. Το Auto-MDIX το λύνει αυτόματα.",
+        "Λάθος καλώδιο (π.χ. Cat5 για 10G) ή σπασμένο ζεύγος: το link κατεβαίνει σε χαμηλότερη ταχύτητα ή παρουσιάζει σφάλματα."
+       ],
+       "code": "SW1# show interfaces g1/0/49 transceiver detail\nSW1# show interfaces status\nSW1# test cable-diagnostics tdr interface g1/0/5\nSW1# show cable-diagnostics tdr interface g1/0/5"
       }
      ]
     },
@@ -379,6 +389,17 @@
         "Personal mode: κοινό pre-shared key (PSK / SAE).",
         "Enterprise mode: 802.1X με RADIUS server και EAP (ξεχωριστά credentials ανά χρήστη)."
        ]
+      },
+      {
+       "title": "Παρεμβολές (interference)",
+       "points": [
+        "Co-channel interference: γειτονικά APs στο ίδιο κανάλι μοιράζονται τον χρόνο εκπομπής.",
+        "Adjacent-channel interference: επικαλυπτόμενα κανάλια (π.χ. 1 και 3 στα 2.4 GHz).",
+        "Μη Wi-Fi πηγές στα 2.4 GHz: φούρνοι μικροκυμάτων, Bluetooth, ασύρματες κάμερες, παλιά τηλέφωνα.",
+        "Φυσικά εμπόδια: μέταλλο, νερό, τσιμέντο απορροφούν ή ανακλούν (multipath) το σήμα.",
+        "Λύσεις: κανάλια 1/6/11, χρήση 5/6 GHz, σωστή ισχύς εκπομπής, RRM στον WLC.",
+        "Μέτρα: RSSI (π.χ. -67 dBm για voice) και SNR (όσο μεγαλύτερο τόσο καλύτερα)."
+       ]
       }
      ]
     },
@@ -396,12 +417,23 @@
        ]
       },
       {
+       "title": "Hypervisors",
+       "points": [
+        "Hypervisor: λογισμικό που μοιράζει CPU, μνήμη, δίσκο και δίκτυο σε πολλές VMs.",
+        "Type 1 (bare-metal): τρέχει απευθείας στο υλικό, π.χ. VMware ESXi, Microsoft Hyper-V, KVM. Για data centers.",
+        "Type 2 (hosted): τρέχει πάνω σε λειτουργικό, π.χ. VirtualBox, VMware Workstation. Για desktop/lab.",
+        "Κάθε VM έχει δικό της πλήρες OS. Τα containers μοιράζονται τον kernel του host (Docker, Kubernetes).",
+        "Η επικοινωνία των VMs γίνεται μέσω virtual switch (vSwitch). Η θύρα του φυσικού switch προς τον host είναι συνήθως trunk."
+       ]
+      },
+      {
        "title": "VRF",
        "points": [
         "Virtual Routing and Forwarding: πολλά ανεξάρτητα routing tables στον ίδιο router.",
         "Κάθε interface ανήκει σε ένα VRF. Επιτρέπονται επικαλυπτόμενες διευθύνσεις σε διαφορετικά VRFs.",
         "Χρησιμοποιείται από service providers (MPLS VPN) και για διαχωρισμό κίνησης (π.χ. management)."
-       ]
+       ],
+       "ver": "v1"
       }
      ]
     },
@@ -490,7 +522,6 @@
    "title": "Πρόσβαση στο δίκτυο",
    "icon": "lan",
    "weight": 20,
-   "weight2": 25,
    "description": "Network Access: VLANs, trunking, CDP/LLDP, EtherChannel, Spanning Tree, ασύρματες αρχιτεκτονικές, WLC και τρόποι διαχείρισης.",
    "topics": [
     {
@@ -525,6 +556,34 @@
         "Routed port σε L3 switch: no switchport."
        ],
        "code": "R1(config)# interface g0/0.10\nR1(config-subif)# encapsulation dot1Q 10\nR1(config-subif)# ip address 192.168.10.1 255.255.255.0\n\nSW1(config)# ip routing\nSW1(config)# interface vlan 10\nSW1(config-if)# ip address 192.168.10.1 255.255.255.0"
+      }
+     ]
+    },
+    {
+     "id": "edge-ports",
+     "title": "Θύρες προς τελικές συσκευές & SVI",
+     "cards": [
+      {
+       "title": "Ρύθμιση θύρας ανά τύπο συσκευής",
+       "points": [
+        "Desktop, εκτυπωτής, IoT: access θύρα στο σωστό VLAN, PortFast, BPDU Guard, port security.",
+        "IP τηλέφωνο: access VLAN για δεδομένα και voice VLAN για φωνή. Το PC συνδέεται πίσω από το τηλέφωνο. PoE για τροφοδοσία.",
+        "Lightweight AP (local mode): access θύρα, τα δεδομένα πάνε σε CAPWAP tunnel στον WLC. FlexConnect ή standalone AP: trunk με τα VLANs των SSIDs.",
+        "Virtualized host (hypervisor): trunk με τα VLANs των VMs, συχνά EtherChannel (LACP) για εφεδρεία.",
+        "Network appliances (firewall, load balancer): trunk ή routed θύρα, συχνά port-channel."
+       ],
+       "code": "SW1(config)# interface g1/0/10\nSW1(config-if)# switchport mode access\nSW1(config-if)# switchport access vlan 10\nSW1(config-if)# switchport voice vlan 20\nSW1(config-if)# power inline auto\nSW1(config-if)# spanning-tree portfast\n\nSW1# show power inline\nSW1# show interfaces g1/0/10 switchport"
+      },
+      {
+       "title": "SVI & routed θύρες",
+       "points": [
+        "SVI (interface vlan X): εικονικό L3 interface ενός VLAN σε L3 switch. Είναι το default gateway των hosts του VLAN.",
+        "Η SVI είναι up/up μόνο αν υπάρχει το VLAN και τουλάχιστον μία ενεργή θύρα (access ή trunk) σε αυτό.",
+        "Σε L3 switch χρειάζεται ip routing για δρομολόγηση μεταξύ SVIs.",
+        "Routed θύρα (no switchport): φυσική θύρα με IP, π.χ. σύνδεση switch-to-router.",
+        "Ένα L3 EtherChannel ρυθμίζεται με no switchport στο port-channel interface."
+       ],
+       "code": "SW1(config)# ip routing\nSW1(config)# interface vlan 10\nSW1(config-if)# ip address 192.168.10.1 255.255.255.0\nSW1(config-if)# no shutdown\nSW1(config)# interface g1/0/24\nSW1(config-if)# no switchport\nSW1(config-if)# ip address 10.0.0.1 255.255.255.252"
       }
      ]
     },
@@ -588,6 +647,17 @@
         "Σε κάθε interface ρυθμίζεται χωριστά η αποστολή και η λήψη (transmit/receive)."
        ],
        "code": "R1(config)# lldp run\nR1(config-if)# lldp transmit\nR1(config-if)# lldp receive\nR1# show lldp neighbors detail"
+      },
+      {
+       "title": "Επαλήθευση τεκμηρίωσης με CDP/LLDP",
+       "points": [
+        "Σύγκρινε το διάγραμμα τοπολογίας με την έξοδο show cdp neighbors / show lldp neighbors.",
+        "Έλεγξε: όνομα γείτονα, τοπική θύρα, θύρα γείτονα, πλατφόρμα και IP διαχείρισης (detail).",
+        "Το CDP δείχνει επίσης native VLAN και duplex mismatch (μηνύματα στο log).",
+        "Αν ο γείτονας δεν φαίνεται: link down, CDP/LLDP απενεργοποιημένο, ή άλλη συσκευή ενδιάμεσα.",
+        "Διόρθωσε το διάγραμμα (ή το καλώδιο) ώστε να συμφωνεί με την πραγματικότητα."
+       ],
+       "code": "SW1# show cdp neighbors\nDevice ID  Local Intrfce  Holdtme  Capability  Platform  Port ID\nR1         Gig 1/0/24     152      R I         C8300     Gig 0/0/1\nSW1# show lldp neighbors detail"
       }
      ]
     },
@@ -621,6 +691,44 @@
         "Στο show etherchannel summary: (SU) = Layer2 in use, (RU) = Layer3 in use, P = bundled, s = suspended, D = down."
        ],
        "code": "SW1(config)# interface range g0/1 - 2\nSW1(config-if-range)# no switchport\nSW1(config-if-range)# channel-group 2 mode active\nSW1(config)# interface port-channel 2\nSW1(config-if)# ip address 10.0.0.1 255.255.255.252"
+      }
+     ]
+    },
+    {
+     "id": "verify-tools",
+     "title": "Εργαλεία επαλήθευσης & troubleshooting",
+     "cards": [
+      {
+       "title": "show logs & show εντολές",
+       "points": [
+        "show logging: τα μηνύματα της συσκευής (link up/down, err-disabled, duplex mismatch, OSPF adjacency changes).",
+        "Κάθε μήνυμα: timestamp, %FACILITY-SEVERITY-MNEMONIC, περιγραφή. Π.χ. %LINK-3-UPDOWN.",
+        "show ip interface brief, show interfaces status, show vlan brief, show interfaces trunk, show ip route, show arp, show mac address-table.",
+        "Φίλτρα: | include, | section, | begin για γρήγορη εύρεση."
+       ],
+       "code": "SW1# show logging | include UPDOWN\n*Mar  1 10:02:11: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/5, changed state to down\nR1# show running-config | section ospf"
+      },
+      {
+       "title": "ping, extended ping & traceroute",
+       "points": [
+        "ping: ! = επιτυχία, . = timeout, U = unreachable (ICMP από router).",
+        "Το πρώτο ping συχνά χάνεται (.!!!!) λόγω ARP.",
+        "Extended ping: επιλέγεις source interface/IP, μέγεθος, πλήθος, DF bit. Ελέγχει και τη διαδρομή επιστροφής προς το source δίκτυο.",
+        "traceroute: δείχνει κάθε hop. Το σημείο όπου σταματά (* * *) δείχνει πού χάνεται η κίνηση.",
+        "Σε Windows: tracert, σε Linux/macOS: traceroute."
+       ],
+       "code": "R1# ping 10.2.2.10 source g0/1\nR1# ping 10.2.2.10 size 1500 df-bit repeat 100\nR1# ping\nProtocol [ip]:\nTarget IP address: 10.2.2.10\nExtended commands [n]: y\nSource address or interface: 192.168.1.1\nR1# traceroute 10.2.2.10"
+      },
+      {
+       "title": "Packet capture",
+       "points": [
+        "Embedded Packet Capture (EPC) σε IOS XE: καταγράφει πακέτα σε interface χωρίς εξωτερικό εξοπλισμό.",
+        "SPAN: αντιγράφει την κίνηση μιας θύρας σε θύρα όπου τρέχει Wireshark.",
+        "Στην ανάλυση: έλεγξε source/destination MAC και IP, TTL, πρωτόκολλο και ports, TCP flags (SYN, SYN-ACK, RST).",
+        "Π.χ. SYN χωρίς απάντηση → φιλτράρεται (ACL/firewall). RST → η υπηρεσία δεν ακούει στο port.",
+        "DHCP: Discover χωρίς Offer → πρόβλημα relay ή server."
+       ],
+       "code": "R1# monitor capture CAP interface g0/1 both\nR1# monitor capture CAP match ipv4 any any\nR1# monitor capture CAP start\nR1# monitor capture CAP stop\nR1# show monitor capture CAP buffer brief"
       }
      ]
     },
@@ -669,17 +777,25 @@
        "code": "SW1(config)# spanning-tree mode rapid-pvst\nSW1(config)# spanning-tree vlan 10 root primary\nSW1(config)# spanning-tree vlan 10 priority 4096\nSW1(config-if)# spanning-tree portfast\nSW1(config-if)# spanning-tree bpduguard enable\nSW1(config)# spanning-tree portfast default\n\nSW1# show spanning-tree vlan 10"
       },
       {
-       "title": "Root secondary & BPDU Filter",
+       "title": "Root primary & secondary",
        "points": [
-        "spanning-tree vlan X root primary: θέτει priority 24576 (ή 4096 κάτω από το τρέχον root αν χρειάζεται).",
+        "spanning-tree vlan X root primary: θέτει priority 24576 (ή χαμηλότερη αν χρειάζεται για να κερδίσει το τρέχον root).",
         "spanning-tree vlan X root secondary: θέτει priority 28672, ώστε ο switch να γίνει root αν πέσει ο primary.",
         "Η priority πρέπει να είναι πολλαπλάσιο του 4096 (0 έως 61440).",
-        "BPDU Filter σε επίπεδο interface: η θύρα ούτε στέλνει ούτε επεξεργάζεται BPDUs, ουσιαστικά απενεργοποιεί STP στη θύρα (κίνδυνος loop).",
-        "BPDU Filter global (spanning-tree portfast bpdufilter default): εφαρμόζεται μόνο σε PortFast θύρες. Αν λάβουν BPDU, χάνουν το PortFast και λειτουργούν κανονικά.",
-        "BPDU Guard vs Filter: το Guard απενεργοποιεί (err-disabled) τη θύρα, το Filter απλώς αγνοεί/φιλτράρει τα BPDUs."
+        "Root Guard: η θύρα μπαίνει σε root-inconsistent αν λάβει ανώτερο BPDU. Loop Guard: η θύρα μπαίνει σε loop-inconsistent αν σταματήσουν τα BPDUs σε non-designated θύρα."
        ],
-       "code": "SW2(config)# spanning-tree vlan 10 root secondary\nSW2(config)# spanning-tree portfast bpdufilter default\nSW2(config-if)# spanning-tree bpdufilter enable\nSW2# show spanning-tree interface g0/5 detail",
-       "tip": "Στις εξετάσεις: Guard = shutdown (err-disabled), Filter = σιωπή. Μην ενεργοποιείς BPDU Filter σε θύρες προς switches."
+       "code": "SW1(config)# spanning-tree vlan 10 root primary\nSW2(config)# spanning-tree vlan 10 root secondary\nSW1(config-if)# spanning-tree guard root\nSW2(config-if)# spanning-tree guard loop\nSW1# show spanning-tree root"
+      },
+      {
+       "title": "BPDU Filter",
+       "ver": "v1",
+       "points": [
+        "Σε επίπεδο interface (spanning-tree bpdufilter enable): η θύρα ούτε στέλνει ούτε επεξεργάζεται BPDUs. Ουσιαστικά δεν τρέχει STP εκεί (κίνδυνος loop).",
+        "Global (spanning-tree portfast bpdufilter default): ισχύει μόνο για PortFast θύρες. Αν λάβουν BPDU, χάνουν το PortFast και λειτουργούν κανονικά.",
+        "BPDU Guard vs Filter: το Guard κάνει τη θύρα err-disabled, το Filter απλώς φιλτράρει τα BPDUs."
+       ],
+       "code": "SW2(config)# spanning-tree portfast bpdufilter default\nSW2(config-if)# spanning-tree bpdufilter enable",
+       "tip": "Το BPDU Filter υπάρχει στη v1.1 (2.5.d). Στη v2.0 το 2.5.d αναφέρει μόνο root guard, loop guard και BPDU guard."
       }
      ]
     },
@@ -765,7 +881,8 @@
         "4. Security → Layer 2: WPA2/WPA3, AES, Auth Key Mgmt PSK (με passphrase) ή 802.1X (με RADIUS).",
         "5. QoS: Platinum (voice), Gold (video), Silver (best effort), Bronze (background).",
         "6. Advanced: π.χ. FlexConnect local switching, session timeout."
-       ]
+       ],
+       "ver": "v1"
       }
      ]
     }
@@ -776,7 +893,6 @@
    "title": "Συνδεσιμότητα IP (Routing)",
    "icon": "route",
    "weight": 25,
-   "weight2": 20,
    "description": "IP Connectivity: πίνακας δρομολόγησης, απόφαση προώθησης, στατική δρομολόγηση IPv4/IPv6, OSPFv2 single-area και First Hop Redundancy Protocols.",
    "topics": [
     {
@@ -972,6 +1088,17 @@
        ],
        "code": "R1(config)# interface g0/0\nR1(config-if)# ip address 192.168.1.2 255.255.255.0\nR1(config-if)# vrrp 10 ip 192.168.1.1\nR1(config-if)# vrrp 10 priority 120\nR1# show vrrp brief",
        "tip": "HSRP: Active/Standby, 0000.0C07.ACxx, χωρίς preempt. VRRP: Master/Backup, 0000.5E00.01xx, με preempt."
+      },
+      {
+       "title": "Ερμηνεία κατάστασης HSRP/VRRP",
+       "points": [
+        "show standby brief: group, priority, P (preempt), state (Active/Standby/Listen), Active και Standby router, virtual IP.",
+        "show vrrp brief: group, priority, Own, Pre, state (Master/Backup), master address, group (virtual) address.",
+        "Και οι δύο Active/Master: δεν βλέπουν ο ένας τον άλλον (L2 πρόβλημα, VLAN, ACL) ή λάθος group/authentication.",
+        "Ο router με τη μεγαλύτερη priority δεν είναι Active: λείπει το preempt (HSRP).",
+        "Με interface tracking η priority μειώνεται όταν πέσει το uplink, ώστε να αναλάβει ο άλλος router."
+       ],
+       "code": "R1# show standby brief\nInterface   Grp  Pri P State   Active          Standby         Virtual IP\nGi0/0       1    110 P Active  local           192.168.1.3     192.168.1.1"
       }
      ]
     }
@@ -982,7 +1109,6 @@
    "title": "Υπηρεσίες IP",
    "icon": "dns",
    "weight": 10,
-   "weight2": 8,
    "description": "IP Services: NAT/PAT, NTP, DHCP, DNS, SNMP, Syslog, QoS, SSH, TFTP/FTP.",
    "topics": [
     {
@@ -1076,6 +1202,18 @@
         "Στο IOS: ip domain-lookup (ενεργό εξ ορισμού), ip name-server, ip host για τοπικά ονόματα."
        ],
        "code": "R1(config)# ip name-server 8.8.8.8\nR1(config)# ip domain-name lab.local\nR1(config)# no ip domain-lookup   ! για να μη «κολλάει» σε λάθος εντολές"
+      },
+      {
+       "title": "DNS records & διάγνωση",
+       "points": [
+        "A: όνομα → IPv4. AAAA: όνομα → IPv6.",
+        "CNAME: ψευδώνυμο προς άλλο όνομα (π.χ. www → web01). Δεν συνυπάρχει με άλλα records στο ίδιο όνομα.",
+        "MX: ο mail server του domain, με προτεραιότητα (μικρότερη τιμή = προτιμάται). Πρέπει να δείχνει σε όνομα με A/AAAA, όχι σε CNAME.",
+        "NS: οι authoritative name servers της ζώνης.",
+        "PTR: αντίστροφη αναζήτηση IP → όνομα (in-addr.arpa / ip6.arpa). Χρήσιμο για logs και mail.",
+        "Διάγνωση: nslookup / dig. Λάθος ή ελλιπές record, λάθος DNS server στον client, cache με παλιό TTL."
+       ],
+       "code": "C:\\> nslookup -type=MX example.com\n$ dig www.example.com CNAME\n$ dig -x 203.0.113.10\nR1(config)# ip name-server 8.8.8.8\nR1(config)# ip domain lookup"
       }
      ]
     },
@@ -1163,7 +1301,8 @@
         "Active FTP: ο server ανοίγει τη data σύνδεση. Passive: την ανοίγει ο client (περνά ευκολότερα από firewalls).",
         "Αναβάθμιση IOS: copy tftp flash, μετά boot system flash:image.bin και reload."
        ],
-       "code": "R1# copy running-config tftp:\nR1# copy tftp: flash:\nR1(config)# ip ftp username cisco\nR1(config)# ip ftp password cisco\nR1# copy ftp: flash:\nR1# show flash"
+       "code": "R1# copy running-config tftp:\nR1# copy tftp: flash:\nR1(config)# ip ftp username cisco\nR1(config)# ip ftp password cisco\nR1# copy ftp: flash:\nR1# show flash",
+       "ver": "v1"
       },
       {
        "title": "SFTP & SCP",
@@ -1186,7 +1325,6 @@
    "title": "Βασικές αρχές ασφάλειας",
    "icon": "security",
    "weight": 15,
-   "weight2": 12,
    "description": "Security Fundamentals: απειλές και αντίμετρα, κωδικοί, AAA, VPN, ACLs, Layer 2 security (port security, DHCP snooping, DAI) και ασύρματη ασφάλεια.",
    "topics": [
     {
@@ -1231,7 +1369,8 @@
         "Εναλλακτικές: certificates, biometrics, one-time passwords (OTP)."
        ]
       }
-     ]
+     ],
+     "ver": "v1"
     },
     {
      "id": "device-access",
@@ -1258,6 +1397,17 @@
         "Cisco ISE: server πολιτικών που υποστηρίζει και τα δύο."
        ],
        "code": "R1(config)# aaa new-model\nR1(config)# radius server RAD1\nR1(config-radius-server)# address ipv4 10.0.0.20 auth-port 1812 acct-port 1813\nR1(config-radius-server)# key RadKey\nR1(config)# aaa authentication login default group radius local"
+      },
+      {
+       "title": "AAA client: TACACS+ & RADIUS",
+       "points": [
+        "Κεντρική πιστοποίηση διαχειριστών: η συσκευή (AAA client) ρωτά έναν AAA server (π.χ. Cisco ISE).",
+        "TACACS+: TCP 49, κρυπτογραφεί όλο το πακέτο, ξεχωρίζει authentication/authorization/accounting. Ιδανικό για διαχείριση συσκευών (authorization ανά εντολή).",
+        "RADIUS: UDP 1812/1813, κρυπτογραφεί μόνο τον κωδικό. Ιδανικό για πρόσβαση χρηστών (802.1X, VPN, Wi-Fi).",
+        "Μέθοδος local ως fallback, ώστε να μπαίνεις αν ο server δεν απαντά.",
+        "Τοπικοί λογαριασμοί: username ... privilege 15 secret ...  (όχι password)."
+       ],
+       "code": "R1(config)# username admin privilege 15 secret Str0ngPass!\nR1(config)# aaa new-model\nR1(config)# tacacs server ISE\nR1(config-server-tacacs)# address ipv4 10.0.0.20\nR1(config-server-tacacs)# key T@cKey\nR1(config)# aaa authentication login default group tacacs+ local\nR1(config)# aaa authorization exec default group tacacs+ local\nR1(config)# radius server RAD1\nR1(config-radius-server)# address ipv4 10.0.0.21 auth-port 1812 acct-port 1813"
       }
      ]
     },
@@ -1274,6 +1424,18 @@
         "Χρησιμοποιεί IKE για τη διαπραγμάτευση. ESP (protocol 50) κρυπτογραφεί, AH (51) δίνει μόνο authentication.",
         "GRE: tunnel χωρίς κρυπτογράφηση. Το GRE over IPsec επιτρέπει multicast/routing protocols μέσα από VPN."
        ]
+      },
+      {
+       "title": "IPsec: πρωτόκολλα & modes",
+       "points": [
+        "IKE (UDP 500, ή 4500 με NAT-T): διαπραγμάτευση και ανταλλαγή κλειδιών. IKEv2 είναι η σύγχρονη έκδοση.",
+        "ESP (IP protocol 50): εμπιστευτικότητα (κρυπτογράφηση), ακεραιότητα, αυθεντικοποίηση. Το πιο συνηθισμένο.",
+        "AH (IP protocol 51): μόνο ακεραιότητα και αυθεντικοποίηση, χωρίς κρυπτογράφηση. Δεν περνά από NAT.",
+        "Tunnel mode: κρυπτογραφείται όλο το αρχικό πακέτο και μπαίνει νέα IP κεφαλίδα. Χρήση σε site-to-site μεταξύ gateways.",
+        "Transport mode: προστατεύεται μόνο το payload, η αρχική IP κεφαλίδα μένει. Χρήση host-to-host ή με GRE over IPsec.",
+        "Remote access: IPsec (IKEv2) ή SSL/TLS VPN με client (π.χ. Cisco Secure Client)."
+       ],
+       "tip": "Tunnel = νέα IP κεφαλίδα (gateway-to-gateway). Transport = ίδια κεφαλίδα (end-to-end)."
       }
      ]
     },
@@ -1370,7 +1532,6 @@
    "title": "Αυτοματοποίηση & Προγραμματισμός",
    "icon": "code",
    "weight": 10,
-   "weight2": 10,
    "description": "Automation & Programmability: SDN, controllers, Catalyst Center, REST APIs, JSON, Ansible/Terraform και AI/ML στη διαχείριση δικτύων.",
    "topics": [
     {
@@ -1402,7 +1563,8 @@
         "Overlay: εικονικά tunnels πάνω από το underlay (VXLAN, LISP, GRE, IPsec).",
         "Fabric: underlay + overlay μαζί, που διαχειρίζονται ως ένα σύνολο.",
         "Cisco SD-Access: Catalyst Center + ISE. Control plane LISP, data plane VXLAN, policy με SGTs (TrustSec)."
-       ]
+       ],
+       "ver": "v1"
       },
       {
        "title": "Παραδοσιακή vs Catalyst Center διαχείριση",
@@ -1413,6 +1575,23 @@
         "Παρέχει REST API (Intent API) για εξωτερικά εργαλεία.",
         "Cloud-managed (Meraki): διαχείριση μέσω dashboard στο cloud."
        ]
+      }
+     ]
+    },
+    {
+     "id": "mgmt-approaches",
+     "title": "Τρόποι διαχείρισης δικτύου",
+     "cards": [
+      {
+       "title": "Device, cloud, controller, automation, IaC",
+       "points": [
+        "Device-based: κάθε συσκευή χωριστά με CLI (SSH/console) ή GUI. Απλό, αλλά αργό και επιρρεπές σε λάθη σε μεγάλα δίκτυα.",
+        "Cloud-based: διαχείριση από cloud dashboard (π.χ. Meraki). Οι συσκευές συνδέονται στο cloud. Εύκολο για πολλά απομακρυσμένα sites.",
+        "Controller-based: κεντρικός controller (π.χ. Catalyst Center, WLC) με intent, templates, assurance. Northbound API προς εφαρμογές, southbound προς συσκευές.",
+        "Automation-based: scripts και εργαλεία (Python, Ansible) που εκτελούν εντολές ή αλλαγές σε πολλές συσκευές.",
+        "Infrastructure as Code (IaC): η επιθυμητή κατάσταση γράφεται σε αρχεία (YAML, HCL) σε Git, με review, έκδοσεις και αυτόματη εφαρμογή (π.χ. Terraform, Ansible)."
+       ],
+       "tip": "Όσο προχωράς από device-based προς IaC, κερδίζεις συνέπεια, ταχύτητα και ιστορικό αλλαγών."
       }
      ]
     },
@@ -1540,6 +1719,8 @@
       {
        "title": "Επιλογή & σύνταξη prompts",
        "points": [
+        "Τα συστατικά ενός prompt: persona (ρόλος), instructions (τι να κάνει), context/δεδομένα, output format, και data classification.",
+        "Data classification: έλεγξε αν τα δεδομένα είναι δημόσια, εσωτερικά ή εμπιστευτικά. Αφαίρεσε κωδικούς, κλειδιά, SNMP communities και προσωπικά δεδομένα πριν τα στείλεις.",
         "Δώσε ρόλο και πλαίσιο: «Είσαι μηχανικός δικτύων Cisco IOS-XE».",
         "Γίνε συγκεκριμένος: πλατφόρμα, έκδοση, τοπολογία, διευθύνσεις, τι ακριβώς θέλεις.",
         "Όρισε μορφή εξόδου: «Δώσε μόνο εντολές IOS», «απάντησε σε JSON», «πίνακας».",
@@ -1554,7 +1735,6 @@
     {
      "id": "ansible-practice",
      "title": "Ansible στην πράξη",
-     "ver": "v2",
      "cards": [
       {
        "title": "Δομή Ansible",
@@ -1584,5 +1764,114 @@
     }
    ]
   }
- ]
+ ],
+ "v2": {
+  "source": "Implementing and Administering Cisco Solutions (200-301 CCNA) v2.0 Exam Topics",
+  "domains": [
+   {
+    "id": "fundamentals",
+    "title": "Υποδομή & συνδεσιμότητα δικτύου",
+    "icon": "hub",
+    "weight": 25,
+    "description": "1.0 Network Infrastructure and Connectivity: καλώδια και interfaces, hypervisors/VMs/containers, IPv4/IPv6 troubleshooting, ασύρματες αρχές, troubleshooting clients και DHCPv4.",
+    "topics": [
+     "fundamentals/osi",
+     "fundamentals/devices",
+     "fundamentals/cabling",
+     "fundamentals/virtualization",
+     "fundamentals/ipv4",
+     "fundamentals/ipv6",
+     "fundamentals/hostip",
+     "fundamentals/wireless",
+     "security/wlan-sec",
+     "fundamentals/troubleshooting"
+    ]
+   },
+   {
+    "id": "access",
+    "title": "Switching & πρόσβαση στο δίκτυο",
+    "icon": "lan",
+    "weight": 25,
+    "description": "2.0 Switching and Network Access: interfaces, trunks, EtherChannel, SVI, θύρες τελικών συσκευών, CDP/LLDP, εργαλεία troubleshooting και Rapid PVST+.",
+    "topics": [
+     "fundamentals/switching",
+     "access/vlans",
+     "access/edge-ports",
+     "access/trunking",
+     "access/etherchannel",
+     "access/discovery",
+     "access/verify-tools",
+     "access/stp",
+     "access/wlan-arch"
+    ]
+   },
+   {
+    "id": "connectivity",
+    "title": "IP Routing",
+    "icon": "route",
+    "weight": 20,
+    "description": "3.0 IP Routing: πίνακας δρομολόγησης, troubleshooting στατικών διαδρομών IPv4/IPv6, OSPFv2 και OSPFv3 single area, κατάσταση HSRP και VRRP.",
+    "topics": [
+     "connectivity/routing-table",
+     "connectivity/static",
+     "connectivity/ospf",
+     "connectivity/ospfv3",
+     "connectivity/fhrp"
+    ]
+   },
+   {
+    "id": "services",
+    "title": "Υπηρεσίες & ασφάλεια δικτύου",
+    "icon": "security",
+    "weight": 20,
+    "description": "4.0 Network Services and Security: AAA (TACACS+/RADIUS), SFTP/SCP, NAT/PAT, DNS records, IPsec VPN, ACLs και Layer 2 ασφάλεια (DHCP snooping, DAI, storm control, RA guard, port security).",
+    "topics": [
+     "security/device-access",
+     "services/ssh-ftp",
+     "services/nat",
+     "security/vpn",
+     "services/dhcp-dns",
+     "security/acl",
+     "security/l2sec",
+     "access/storm-raguard"
+    ]
+   },
+   {
+    "id": "automation",
+    "title": "AI & λειτουργία δικτύου",
+    "icon": "code",
+    "weight": 10,
+    "description": "5.0 AI, and Network Operations and Management: agentic AI, prompts για generative AI, τρόποι διαχείρισης, SNMP, Ansible και syslog.",
+    "topics": [
+     "automation/agentic-ai",
+     "automation/ai",
+     "automation/mgmt-approaches",
+     "automation/sdn",
+     "automation/config-mgmt",
+     "automation/ansible-practice",
+     "services/snmp-syslog"
+    ]
+   }
+  ],
+  "catMap": {
+   "security": "services"
+  },
+  "questions": {
+   "fundamentals-27": "access",
+   "fundamentals-28": "access",
+   "fundamentals-31": "access",
+   "fundamentals-32": "access",
+   "services-26": "fundamentals",
+   "services-12": "automation",
+   "services-13": "automation",
+   "services-14": "automation",
+   "services-15": "automation",
+   "security-19": "fundamentals",
+   "security-21": "fundamentals"
+  },
+  "labs": {
+   "ts-dhcp": "fundamentals",
+   "mgmt-services": "automation"
+  }
+ }
 }

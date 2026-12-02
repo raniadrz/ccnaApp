@@ -3,7 +3,6 @@
   "title": "Πρόσβαση στο δίκτυο",
   "icon": "lan",
   "weight": 20,
-  "weight2": 25,
   "description": "Network Access: VLANs, trunking, CDP/LLDP, EtherChannel, Spanning Tree, ασύρματες αρχιτεκτονικές, WLC και τρόποι διαχείρισης.",
   "topics": [
     {
@@ -38,6 +37,34 @@
             "Routed port σε L3 switch: no switchport."
           ],
           "code": "R1(config)# interface g0/0.10\nR1(config-subif)# encapsulation dot1Q 10\nR1(config-subif)# ip address 192.168.10.1 255.255.255.0\n\nSW1(config)# ip routing\nSW1(config)# interface vlan 10\nSW1(config-if)# ip address 192.168.10.1 255.255.255.0"
+        }
+      ]
+    },
+    {
+      "id": "edge-ports",
+      "title": "Θύρες προς τελικές συσκευές & SVI",
+      "cards": [
+        {
+          "title": "Ρύθμιση θύρας ανά τύπο συσκευής",
+          "points": [
+            "Desktop, εκτυπωτής, IoT: access θύρα στο σωστό VLAN, PortFast, BPDU Guard, port security.",
+            "IP τηλέφωνο: access VLAN για δεδομένα και voice VLAN για φωνή. Το PC συνδέεται πίσω από το τηλέφωνο. PoE για τροφοδοσία.",
+            "Lightweight AP (local mode): access θύρα, τα δεδομένα πάνε σε CAPWAP tunnel στον WLC. FlexConnect ή standalone AP: trunk με τα VLANs των SSIDs.",
+            "Virtualized host (hypervisor): trunk με τα VLANs των VMs, συχνά EtherChannel (LACP) για εφεδρεία.",
+            "Network appliances (firewall, load balancer): trunk ή routed θύρα, συχνά port-channel."
+          ],
+          "code": "SW1(config)# interface g1/0/10\nSW1(config-if)# switchport mode access\nSW1(config-if)# switchport access vlan 10\nSW1(config-if)# switchport voice vlan 20\nSW1(config-if)# power inline auto\nSW1(config-if)# spanning-tree portfast\n\nSW1# show power inline\nSW1# show interfaces g1/0/10 switchport"
+        },
+        {
+          "title": "SVI & routed θύρες",
+          "points": [
+            "SVI (interface vlan X): εικονικό L3 interface ενός VLAN σε L3 switch. Είναι το default gateway των hosts του VLAN.",
+            "Η SVI είναι up/up μόνο αν υπάρχει το VLAN και τουλάχιστον μία ενεργή θύρα (access ή trunk) σε αυτό.",
+            "Σε L3 switch χρειάζεται ip routing για δρομολόγηση μεταξύ SVIs.",
+            "Routed θύρα (no switchport): φυσική θύρα με IP, π.χ. σύνδεση switch-to-router.",
+            "Ένα L3 EtherChannel ρυθμίζεται με no switchport στο port-channel interface."
+          ],
+          "code": "SW1(config)# ip routing\nSW1(config)# interface vlan 10\nSW1(config-if)# ip address 192.168.10.1 255.255.255.0\nSW1(config-if)# no shutdown\nSW1(config)# interface g1/0/24\nSW1(config-if)# no switchport\nSW1(config-if)# ip address 10.0.0.1 255.255.255.252"
         }
       ]
     },
@@ -101,6 +128,17 @@
             "Σε κάθε interface ρυθμίζεται χωριστά η αποστολή και η λήψη (transmit/receive)."
           ],
           "code": "R1(config)# lldp run\nR1(config-if)# lldp transmit\nR1(config-if)# lldp receive\nR1# show lldp neighbors detail"
+        },
+        {
+          "title": "Επαλήθευση τεκμηρίωσης με CDP/LLDP",
+          "points": [
+            "Σύγκρινε το διάγραμμα τοπολογίας με την έξοδο show cdp neighbors / show lldp neighbors.",
+            "Έλεγξε: όνομα γείτονα, τοπική θύρα, θύρα γείτονα, πλατφόρμα και IP διαχείρισης (detail).",
+            "Το CDP δείχνει επίσης native VLAN και duplex mismatch (μηνύματα στο log).",
+            "Αν ο γείτονας δεν φαίνεται: link down, CDP/LLDP απενεργοποιημένο, ή άλλη συσκευή ενδιάμεσα.",
+            "Διόρθωσε το διάγραμμα (ή το καλώδιο) ώστε να συμφωνεί με την πραγματικότητα."
+          ],
+          "code": "SW1# show cdp neighbors\nDevice ID  Local Intrfce  Holdtme  Capability  Platform  Port ID\nR1         Gig 1/0/24     152      R I         C8300     Gig 0/0/1\nSW1# show lldp neighbors detail"
         }
       ]
     },
@@ -134,6 +172,44 @@
             "Στο show etherchannel summary: (SU) = Layer2 in use, (RU) = Layer3 in use, P = bundled, s = suspended, D = down."
           ],
           "code": "SW1(config)# interface range g0/1 - 2\nSW1(config-if-range)# no switchport\nSW1(config-if-range)# channel-group 2 mode active\nSW1(config)# interface port-channel 2\nSW1(config-if)# ip address 10.0.0.1 255.255.255.252"
+        }
+      ]
+    },
+    {
+      "id": "verify-tools",
+      "title": "Εργαλεία επαλήθευσης & troubleshooting",
+      "cards": [
+        {
+          "title": "show logs & show εντολές",
+          "points": [
+            "show logging: τα μηνύματα της συσκευής (link up/down, err-disabled, duplex mismatch, OSPF adjacency changes).",
+            "Κάθε μήνυμα: timestamp, %FACILITY-SEVERITY-MNEMONIC, περιγραφή. Π.χ. %LINK-3-UPDOWN.",
+            "show ip interface brief, show interfaces status, show vlan brief, show interfaces trunk, show ip route, show arp, show mac address-table.",
+            "Φίλτρα: | include, | section, | begin για γρήγορη εύρεση."
+          ],
+          "code": "SW1# show logging | include UPDOWN\n*Mar  1 10:02:11: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/5, changed state to down\nR1# show running-config | section ospf"
+        },
+        {
+          "title": "ping, extended ping & traceroute",
+          "points": [
+            "ping: ! = επιτυχία, . = timeout, U = unreachable (ICMP από router).",
+            "Το πρώτο ping συχνά χάνεται (.!!!!) λόγω ARP.",
+            "Extended ping: επιλέγεις source interface/IP, μέγεθος, πλήθος, DF bit. Ελέγχει και τη διαδρομή επιστροφής προς το source δίκτυο.",
+            "traceroute: δείχνει κάθε hop. Το σημείο όπου σταματά (* * *) δείχνει πού χάνεται η κίνηση.",
+            "Σε Windows: tracert, σε Linux/macOS: traceroute."
+          ],
+          "code": "R1# ping 10.2.2.10 source g0/1\nR1# ping 10.2.2.10 size 1500 df-bit repeat 100\nR1# ping\nProtocol [ip]:\nTarget IP address: 10.2.2.10\nExtended commands [n]: y\nSource address or interface: 192.168.1.1\nR1# traceroute 10.2.2.10"
+        },
+        {
+          "title": "Packet capture",
+          "points": [
+            "Embedded Packet Capture (EPC) σε IOS XE: καταγράφει πακέτα σε interface χωρίς εξωτερικό εξοπλισμό.",
+            "SPAN: αντιγράφει την κίνηση μιας θύρας σε θύρα όπου τρέχει Wireshark.",
+            "Στην ανάλυση: έλεγξε source/destination MAC και IP, TTL, πρωτόκολλο και ports, TCP flags (SYN, SYN-ACK, RST).",
+            "Π.χ. SYN χωρίς απάντηση → φιλτράρεται (ACL/firewall). RST → η υπηρεσία δεν ακούει στο port.",
+            "DHCP: Discover χωρίς Offer → πρόβλημα relay ή server."
+          ],
+          "code": "R1# monitor capture CAP interface g0/1 both\nR1# monitor capture CAP match ipv4 any any\nR1# monitor capture CAP start\nR1# monitor capture CAP stop\nR1# show monitor capture CAP buffer brief"
         }
       ]
     },
@@ -182,17 +258,25 @@
           "code": "SW1(config)# spanning-tree mode rapid-pvst\nSW1(config)# spanning-tree vlan 10 root primary\nSW1(config)# spanning-tree vlan 10 priority 4096\nSW1(config-if)# spanning-tree portfast\nSW1(config-if)# spanning-tree bpduguard enable\nSW1(config)# spanning-tree portfast default\n\nSW1# show spanning-tree vlan 10"
         },
         {
-          "title": "Root secondary & BPDU Filter",
+          "title": "Root primary & secondary",
           "points": [
-            "spanning-tree vlan X root primary: θέτει priority 24576 (ή 4096 κάτω από το τρέχον root αν χρειάζεται).",
+            "spanning-tree vlan X root primary: θέτει priority 24576 (ή χαμηλότερη αν χρειάζεται για να κερδίσει το τρέχον root).",
             "spanning-tree vlan X root secondary: θέτει priority 28672, ώστε ο switch να γίνει root αν πέσει ο primary.",
             "Η priority πρέπει να είναι πολλαπλάσιο του 4096 (0 έως 61440).",
-            "BPDU Filter σε επίπεδο interface: η θύρα ούτε στέλνει ούτε επεξεργάζεται BPDUs, ουσιαστικά απενεργοποιεί STP στη θύρα (κίνδυνος loop).",
-            "BPDU Filter global (spanning-tree portfast bpdufilter default): εφαρμόζεται μόνο σε PortFast θύρες. Αν λάβουν BPDU, χάνουν το PortFast και λειτουργούν κανονικά.",
-            "BPDU Guard vs Filter: το Guard απενεργοποιεί (err-disabled) τη θύρα, το Filter απλώς αγνοεί/φιλτράρει τα BPDUs."
+            "Root Guard: η θύρα μπαίνει σε root-inconsistent αν λάβει ανώτερο BPDU. Loop Guard: η θύρα μπαίνει σε loop-inconsistent αν σταματήσουν τα BPDUs σε non-designated θύρα."
           ],
-          "code": "SW2(config)# spanning-tree vlan 10 root secondary\nSW2(config)# spanning-tree portfast bpdufilter default\nSW2(config-if)# spanning-tree bpdufilter enable\nSW2# show spanning-tree interface g0/5 detail",
-          "tip": "Στις εξετάσεις: Guard = shutdown (err-disabled), Filter = σιωπή. Μην ενεργοποιείς BPDU Filter σε θύρες προς switches."
+          "code": "SW1(config)# spanning-tree vlan 10 root primary\nSW2(config)# spanning-tree vlan 10 root secondary\nSW1(config-if)# spanning-tree guard root\nSW2(config-if)# spanning-tree guard loop\nSW1# show spanning-tree root"
+        },
+        {
+          "title": "BPDU Filter",
+          "ver": "v1",
+          "points": [
+            "Σε επίπεδο interface (spanning-tree bpdufilter enable): η θύρα ούτε στέλνει ούτε επεξεργάζεται BPDUs. Ουσιαστικά δεν τρέχει STP εκεί (κίνδυνος loop).",
+            "Global (spanning-tree portfast bpdufilter default): ισχύει μόνο για PortFast θύρες. Αν λάβουν BPDU, χάνουν το PortFast και λειτουργούν κανονικά.",
+            "BPDU Guard vs Filter: το Guard κάνει τη θύρα err-disabled, το Filter απλώς φιλτράρει τα BPDUs."
+          ],
+          "code": "SW2(config)# spanning-tree portfast bpdufilter default\nSW2(config-if)# spanning-tree bpdufilter enable",
+          "tip": "Το BPDU Filter υπάρχει στη v1.1 (2.5.d). Στη v2.0 το 2.5.d αναφέρει μόνο root guard, loop guard και BPDU guard."
         }
       ]
     },
@@ -278,7 +362,8 @@
             "4. Security → Layer 2: WPA2/WPA3, AES, Auth Key Mgmt PSK (με passphrase) ή 802.1X (με RADIUS).",
             "5. QoS: Platinum (voice), Gold (video), Silver (best effort), Bronze (background).",
             "6. Advanced: π.χ. FlexConnect local switching, session timeout."
-          ]
+          ],
+          "ver": "v1"
         }
       ]
     }

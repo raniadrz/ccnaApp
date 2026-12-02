@@ -3,7 +3,6 @@
   "title": "Βασικές αρχές ασφάλειας",
   "icon": "security",
   "weight": 15,
-  "weight2": 12,
   "description": "Security Fundamentals: απειλές και αντίμετρα, κωδικοί, AAA, VPN, ACLs, Layer 2 security (port security, DHCP snooping, DAI) και ασύρματη ασφάλεια.",
   "topics": [
     {
@@ -48,7 +47,8 @@
             "Εναλλακτικές: certificates, biometrics, one-time passwords (OTP)."
           ]
         }
-      ]
+      ],
+      "ver": "v1"
     },
     {
       "id": "device-access",
@@ -75,6 +75,17 @@
             "Cisco ISE: server πολιτικών που υποστηρίζει και τα δύο."
           ],
           "code": "R1(config)# aaa new-model\nR1(config)# radius server RAD1\nR1(config-radius-server)# address ipv4 10.0.0.20 auth-port 1812 acct-port 1813\nR1(config-radius-server)# key RadKey\nR1(config)# aaa authentication login default group radius local"
+        },
+        {
+          "title": "AAA client: TACACS+ & RADIUS",
+          "points": [
+            "Κεντρική πιστοποίηση διαχειριστών: η συσκευή (AAA client) ρωτά έναν AAA server (π.χ. Cisco ISE).",
+            "TACACS+: TCP 49, κρυπτογραφεί όλο το πακέτο, ξεχωρίζει authentication/authorization/accounting. Ιδανικό για διαχείριση συσκευών (authorization ανά εντολή).",
+            "RADIUS: UDP 1812/1813, κρυπτογραφεί μόνο τον κωδικό. Ιδανικό για πρόσβαση χρηστών (802.1X, VPN, Wi-Fi).",
+            "Μέθοδος local ως fallback, ώστε να μπαίνεις αν ο server δεν απαντά.",
+            "Τοπικοί λογαριασμοί: username ... privilege 15 secret ...  (όχι password)."
+          ],
+          "code": "R1(config)# username admin privilege 15 secret Str0ngPass!\nR1(config)# aaa new-model\nR1(config)# tacacs server ISE\nR1(config-server-tacacs)# address ipv4 10.0.0.20\nR1(config-server-tacacs)# key T@cKey\nR1(config)# aaa authentication login default group tacacs+ local\nR1(config)# aaa authorization exec default group tacacs+ local\nR1(config)# radius server RAD1\nR1(config-radius-server)# address ipv4 10.0.0.21 auth-port 1812 acct-port 1813"
         }
       ]
     },
@@ -91,6 +102,18 @@
             "Χρησιμοποιεί IKE για τη διαπραγμάτευση. ESP (protocol 50) κρυπτογραφεί, AH (51) δίνει μόνο authentication.",
             "GRE: tunnel χωρίς κρυπτογράφηση. Το GRE over IPsec επιτρέπει multicast/routing protocols μέσα από VPN."
           ]
+        },
+        {
+          "title": "IPsec: πρωτόκολλα & modes",
+          "points": [
+            "IKE (UDP 500, ή 4500 με NAT-T): διαπραγμάτευση και ανταλλαγή κλειδιών. IKEv2 είναι η σύγχρονη έκδοση.",
+            "ESP (IP protocol 50): εμπιστευτικότητα (κρυπτογράφηση), ακεραιότητα, αυθεντικοποίηση. Το πιο συνηθισμένο.",
+            "AH (IP protocol 51): μόνο ακεραιότητα και αυθεντικοποίηση, χωρίς κρυπτογράφηση. Δεν περνά από NAT.",
+            "Tunnel mode: κρυπτογραφείται όλο το αρχικό πακέτο και μπαίνει νέα IP κεφαλίδα. Χρήση σε site-to-site μεταξύ gateways.",
+            "Transport mode: προστατεύεται μόνο το payload, η αρχική IP κεφαλίδα μένει. Χρήση host-to-host ή με GRE over IPsec.",
+            "Remote access: IPsec (IKEv2) ή SSL/TLS VPN με client (π.χ. Cisco Secure Client)."
+          ],
+          "tip": "Tunnel = νέα IP κεφαλίδα (gateway-to-gateway). Transport = ίδια κεφαλίδα (end-to-end)."
         }
       ]
     },

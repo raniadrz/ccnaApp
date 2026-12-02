@@ -3,7 +3,6 @@
   "title": "Υπηρεσίες IP",
   "icon": "dns",
   "weight": 10,
-  "weight2": 8,
   "description": "IP Services: NAT/PAT, NTP, DHCP, DNS, SNMP, Syslog, QoS, SSH, TFTP/FTP.",
   "topics": [
     {
@@ -97,6 +96,18 @@
             "Στο IOS: ip domain-lookup (ενεργό εξ ορισμού), ip name-server, ip host για τοπικά ονόματα."
           ],
           "code": "R1(config)# ip name-server 8.8.8.8\nR1(config)# ip domain-name lab.local\nR1(config)# no ip domain-lookup   ! για να μη «κολλάει» σε λάθος εντολές"
+        },
+        {
+          "title": "DNS records & διάγνωση",
+          "points": [
+            "A: όνομα → IPv4. AAAA: όνομα → IPv6.",
+            "CNAME: ψευδώνυμο προς άλλο όνομα (π.χ. www → web01). Δεν συνυπάρχει με άλλα records στο ίδιο όνομα.",
+            "MX: ο mail server του domain, με προτεραιότητα (μικρότερη τιμή = προτιμάται). Πρέπει να δείχνει σε όνομα με A/AAAA, όχι σε CNAME.",
+            "NS: οι authoritative name servers της ζώνης.",
+            "PTR: αντίστροφη αναζήτηση IP → όνομα (in-addr.arpa / ip6.arpa). Χρήσιμο για logs και mail.",
+            "Διάγνωση: nslookup / dig. Λάθος ή ελλιπές record, λάθος DNS server στον client, cache με παλιό TTL."
+          ],
+          "code": "C:\\> nslookup -type=MX example.com\n$ dig www.example.com CNAME\n$ dig -x 203.0.113.10\nR1(config)# ip name-server 8.8.8.8\nR1(config)# ip domain lookup"
         }
       ]
     },
@@ -184,7 +195,8 @@
             "Active FTP: ο server ανοίγει τη data σύνδεση. Passive: την ανοίγει ο client (περνά ευκολότερα από firewalls).",
             "Αναβάθμιση IOS: copy tftp flash, μετά boot system flash:image.bin και reload."
           ],
-          "code": "R1# copy running-config tftp:\nR1# copy tftp: flash:\nR1(config)# ip ftp username cisco\nR1(config)# ip ftp password cisco\nR1# copy ftp: flash:\nR1# show flash"
+          "code": "R1# copy running-config tftp:\nR1# copy tftp: flash:\nR1(config)# ip ftp username cisco\nR1(config)# ip ftp password cisco\nR1# copy ftp: flash:\nR1# show flash",
+          "ver": "v1"
         },
         {
           "title": "SFTP & SCP",

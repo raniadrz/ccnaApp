@@ -33,7 +33,8 @@ def build():
                 item["ver"] = q["ver"]
             questions.append(item)
     labs = load(os.path.join(CONTENT, "labs.json"))
-    return {"theory.json": {"categories": categories}, "questions.json": {"questions": questions}, "labs.json": labs}
+    v2 = load(os.path.join(CONTENT, "v2.json"))
+    return {"theory.json": {"categories": categories, "v2": v2}, "questions.json": {"questions": questions}, "labs.json": labs}
 
 
 class PromptSim:
@@ -88,10 +89,26 @@ def validate(files):
     errors = []
     cats = files["theory.json"]["categories"]
     cat_ids = [c["id"] for c in cats]
-    for key in ("weight", "weight2"):
-        if sum(c.get(key, 0) for c in cats) != 100:
-            errors.append(f"category {key} values do not sum to 100")
     vers = (None, "v1", "v2")
+    if sum(c["weight"] for c in cats) != 100:
+        errors.append("v1.1 category weights do not sum to 100")
+    all_topics = {f"{c['id']}/{t['id']}": t for c in cats for t in c["topics"]}
+    tid_list = [t["id"] for c in cats for t in c["topics"]]
+    if len(set(tid_list)) != len(tid_list):
+        errors.append("topic ids must be unique across categories (progress is keyed by topic id)")
+    v2 = files["theory.json"]["v2"]
+    doms = v2["domains"]
+    if sum(d["weight"] for d in doms) != 100: errors.append("v2.0 domain weights do not sum to 100")
+    dom_ids = {d["id"] for d in doms}
+    mapped = [ref for d in doms for ref in d["topics"]]
+    for ref in mapped:
+        if ref not in all_topics: errors.append(f"v2 domain refers to unknown topic {ref}")
+    if len(set(mapped)) != len(mapped): errors.append("v2 domains list a topic twice")
+    for ref, t in all_topics.items():
+        if t.get("ver") != "v1" and ref not in mapped: errors.append(f"topic {ref} is in v2.0 but not in any v2 domain")
+        if t.get("ver") == "v1" and ref in mapped: errors.append(f"v1.1-only topic {ref} listed in a v2 domain")
+    for target in list(v2.get("catMap", {}).values()) + list(v2.get("questions", {}).values()) + list(v2.get("labs", {}).values()):
+        if target not in dom_ids: errors.append(f"v2 mapping points to unknown domain {target}")
     for c in cats:
         for key in ("id", "title", "icon", "weight", "description", "topics"):
             if key not in c: errors.append(f"category {c.get('id')} missing {key}")
@@ -100,11 +117,18 @@ def validate(files):
         for t in c["topics"]:
             if t.get("ver") not in vers: errors.append(f"topic {c['id']}/{t['id']}: bad ver")
             if not t["cards"]: errors.append(f"topic {c['id']}/{t['id']} has no cards")
+            for v in ("v1", "v2"):
+                if t.get("ver") in (None, v) and not [k for k in t["cards"] if k.get("ver") in (None, v)]:
+                    errors.append(f"topic {c['id']}/{t['id']} has no cards in {v}")
             for card in t["cards"]:
+                if card.get("ver") not in vers: errors.append(f"card in {c['id']}/{t['id']}: bad ver")
                 if not card.get("title") or not (card.get("points") or card.get("code")):
                     errors.append(f"empty card in {c['id']}/{t['id']}")
     qs = files["questions.json"]["questions"]
     if len({q["id"] for q in qs}) != len(qs): errors.append("duplicate question ids")
+    qids = {q["id"] for q in qs}
+    for qid in v2.get("questions", {}):
+        if qid not in qids: errors.append(f"v2 mapping for unknown question {qid}")
     for q in qs:
         n = len(q["options"])
         if q["cat"] not in cat_ids: errors.append(f"{q['id']}: unknown category")
@@ -157,6 +181,10 @@ def main():
     print(f"OK: {len(cats)} categories, {sum(len(c['topics']) for c in cats)} topics, "
           f"{sum(len(t['cards']) for c in cats for t in c['topics'])} cards, "
           f"{len(files['questions.json']['questions'])} questions, {len(files['labs.json']['labs'])} labs")
+    qs = files["questions.json"]["questions"]
+    for tag, other, n in (("v1.1", "v2", len(cats)), ("v2.0", "v1", 5)):
+        pool = [q for q in qs if q.get("ver") != other]
+        print(f"  {tag}: {len(pool)} questions")
 
 
 if __name__ == "__main__":

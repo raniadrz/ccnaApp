@@ -12,18 +12,13 @@
 - **Πρόοδος**: αποθηκεύεται στη συσκευή (θέματα, εργαστήρια, βαθμολογίες).
 
 ## Περιεχόμενο
-Το περιεχόμενο βρίσκεται στον φάκελο `content/` (JSON) και ακολουθεί τα θέματα της εξέτασης CCNA 200-301 v1.1 και v2.0:
+Το περιεχόμενο βρίσκεται στον φάκελο `content/` (JSON) και ακολουθεί τα επίσημα exam topics της Cisco για το CCNA 200-301 v1.1 και v2.0.
 
-| Ενότητα | v1.1 (`weight`) | v2.0 (`weight2`) |
-|---|---|---|
-| Network Fundamentals | 20% | 25% |
-| Network Access | 20% | 25% |
-| IP Connectivity | 25% | 20% |
-| IP Services | 10% | 8% |
-| Security Fundamentals | 15% | 12% |
-| Automation & Programmability | 10% | 10% |
+**v1.1** (εξετάσεις έως 2/2/2027): Network Fundamentals 20%, Network Access 20%, IP Connectivity 25%, IP Services 10%, Security Fundamentals 15%, Automation & Programmability 10%. Οι κατηγορίες στο `content/theory/` ακολουθούν αυτή τη δομή.
 
-Θέματα, ερωτήσεις και εργαστήρια με `"ver": "v1"` εμφανίζονται μόνο στη v1.1 και με `"ver": "v2"` μόνο στη v2.0. Χωρίς `ver` ισχύουν και για τις δύο. Ένα βήμα εργαστηρίου μπορεί να έχει `"output"` (προσομοιωμένη έξοδος) και ένα εργαστήριο `"trouble": true` (troubleshooting).
+**v2.0** (εξετάσεις από 3/2/2027): Network Infrastructure and Connectivity 25%, Switching and Network Access 25%, IP Routing 20%, Network Services and Security 20%, AI and Network Operations and Management 10%. Το `content/v2.json` ορίζει τις 5 ενότητες, ποια θέματα περιέχει η καθεμία και σε ποια ενότητα πάει κάθε ερώτηση και εργαστήριο.
+
+Θέματα, κάρτες, ερωτήσεις και εργαστήρια με `"ver": "v1"` εμφανίζονται μόνο στη v1.1 και με `"ver": "v2"` μόνο στη v2.0. Χωρίς `ver` ισχύουν και για τις δύο. Ένα βήμα εργαστηρίου μπορεί να έχει `"output"` (προσομοιωμένη έξοδος) και ένα εργαστήριο `"trouble": true` (troubleshooting).
 
 Μετά από κάθε αλλαγή στο `content/`, τρέξε:
 
